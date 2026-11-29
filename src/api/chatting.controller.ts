@@ -178,6 +178,15 @@ export class ChattingController {
           },
         },
       },
+      sound: {
+        summary: 'Sound sticker (WebP + Opus)',
+        value: {
+          session: 'default',
+          chatId: '11111111111@c.us',
+          file: { mimetype: 'image/webp', data: 'your-base64-data-of-webp' },
+          audio: { mimetype: 'audio/ogg; codecs=opus', data: 'your-base64-opus' },
+        },
+      },
     },
   })
   @CheckPolicies(CanSession(Action.Send, FromBody('session')))

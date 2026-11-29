@@ -1490,6 +1490,10 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       }
     } else if (type === messages.MediaType.STICKER) {
       media.mimetype = media.mimetype || WAMimeType.STICKER;
+      if (request.audio) {
+        const audio = await this.fileToMedia(request.audio);
+        media.audioContent = audio.content as Uint8Array;
+      }
     }
 
     if (request.convert) {

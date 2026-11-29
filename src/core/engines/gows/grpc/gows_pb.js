@@ -8789,7 +8789,8 @@ proto.messages.Media.toObject = function(includeInstance, msg) {
     audio: (f = msg.getAudio()) && proto.messages.AudioInfo.toObject(includeInstance, f),
     filename: jspb.Message.getFieldWithDefault(msg, 5, ""),
     contentpath: jspb.Message.getFieldWithDefault(msg, 6, ""),
-    video: (f = msg.getVideo()) && proto.messages.VideoInfo.toObject(includeInstance, f)
+    video: (f = msg.getVideo()) && proto.messages.VideoInfo.toObject(includeInstance, f),
+    audiocontent: msg.getAudiocontent_asB64()
   };
 
   if (includeInstance) {
@@ -8855,6 +8856,10 @@ proto.messages.Media.deserializeBinaryFromReader = function(msg, reader) {
       var value = new proto.messages.VideoInfo;
       reader.readMessage(value,proto.messages.VideoInfo.deserializeBinaryFromReader);
       msg.setVideo(value);
+      break;
+    case 8:
+      var value = /** @type {!Uint8Array} */ (reader.readBytes());
+      msg.setAudiocontent(value);
       break;
     default:
       reader.skipField();
@@ -8934,6 +8939,13 @@ proto.messages.Media.serializeBinaryToWriter = function(message, writer) {
       7,
       f,
       proto.messages.VideoInfo.serializeBinaryToWriter
+    );
+  }
+  f = message.getAudiocontent_asU8();
+  if (f.length > 0) {
+    writer.writeBytes(
+      8,
+      f
     );
   }
 };
@@ -9124,6 +9136,48 @@ proto.messages.Media.prototype.clearVideo = function() {
  */
 proto.messages.Media.prototype.hasVideo = function() {
   return jspb.Message.getField(this, 7) != null;
+};
+
+
+/**
+ * optional bytes audioContent = 8;
+ * @return {!(string|Uint8Array)}
+ */
+proto.messages.Media.prototype.getAudiocontent = function() {
+  return /** @type {!(string|Uint8Array)} */ (jspb.Message.getFieldWithDefault(this, 8, ""));
+};
+
+
+/**
+ * optional bytes audioContent = 8;
+ * This is a type-conversion wrapper around `getAudiocontent()`
+ * @return {string}
+ */
+proto.messages.Media.prototype.getAudiocontent_asB64 = function() {
+  return /** @type {string} */ (jspb.Message.bytesAsB64(
+      this.getAudiocontent()));
+};
+
+
+/**
+ * optional bytes audioContent = 8;
+ * Note that Uint8Array is not supported on all browsers.
+ * @see http://caniuse.com/Uint8Array
+ * This is a type-conversion wrapper around `getAudiocontent()`
+ * @return {!Uint8Array}
+ */
+proto.messages.Media.prototype.getAudiocontent_asU8 = function() {
+  return /** @type {!Uint8Array} */ (jspb.Message.bytesAsU8(
+      this.getAudiocontent()));
+};
+
+
+/**
+ * @param {!(string|Uint8Array)} value
+ * @return {!proto.messages.Media} returns this
+ */
+proto.messages.Media.prototype.setAudiocontent = function(value) {
+  return jspb.Message.setProto3BytesField(this, 8, value);
 };
 
 

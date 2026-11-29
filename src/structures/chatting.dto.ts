@@ -385,6 +385,17 @@ export class MessageVideoRequest extends ChatRequest {
 export class MessageStickerRequest extends FileRequest {
   @ReplyToProperty()
   reply_to?: string;
+
+  /** Optional Opus/OGG audio for sound stickers (GOWS). */
+  @ApiProperty({
+    required: false,
+    oneOf: [
+      { $ref: getSchemaPath(RemoteFile) },
+      { $ref: getSchemaPath(BinaryFile) },
+    ],
+  })
+  @IsOptional()
+  audio?: BinaryFile | RemoteFile;
 }
 
 export class MessageLinkPreviewRequest extends ChatRequest {
