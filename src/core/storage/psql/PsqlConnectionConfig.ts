@@ -21,11 +21,7 @@ export function parsePsql(url: string): PsqlConnectionConfig {
   const password = urlObj.password;
   const database = urlObj.pathname.split('/')[1];
 
-  // sslmode=disable
-  const ssl =
-    urlObj.searchParams.get('sslmode') !== 'disable'
-      ? { rejectUnauthorized: false }
-      : false;
+  const ssl = parseSslMode(urlObj.searchParams.get('sslmode'));
 
   return {
     host,
@@ -35,6 +31,18 @@ export function parsePsql(url: string): PsqlConnectionConfig {
     database,
     ssl,
   };
+}
+
+// Follows libpq: 'disable' turns SSL off, 'verify-ca' and 'verify-full'
+// verify the server certificate, any other mode encrypts without verifying
+function parseSslMode(sslmode: string | null): PsqlConnectionConfig['ssl'] {
+  if (sslmode === 'disable') {
+    return false;
+  }
+  if (sslmode === 'verify-ca' || sslmode === 'verify-full') {
+    return { rejectUnauthorized: true };
+  }
+  return { rejectUnauthorized: false };
 }
 
 export function changeDatabasePsql(config: PsqlConnectionConfig, name: string) {
