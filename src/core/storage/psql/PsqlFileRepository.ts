@@ -4,6 +4,7 @@ import { pipeline } from 'stream/promises';
 import { Transform, TransformCallback } from 'stream';
 import Knex from 'knex';
 import { Logger } from 'pino';
+import { Client } from 'pg';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { from: copyFrom, to: copyTo } = require('pg-copy-streams');
@@ -226,10 +227,7 @@ export class PsqlFileRepository {
     return 'files';
   }
 
-  constructor(
-    private knex: Knex.Knex,
-    private logger: Logger,
-  ) {}
+  constructor(protected knex: Knex.Knex, protected logger: Logger) {}
 
   protected table() {
     return this.knex(this.tableName);
@@ -246,43 +244,55 @@ export class PsqlFileRepository {
 
     const conn = await (this.knex.client as any).acquireConnection();
     try {
-      await conn.query('BEGIN');
-      try {
-        // Reuse the same temp table across pool connections; ON COMMIT DELETE ROWS
-        // clears it automatically at every successful COMMIT.
-        await conn.query(
-          'CREATE TEMP TABLE IF NOT EXISTS _waha_copy_tmp (content BYTEA) ON COMMIT DELETE ROWS',
-        );
-        // Guard against leftover rows from a previously rolled-back transaction.
-        await conn.query('TRUNCATE _waha_copy_tmp');
+      await this.beginFileSave(conn);
+      // Reuse the same temp table across pool connections; ON COMMIT DELETE ROWS
+      // clears it automatically at every successful COMMIT.
+      await conn.query(
+        'CREATE TEMP TABLE IF NOT EXISTS _waha_copy_tmp (content BYTEA) ON COMMIT DELETE ROWS',
+      );
+      // Guard against leftover rows from a previously rolled-back transaction.
+      await conn.query('TRUNCATE _waha_copy_tmp');
 
-        const copyStream = conn.query(
-          copyFrom('COPY _waha_copy_tmp FROM STDIN (FORMAT BINARY)'),
-        );
-        await pipeline(
-          createReadStream(inputPath),
-          new PgBinaryWriteFrameStream(size),
-          copyStream,
-        );
+      const copyStream = conn.query(
+        copyFrom('COPY _waha_copy_tmp FROM STDIN (FORMAT BINARY)'),
+      );
+      await pipeline(
+        createReadStream(inputPath),
+        new PgBinaryWriteFrameStream(size),
+        copyStream,
+      );
 
-        await conn.query(
-          `INSERT INTO ${this.tableName} (fullpath, content, created_at, metadata)
-           SELECT $1, content, $2, $3 FROM _waha_copy_tmp
-           ON CONFLICT (fullpath) DO UPDATE SET
-             content     = EXCLUDED.content,
-             created_at  = EXCLUDED.created_at,
-             metadata    = EXCLUDED.metadata`,
-          [fullpath, now, metadata],
-        );
+      await this.persistStagedFile(conn, fullpath, now, metadata);
 
-        await conn.query('COMMIT');
-      } catch (err) {
-        await conn.query('ROLLBACK').catch(() => {});
-        throw err;
-      }
+      await conn.query('COMMIT');
+    } catch (err) {
+      await conn.query('ROLLBACK').catch(() => {});
+      throw err;
     } finally {
       (this.knex.client as any).releaseConnection(conn);
     }
+  }
+
+  protected async beginFileSave(conn: Client) {
+    await conn.query('BEGIN');
+  }
+
+  protected async persistStagedFile(
+    conn: Client,
+    fullpath: string,
+    createdAt: string,
+    metadata: unknown,
+    table = this.tableName,
+  ) {
+    await conn.query(
+      `INSERT INTO ${table} (fullpath, content, created_at, metadata)
+       SELECT $1, content, $2, $3 FROM _waha_copy_tmp
+       ON CONFLICT (fullpath) DO UPDATE SET
+         content     = EXCLUDED.content,
+         created_at  = EXCLUDED.created_at,
+         metadata    = EXCLUDED.metadata`,
+      [fullpath, createdAt, metadata],
+    );
   }
 
   async save(fullpath: string, content: Buffer, metadata: any = {}) {
@@ -308,7 +318,9 @@ export class PsqlFileRepository {
   }
 
   async delete(fullpath: string) {
-    await this.table().where('fullpath', fullpath).del();
+    await this.table()
+      .where('fullpath', fullpath)
+      .del();
   }
 
   /**
@@ -368,7 +380,7 @@ export class PsqlFileRepository {
       .update({ last_accessed_at: now });
   }
 
-  protected migrations() {
-    return Migrations(this.tableName);
+  protected migrations(table = this.tableName) {
+    return Migrations(table);
   }
 }

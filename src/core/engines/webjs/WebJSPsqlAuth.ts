@@ -1,5 +1,5 @@
 import { sleep } from '@nestjs/terminus/dist/utils';
-import { PsqlFileRepository } from '@waha/core/storage/psql/PsqlFileRepository';
+import { WebjsFileRepository } from './WebjsFileRepository';
 import Knex from 'knex';
 import { Logger } from 'pino';
 import { Store } from 'whatsapp-web.js';
@@ -9,19 +9,10 @@ interface Options {
   path?: string;
 }
 
-class WebjsFileRepository extends PsqlFileRepository {
-  get tableName() {
-    return 'files';
-  }
-}
-
 export class WebJSPsqlAuth implements Store {
-  private repository: PsqlFileRepository;
+  private repository: WebjsFileRepository;
 
-  constructor(
-    private knex: Knex.Knex,
-    private logger: Logger,
-  ) {
+  constructor(private knex: Knex.Knex, private logger: Logger) {
     this.repository = new WebjsFileRepository(knex, logger);
   }
 
