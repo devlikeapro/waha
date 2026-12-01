@@ -47,13 +47,25 @@ export class WebJSAuthFactory {
     name: string,
     loggerBuilder: LoggerBuilder,
   ) {
+    const backupIntervalSeconds = Number(
+      process.env.WAHA_WEBJS_PSQL_BACKUP_INTERVAL_SECONDS ?? 60,
+    );
+    if (
+      !Number.isInteger(backupIntervalSeconds) ||
+      backupIntervalSeconds < 60 ||
+      backupIntervalSeconds > 300
+    ) {
+      throw new Error(
+        'WAHA_WEBJS_PSQL_BACKUP_INTERVAL_SECONDS must be an integer between 60 and 300 seconds.',
+      );
+    }
     const logger = loggerBuilder.child({ name: WebJSPsqlAuth.name });
     const knex = store.buildSessionKnex(name, 'Session/Auth');
     const authStore = new WebJSPsqlAuth(knex, logger);
     await authStore.init();
     const zipper = this.getAvailableZipper(logger);
     return new RemoteAuth({
-      backupSyncIntervalMs: 60 * 1000,
+      backupSyncIntervalMs: backupIntervalSeconds * 1000,
       clientId: name,
       dataPath: null,
       logger: loggerBuilder.child({ name: RemoteAuth.name }),
