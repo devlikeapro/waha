@@ -6,6 +6,7 @@ import {
   toPsqlURL,
 } from '@waha/core/storage/psql/PsqlConnectionConfig';
 import Knex from 'knex';
+import type { ConnectionOptions } from 'tls';
 
 const PostgreSQLKnexConfig: Knex.Knex.Config = {
   client: 'pg',
@@ -114,8 +115,16 @@ export class PsqlStore extends DataStore {
   }
 
   private buildKnex(config: PsqlConnectionConfig): Knex.Knex {
+    let ssl: boolean | ConnectionOptions;
+    switch (config.sslmode) {
+      case 'disable':
+        ssl = false;
+        break;
+      default:
+        ssl = { rejectUnauthorized: false };
+    }
     return Knex({
-      connection: config,
+      connection: { ...config, ssl: ssl },
       ...PostgreSQLKnexConfig,
     });
   }

@@ -5,7 +5,7 @@ export interface PsqlConnectionConfig {
   password: string;
   database: string;
   application_name?: string;
-  ssl: boolean | { rejectUnauthorized: boolean };
+  sslmode: string | null;
 }
 
 export function parsePsql(url: string): PsqlConnectionConfig {
@@ -21,11 +21,7 @@ export function parsePsql(url: string): PsqlConnectionConfig {
   const password = urlObj.password;
   const database = urlObj.pathname.split('/')[1];
 
-  // sslmode=disable
-  const ssl =
-    urlObj.searchParams.get('sslmode') !== 'disable'
-      ? { rejectUnauthorized: false }
-      : false;
+  const sslmode = urlObj.searchParams.get('sslmode');
 
   return {
     host,
@@ -33,7 +29,7 @@ export function parsePsql(url: string): PsqlConnectionConfig {
     user,
     password,
     database,
-    ssl,
+    sslmode,
   };
 }
 
@@ -54,8 +50,8 @@ export function toPsqlURL(config: PsqlConnectionConfig): URL {
   const url = new URL(
     `postgresql://${config.user}:${config.password}@${config.host}:${config.port}/${config.database}`,
   );
-  if (!config.ssl) {
-    url.searchParams.set('sslmode', 'disable');
+  if (config.sslmode) {
+    url.searchParams.set('sslmode', config.sslmode);
   }
   return url;
 }
