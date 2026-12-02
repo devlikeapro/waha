@@ -1310,10 +1310,10 @@ __metadata:
 
 "@devlikeapro/chatwoot-sdk@github:devlikeapro/chatwoot-sdk#master":
   version: 1.1.16
-  resolution: "@devlikeapro/chatwoot-sdk@https://github.com/devlikeapro/chatwoot-sdk.git#commit=82f90768656f56f8bfa6556062d40bd84a4c84a5"
+  resolution: "@devlikeapro/chatwoot-sdk@https://github.com/devlikeapro/chatwoot-sdk.git#commit=acdd9106c68b4d5b6c6c8f51d7c3e9a9660ff3b0"
   dependencies:
     axios: "npm:^0.27.2"
-  checksum: 10/e94fa23bf86a21160cfb44a78a13aa82c8771c876adb4682698ca152bc137d2c1685b018f778577c7d555290b43d9eba37c53b87ae711be312905a0ad5d4685c
+  checksum: 10/fdd40d247585152fdbeac1eccdb01dc291175336b3a88640fb68c718e1d337ce8b6e9ed52a9233f7961538ffdbec18344bda384feac1080c34c30037c2e437a0
   languageName: node
   linkType: hard
 

@@ -8,7 +8,6 @@ import {
 } from '@waha/apps/chatwoot/client/interfaces';
 import type { conversation } from '@devlikeapro/chatwoot-sdk/dist/models/conversation';
 import { ConversationSelector } from '@waha/apps/chatwoot/services/ConversationSelector';
-import { ChatWootInboxNewAPI } from '@waha/apps/chatwoot/client/ChatWootInboxNewAPI';
 
 export type ConversationResult = Pick<conversation, 'id' | 'account_id'>;
 
@@ -63,11 +62,11 @@ export class ConversationService {
 
   async markAsRead(conversationId: number, sourceId: string): Promise<void> {
     try {
-      const inboxNewAPI = new ChatWootInboxNewAPI(
-        this.config.url,
-        this.config.inboxIdentifier,
-      );
-      await inboxNewAPI.updateLastSeen(sourceId, conversationId);
+      await this.inboxAPI.conversations.updateLastSeen({
+        inboxIdentifier: this.config.inboxIdentifier,
+        contactIdentifier: sourceId,
+        conversationId: conversationId,
+      });
       this.logger.info(
         `Marked conversation.id: ${conversationId} as read in inbox: ${this.config.inboxIdentifier} for contact: ${sourceId}`,
       );
