@@ -39,8 +39,9 @@ export class MessageMappingService {
         );
       await trx.commit();
       return whatsapp + chatwoot;
-    } finally {
-      await trx.commit();
+    } catch (e) {
+      await trx.rollback();
+      throw e;
     }
   }
 
