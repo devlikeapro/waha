@@ -202,7 +202,9 @@ class SessionsController {
   @SessionApiParam
   @ApiOperation({
     summary: 'Logout from the session',
-    description: 'Logout the session, restart a session if it was not STOPPED',
+    description:
+      'Logout the session, restart a session if it was not STOPPED. ' +
+      'The credentials are removed even if the device could not be unpaired (e.g. the session was not connected); use unpair to make sure.',
   })
   @ApiBody({ type: SessionLogoutRequest, required: false })
   @CheckPolicies(CanSession(Action.Control, FromParam('session')))
@@ -212,6 +214,25 @@ class SessionsController {
     @Body() request?: SessionLogoutRequest,
   ): Promise<SessionDTO> {
     return this.sessionService.logoutSession(name, request);
+  }
+
+  @Post(':session/unpair')
+  @SessionApiParam
+  @ApiOperation({
+    summary: 'Unpair the device from the account',
+    description:
+      'Unpair the device from the WhatsApp account and remove the credentials, then restart the session (QR). ' +
+      'Requires a WORKING session and fails with 422, keeping the credentials, if WhatsApp did not receive the request. ' +
+      'Logout removes the credentials even if the unpair failed, which can leave the device listed under Linked devices on the phone.',
+  })
+  @ApiBody({ type: SessionLogoutRequest, required: false })
+  @CheckPolicies(CanSession(Action.Control, FromParam('session')))
+  @UsePipes(new WAHAValidationPipe())
+  async unpair(
+    @Param('session') name: string,
+    @Body() request?: SessionLogoutRequest,
+  ): Promise<SessionDTO> {
+    return this.sessionService.unpairSession(name, request);
   }
 
   @Post(':session/restart')

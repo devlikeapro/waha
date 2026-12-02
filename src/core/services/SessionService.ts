@@ -5,6 +5,7 @@ import {
   IAppsService,
 } from '@waha/apps/app_sdk/services/IAppsService';
 import { generatePrefixedId } from '@waha/utils/ids';
+import { sleep } from '@waha/utils/promiseTimeout';
 import { SessionManager } from '@waha/core/abc/manager.abc';
 import { WhatsappSession } from '@waha/core/abc/session.abc';
 import {
@@ -149,6 +150,41 @@ export class SessionService {
       if (isRunning) {
         await this.manager.start(name);
       }
+    });
+    return this.manager.getSessionInfo(name);
+  }
+
+  /**
+   * Unpair the device from the WhatsApp account, then remove the credentials.
+   * Unlike logout, it fails (and keeps the credentials) if WhatsApp did not
+   * receive the request, so the device never stays linked on the phone unnoticed.
+   */
+  async unpairSession(
+    name: string,
+    request?: SessionLogoutRequest,
+  ): Promise<SessionDTO> {
+    await this.manager.withLock(name, async () => {
+      if (!(await this.manager.exists(name))) {
+        throw new NotFoundException('Session not found');
+      }
+      // WhatsApp must receive the unpair request, so the session must be connected
+      const session = await this.manager.getWorkingSession(name);
+      try {
+        await session.unpair();
+      } catch (err) {
+        throw new UnprocessableEntityException({
+          error: `Unpair failed, the device is still linked to the account: ${err}`,
+          session: name,
+        });
+      }
+      // Same pause as SessionManager.unpair (SESSION_UNPAIR_TIMEOUT) before the session is stopped
+      await sleep(1000);
+      await this.manager.stop(name, true);
+      await this.manager.logout(name);
+      if (request?.apps?.purge === true) {
+        await this.appsService.purgeBySession(this.manager, name);
+      }
+      await this.manager.start(name);
     });
     return this.manager.getSessionInfo(name);
   }
