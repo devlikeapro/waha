@@ -47,6 +47,7 @@ const SEND_METHODS = new Set([
   'sendLinkPreview',
   'sendLinkCustomPreview',
   'sendEvent',
+  'sendPix',
   'reply',
   'forwardMessage',
 ]);
