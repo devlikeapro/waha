@@ -1,9 +1,9 @@
 import ChatwootClient, {
   contact_update,
   public_contact_create_update_payload,
-} from '@figuro/chatwoot-sdk';
-import type { contact } from '@figuro/chatwoot-sdk/dist/models/contact';
-import type { generic_id } from '@figuro/chatwoot-sdk/dist/models/generic_id';
+} from '@devlikeapro/chatwoot-sdk';
+import type { contact } from '@devlikeapro/chatwoot-sdk/dist/models/contact';
+import type { generic_id } from '@devlikeapro/chatwoot-sdk/dist/models/generic_id';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import {
   ChatWootAPIConfig,

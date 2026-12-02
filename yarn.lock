@@ -1308,6 +1308,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@devlikeapro/chatwoot-sdk@github:devlikeapro/chatwoot-sdk#master":
+  version: 1.1.16
+  resolution: "@devlikeapro/chatwoot-sdk@https://github.com/devlikeapro/chatwoot-sdk.git#commit=82f90768656f56f8bfa6556062d40bd84a4c84a5"
+  dependencies:
+    axios: "npm:^0.27.2"
+  checksum: 10/e94fa23bf86a21160cfb44a78a13aa82c8771c876adb4682698ca152bc137d2c1685b018f778577c7d555290b43d9eba37c53b87ae711be312905a0ad5d4685c
+  languageName: node
+  linkType: hard
+
 "@emnapi/runtime@npm:^1.11.3":
   version: 1.11.3
   resolution: "@emnapi/runtime@npm:1.11.3"
@@ -1321,15 +1330,6 @@ __metadata:
   version: 1.2.2
   resolution: "@eshaz/web-worker@npm:1.2.2"
   checksum: 10/5cc967272b21552aa31794388660f9e381aab523769517786439d11c828d6a179c40f7b1993e3523ca3d5c655197248f79e3419b3b13ecc0625d442bad6eb122
-  languageName: node
-  linkType: hard
-
-"@figuro/chatwoot-sdk@npm:^1.1.17":
-  version: 1.1.17
-  resolution: "@figuro/chatwoot-sdk@npm:1.1.17"
-  dependencies:
-    axios: "npm:^0.27.2"
-  checksum: 10/0c33ec82a7859c10c1caedac65442cc953aa85b1d91f7bbdc20f9ec06d4f5c378ca354b5b351b648c4fe221bf6b667b60253b1769df0bc0fcb49f356039266d6
   languageName: node
   linkType: hard
 
@@ -14166,7 +14166,7 @@ __metadata:
     "@bull-board/express": "npm:^6.9.1"
     "@bull-board/nestjs": "npm:^6.9.1"
     "@casl/ability": "npm:^6.8.0"
-    "@figuro/chatwoot-sdk": "npm:^1.1.17"
+    "@devlikeapro/chatwoot-sdk": "github:devlikeapro/chatwoot-sdk#master"
     "@grpc/grpc-js": "npm:^1.14.1"
     "@grpc/proto-loader": "npm:^0.8.0"
     "@liaoliaots/nestjs-redis": "npm:^9"

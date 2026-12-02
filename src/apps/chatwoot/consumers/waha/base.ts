@@ -1,6 +1,6 @@
-import { conversation_message_create } from '@figuro/chatwoot-sdk';
-import type { generic_id } from '@figuro/chatwoot-sdk/dist/models/generic_id';
-import type { message } from '@figuro/chatwoot-sdk/dist/models/message';
+import { conversation_message_create } from '@devlikeapro/chatwoot-sdk';
+import type { generic_id } from '@devlikeapro/chatwoot-sdk/dist/models/generic_id';
+import type { message } from '@devlikeapro/chatwoot-sdk/dist/models/message';
 import { AppConsumer } from '@waha/apps/app_sdk/AppConsumer';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import { JobLoggerWrapper } from '@waha/apps/app_sdk/JobLoggerWrapper';

@@ -1,4 +1,4 @@
-import { public_contact_create_update_payload as Contact } from '@figuro/chatwoot-sdk';
+import { public_contact_create_update_payload as Contact } from '@devlikeapro/chatwoot-sdk';
 import { ContactInfo } from '@waha/apps/chatwoot/client/ContactConversationService';
 import { AttributeKey } from '@waha/apps/chatwoot/const';
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';

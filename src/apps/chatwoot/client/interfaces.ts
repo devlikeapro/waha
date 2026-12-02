@@ -1,9 +1,9 @@
-// Original '@figuro/chatwoot-sdk'
+// Original '@devlikeapro/chatwoot-sdk'
 // Doesn't have the right types for  client.client
 // So we defined it here
-import { ContactsApi } from '@figuro/chatwoot-sdk/dist/services/client/Contacts';
-import { ConversationsApi } from '@figuro/chatwoot-sdk/dist/services/client/Conversations';
-import { MessagesApi } from '@figuro/chatwoot-sdk/dist/services/client/Messages';
+import { ContactsApi } from '@devlikeapro/chatwoot-sdk/dist/services/client/Contacts';
+import { ConversationsApi } from '@devlikeapro/chatwoot-sdk/dist/services/client/Conversations';
+import { MessagesApi } from '@devlikeapro/chatwoot-sdk/dist/services/client/Messages';
 
 export interface ChatWootInboxAPI {
   contacts: ContactsApi;

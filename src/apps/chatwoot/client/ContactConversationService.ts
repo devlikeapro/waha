@@ -1,7 +1,7 @@
 import ChatwootClient, {
   ApiError as ChatWootAPIError,
   public_contact_create_update_payload,
-} from '@figuro/chatwoot-sdk';
+} from '@devlikeapro/chatwoot-sdk';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import {
   AvatarUpdateMode,

@@ -1,4 +1,4 @@
-import type { conversation_message_create } from '@figuro/chatwoot-sdk/dist/models/conversation_message_create';
+import type { conversation_message_create } from '@devlikeapro/chatwoot-sdk/dist/models/conversation_message_create';
 import { Processor } from '@nestjs/bullmq';
 import { JOB_CONCURRENCY } from '@waha/apps/app_sdk/constants';
 import { ContactConversationService } from '@waha/apps/chatwoot/client/ContactConversationService';

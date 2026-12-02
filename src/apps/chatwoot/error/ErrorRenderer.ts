@@ -1,4 +1,4 @@
-import { ApiError as ChatWootAPIError } from '@figuro/chatwoot-sdk/dist/core/ApiError';
+import { ApiError as ChatWootAPIError } from '@devlikeapro/chatwoot-sdk/dist/core/ApiError';
 import type { AxiosError } from 'axios';
 
 interface IErrorRender<T> {

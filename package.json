@@ -37,7 +37,7 @@
     "@bull-board/express": "^6.9.1",
     "@bull-board/nestjs": "^6.9.1",
     "@casl/ability": "^6.8.0",
-    "@figuro/chatwoot-sdk": "^1.1.17",
+    "@devlikeapro/chatwoot-sdk": "github:devlikeapro/chatwoot-sdk#master",
     "@liaoliaots/nestjs-redis": "^9",
     "@lottiefiles/dotlottie-web": "^0.72.1",
     "@modelcontextprotocol/sdk": "^1.29.0",

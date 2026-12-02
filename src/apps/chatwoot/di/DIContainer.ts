@@ -1,4 +1,4 @@
-import ChatwootClient from '@figuro/chatwoot-sdk';
+import ChatwootClient from '@devlikeapro/chatwoot-sdk';
 import * as lodash from 'lodash';
 import { AxiosLogging } from '@waha/apps/app_sdk/AxiosLogging';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';

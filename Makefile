@@ -59,6 +59,17 @@ link-noweb: rebuild-noweb
 
 unlink-noweb: up-noweb
 
+up-chatwoot-sdk:
+	yarn up @devlikeapro/chatwoot-sdk@github:devlikeapro/chatwoot-sdk#master
+
+rebuild-chatwoot-sdk:
+	cd ../chatwoot-sdk && npm install && npm run build
+
+link-chatwoot-sdk: rebuild-chatwoot-sdk
+	yarn add @devlikeapro/chatwoot-sdk@link:../chatwoot-sdk
+
+unlink-chatwoot-sdk: up-chatwoot-sdk
+
 up-wpp:
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 yarn up @wppconnect-team/wppconnect@github:wppconnect-team/wppconnect#master
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 yarn up @wppconnect/wa-js@github:wppconnect-team/wa-js#main

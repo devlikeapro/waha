@@ -1,4 +1,4 @@
-import type { conversation_message_create } from '@figuro/chatwoot-sdk/dist/models/conversation_message_create';
+import type { conversation_message_create } from '@devlikeapro/chatwoot-sdk/dist/models/conversation_message_create';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import {
   JobLink,

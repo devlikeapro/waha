@@ -1,4 +1,4 @@
-import { conversation_message_create } from '@figuro/chatwoot-sdk';
+import { conversation_message_create } from '@devlikeapro/chatwoot-sdk';
 
 /**
  * Mark a message WAHA creates from a WhatsApp message, so the webhook does not send it back

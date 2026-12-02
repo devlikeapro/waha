@@ -1,6 +1,6 @@
-import ChatwootClient from '@figuro/chatwoot-sdk';
-import type { conversation_message_create } from '@figuro/chatwoot-sdk/dist/models/conversation_message_create';
-import type { conversation_message_update } from '@figuro/chatwoot-sdk/dist/models/conversation_message_update';
+import ChatwootClient from '@devlikeapro/chatwoot-sdk';
+import type { conversation_message_create } from '@devlikeapro/chatwoot-sdk/dist/models/conversation_message_create';
+import type { conversation_message_update } from '@devlikeapro/chatwoot-sdk/dist/models/conversation_message_update';
 import { MessageStatus, MessageType } from '@waha/apps/chatwoot/client/types';
 
 export class Conversation {

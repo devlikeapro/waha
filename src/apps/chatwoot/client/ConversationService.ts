@@ -1,10 +1,12 @@
-import ChatwootClient, { contact_conversations } from '@figuro/chatwoot-sdk';
+import ChatwootClient, {
+  contact_conversations,
+} from '@devlikeapro/chatwoot-sdk';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import {
   ChatWootAPIConfig,
   ChatWootInboxAPI,
 } from '@waha/apps/chatwoot/client/interfaces';
-import type { conversation } from '@figuro/chatwoot-sdk/dist/models/conversation';
+import type { conversation } from '@devlikeapro/chatwoot-sdk/dist/models/conversation';
 import { ConversationSelector } from '@waha/apps/chatwoot/services/ConversationSelector';
 import { ChatWootInboxNewAPI } from '@waha/apps/chatwoot/client/ChatWootInboxNewAPI';
 
