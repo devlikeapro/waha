@@ -7,7 +7,7 @@ __metadata:
 
 "@adiwajshing/baileys@github:devlikeapro/Baileys#fork-master-2026-04-28":
   version: 7.0.0-rc14
-  resolution: "@adiwajshing/baileys@https://github.com/devlikeapro/Baileys.git#commit=f6bf3cfdf9c9acab637e9807d0d069209aa83b7e"
+  resolution: "@adiwajshing/baileys@https://github.com/devlikeapro/Baileys.git#commit=e7aa82e417e26cd896e37f07e04c8763aa990d49"
   dependencies:
     "@cacheable/node-cache": "npm:^1.4.0"
     "@hapi/boom": "npm:^9.1.3"
@@ -32,7 +32,7 @@ __metadata:
       optional: true
     link-preview-js:
       optional: true
-  checksum: 10/ed0c0b5e87fbf4e04b618a861cd4291067ff6a19698799df3bbc0188574a3d8294ce21f64547b03a0d057fba8c6918944dc840a4130f16c78ea2dd47ff8e6917
+  checksum: 10/f009350b174da9b61a78fbd759bda7380e5bee0ce217d768f6c5b4193628cf46d4e504dc9315f60d71fb1a263e4db4213b8b008bc04bf4625c8602b0a8bdff5d
   languageName: node
   linkType: hard
 
@@ -1172,10 +1172,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@borewit/text-codec@npm:^0.2.1, @borewit/text-codec@npm:^0.2.2":
+"@borewit/text-codec@npm:^0.2.1":
   version: 0.2.2
   resolution: "@borewit/text-codec@npm:0.2.2"
   checksum: 10/c971790a72d9e766286db71f68613d1bac3b8bd9eaba52fbf18a8b17903c095968ed5369efdba378751926440aab93f3dd17c89242ef20525808ddced22d49b8
+  languageName: node
+  linkType: hard
+
+"@borewit/text-codec@npm:^0.2.2, @borewit/text-codec@npm:^0.2.3":
+  version: 0.2.3
+  resolution: "@borewit/text-codec@npm:0.2.3"
+  checksum: 10/256a7917bdf34d71c98fee43c0876f651856047ed914cff507d1fb169dd820d5988128d02434fdea0bb18b2168de0b9954158108f87819d19dc79a346ab24b3e
   languageName: node
   linkType: hard
 
@@ -5062,11 +5069,11 @@ __metadata:
   linkType: hard
 
 "@wppconnect-team/wppconnect@github:wppconnect-team/wppconnect#master":
-  version: 2.4.6
-  resolution: "@wppconnect-team/wppconnect@https://github.com/wppconnect-team/wppconnect.git#commit=7a889be60427b9dc376259dc105fc40ebdde0dc5"
+  version: 2.4.8
+  resolution: "@wppconnect-team/wppconnect@https://github.com/wppconnect-team/wppconnect.git#commit=af0f3264d6bff972045adb8b15e68158998f0392"
   dependencies:
     "@img/sharp-win32-x64": "npm:^0.35.5"
-    "@wppconnect/wa-js": "npm:^4.8.2"
+    "@wppconnect/wa-js": "npm:^4.8.6"
     "@wppconnect/wa-version": "npm:^1.5.4472"
     atob: "npm:^2.1.2"
     axios: "npm:^1.21.1"
@@ -5099,21 +5106,21 @@ __metadata:
       optional: true
     fsevents:
       optional: true
-  checksum: 10/f811e265cf8e795d732d3fe591af482228203970bba951dd40e99fb93ae953c58deb7e234b555a99bb5c7de4c06fd3f4739bc6dc646fbdb12b74b06b1432f5cf
+  checksum: 10/a5c2d4ae1b3dc65da98dd949ce4d510405376f233cc95307ab02bab40549a9c03feefe3d9f4b9c6beed147a37f363398a21082caf1f1d895edeacac650b4f118
   languageName: node
   linkType: hard
 
 "@wppconnect/wa-js@github:wppconnect-team/wa-js#main":
-  version: 4.8.5-rc.0
-  resolution: "@wppconnect/wa-js@https://github.com/wppconnect-team/wa-js.git#commit=9004c34f54dfd29412b6412955bf0bfd3b97233f"
-  checksum: 10/562f0d10fa647f9eb65e9c416a9bc9e80fbabdae2530df6be7fb048074247731e33fa2f48a600f06b384c70ebfabeb043940d43d3ed9319a71ba3ff3f7d0cbb7
+  version: 4.8.6
+  resolution: "@wppconnect/wa-js@https://github.com/wppconnect-team/wa-js.git#commit=c9e1f389e6ed15b2530238d22ecd75862e14af06"
+  checksum: 10/319c042a96670ef71f6a1b55d39fb0c4cf5a860e4fccf6efe0128fbb279509f950788ea0db577ea2c833f2db705b866db95da74ccc488aabc62a225553fbda0c
   languageName: node
   linkType: hard
 
-"@wppconnect/wa-js@npm:^4.8.2":
-  version: 4.8.2
-  resolution: "@wppconnect/wa-js@npm:4.8.2"
-  checksum: 10/abf56bfd65984a7408be934da2c957f904a2e492ba3330cab050bd2ba8ad1e747429ee54dd8ce2015e436a641dacc03994bd7990911fae44072a52f926cd8fc6
+"@wppconnect/wa-js@npm:^4.8.6":
+  version: 4.8.6
+  resolution: "@wppconnect/wa-js@npm:4.8.6"
+  checksum: 10/319c042a96670ef71f6a1b55d39fb0c4cf5a860e4fccf6efe0128fbb279509f950788ea0db577ea2c833f2db705b866db95da74ccc488aabc62a225553fbda0c
   languageName: node
   linkType: hard
 
@@ -5726,46 +5733,45 @@ __metadata:
   linkType: hard
 
 "bare-buffer@npm:^3.0.0":
-  version: 3.7.1
-  resolution: "bare-buffer@npm:3.7.1"
-  checksum: 10/4cfda84f1eecf9b0936963ada6d7a4fecee4a0ee6151c1fde65b129dcb1dd46516e78d2b56057be353970193f830e0d52d370556ad0b374d6e2a7f45ef2b2598
+  version: 3.7.4
+  resolution: "bare-buffer@npm:3.7.4"
+  checksum: 10/6a43a94a722f8e419d2d9e2d0bfbd2cfa12b8dd240b4efac93dd95588a62bbe93bbfa5f0cad0aaf5008dd412b2ef1ff2f00410f1a40f42d3af7cca03cff78c16
   languageName: node
   linkType: hard
 
 "bare-events@npm:^2.5.4, bare-events@npm:^2.7.0":
-  version: 2.9.2
-  resolution: "bare-events@npm:2.9.2"
+  version: 2.10.3
+  resolution: "bare-events@npm:2.10.3"
   peerDependencies:
     bare-abort-controller: "*"
   peerDependenciesMeta:
     bare-abort-controller:
       optional: true
-  checksum: 10/28b1571b49bce4fb6ea7701f201aa364134607a5840d79285c2fa4a17d9248781bc14a6da16b4004b3bc6e87fd0de6eadf4f5f30346c1617845ef8d4b91fd3b9
+  checksum: 10/7735843ad8caef8643fb785041f40afb3db1e9f8152ac1e4909fee955eea48160ec777dcf570fe67325d6f3efccdc2cb6cbd7fca94b48eab427ca2211f74f046
   languageName: node
   linkType: hard
 
 "bare-fs@npm:^4.8.2":
-  version: 4.8.4
-  resolution: "bare-fs@npm:4.8.4"
+  version: 4.8.8
+  resolution: "bare-fs@npm:4.8.8"
   dependencies:
     bare-events: "npm:^2.5.4"
     bare-path: "npm:^3.0.0"
     bare-stream: "npm:^2.6.4"
     bare-url: "npm:^2.2.2"
-    fast-fifo: "npm:^1.3.2"
   peerDependencies:
     bare-buffer: "*"
   peerDependenciesMeta:
     bare-buffer:
       optional: true
-  checksum: 10/b3bc1f2122aca3d63899c2b5d007e22e72636573be3dd2cc3a8c31c9fcc27a5b1e2fe7cc7db013cac7eea31835ca9dfd3b27156320c05085a736702413aa09b2
+  checksum: 10/0c31fe3007ccec661999c971a8e8af4d9cef30e76b37eff09facb71cbc2f90decbcd5a875144d7b635173b75ec96087c882508d39d460804d12e744a33340b8d
   languageName: node
   linkType: hard
 
 "bare-path@npm:^3.0.0":
-  version: 3.1.2
-  resolution: "bare-path@npm:3.1.2"
-  checksum: 10/f596ee6528eb2f011df8f67c5af0d159dfc028b9ac63c7a24e95947ff0d2b19864019c893bc4c4d10463b7f7161fb55c2db04181a95e5a37b0165b42af096fad
+  version: 3.1.3
+  resolution: "bare-path@npm:3.1.3"
+  checksum: 10/750ae42ccae7d0ad2dfda820bd4f452da98b437d19980647e060664c7ea665654186e1345e9f0b60c60645079d315e7ede3f886afe26024663cd515886f7cb2d
   languageName: node
   linkType: hard
 
@@ -5792,12 +5798,12 @@ __metadata:
   linkType: hard
 
 "bare-url@npm:^2.2.2":
-  version: 2.5.6
-  resolution: "bare-url@npm:2.5.6"
+  version: 2.5.8
+  resolution: "bare-url@npm:2.5.8"
   dependencies:
     bare-buffer: "npm:^3.0.0"
     bare-path: "npm:^3.0.0"
-  checksum: 10/e747190e865fd422a301f85b33afea2d0250a7db91c8931f38cbc1ddf5109cd23c3d1bf503e0f418eda85419d21d8cdc1283ad6b27b2785eda9f1df17f51cb95
+  checksum: 10/74831e9f56ccbff2155d29ef83f13a15adcd955c85a446063509db0be8efe82e07ae20c60b26e92874811e22a6e0da9fb478b7911357a36cd4d79190d8092eaa
   languageName: node
   linkType: hard
 
@@ -8426,10 +8432,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"graceful-fs@npm:^4.1.2, graceful-fs@npm:^4.1.6, graceful-fs@npm:^4.2.0, graceful-fs@npm:^4.2.11, graceful-fs@npm:^4.2.2, graceful-fs@npm:^4.2.4, graceful-fs@npm:^4.2.6, graceful-fs@npm:^4.2.9":
+"graceful-fs@npm:^4.1.2, graceful-fs@npm:^4.1.6, graceful-fs@npm:^4.2.0, graceful-fs@npm:^4.2.11, graceful-fs@npm:^4.2.4, graceful-fs@npm:^4.2.6, graceful-fs@npm:^4.2.9":
   version: 4.2.11
   resolution: "graceful-fs@npm:4.2.11"
   checksum: 10/bf152d0ed1dc159239db1ba1f74fdbc40cb02f626770dcd5815c427ce0688c2635a06ed69af364396da4636d0408fcf7d4afdf7881724c3307e46aff30ca49e2
+  languageName: node
+  linkType: hard
+
+"graceful-fs@npm:^4.2.2":
+  version: 4.2.12
+  resolution: "graceful-fs@npm:4.2.12"
+  checksum: 10/80fdd8384a2bbc94cc32dca8b7fdf011c6bc11bb96c296c8329a3c3515010956921c5080c4bd2f1a1becdf7655e5fcc691afc63ebb0c1d3da5d6afe4a17d471f
   languageName: node
   linkType: hard
 
@@ -10048,9 +10061,9 @@ __metadata:
   linkType: hard
 
 "lru-cache@npm:^11.1.0":
-  version: 11.5.3
-  resolution: "lru-cache@npm:11.5.3"
-  checksum: 10/824394f43827de37e961e9e344d4f0d2afb0347106ddafae620d0035c36337bc64e64cddbc17f6c630a73c9db34cf3f81211e3d43699a32e9f3641f391415b82
+  version: 11.5.4
+  resolution: "lru-cache@npm:11.5.4"
+  checksum: 10/a70413a0d8da497320a3a74fe3080d3dc2cd59dfe76db8cee921ee6d36fe820a0f27fc3fda765fb34aa6d11271d7acb0df337f17ff60581a611301d95d713e12
   languageName: node
   linkType: hard
 
@@ -13267,11 +13280,11 @@ __metadata:
   linkType: hard
 
 "strtok3@npm:^10.3.4, strtok3@npm:^10.3.5":
-  version: 10.6.2
-  resolution: "strtok3@npm:10.6.2"
+  version: 10.8.0
+  resolution: "strtok3@npm:10.8.0"
   dependencies:
     "@tokenizer/token": "npm:^0.3.0"
-  checksum: 10/f2f2a75898b7ed0e8a7bb9c9824e6e64938221594b9d0893b582a532729fafb8bc30ad1c3c925af675269c83cd8d53941c49c064c9562de8c2b82b92eadb33f3
+  checksum: 10/697f6b8e2bfb525466f298aff47e4763bc77f397ce9d47e09791226dda8a4d8b5301d2cf68919c1a5a196cc88a02cc233a5f9d5c2df3d15ff55774937be843f1
   languageName: node
   linkType: hard
 
@@ -13427,14 +13440,14 @@ __metadata:
   linkType: hard
 
 "tar-stream@npm:^3.0.0":
-  version: 3.2.2
-  resolution: "tar-stream@npm:3.2.2"
+  version: 3.3.0
+  resolution: "tar-stream@npm:3.3.0"
   dependencies:
     b4a: "npm:^1.9.0"
     bare-fs: "npm:^4.8.2"
     fast-fifo: "npm:^1.3.2"
     streamx: "npm:^2.28.1"
-  checksum: 10/9fdb4bf39adc37dcb42fdd458c79075930b98e3bd2ec5165365c936100eb4f40b149e5135cb6eb8f8f37a89e9df1ebd096fb6ce08fc06ba7d4e2d98438a37718
+  checksum: 10/944a0a5abe75c07e7ea476e2cd72dc874b264cef2009dc13c9b5f79dc05bee3db3a1da9f58ebf1637a2e08e21600a38c5e1af53e2207dbe208df81c9086ca428
   languageName: node
   linkType: hard
 
@@ -13629,7 +13642,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"token-types@npm:^6.1.1, token-types@npm:^6.1.2":
+"token-types@npm:^6.1.1":
+  version: 6.2.0
+  resolution: "token-types@npm:6.2.0"
+  dependencies:
+    "@borewit/text-codec": "npm:^0.2.3"
+    "@tokenizer/token": "npm:^0.3.0"
+    ieee754: "npm:^1.2.1"
+  checksum: 10/e7f4a5bca61b95f2a80e04a9e9850836b4391ad4b951b4bf4d194c69f5d14ea1ba17cd3a9c342df26fa696b3600816b53be7e9c360097c89cde3aeb1b4375b89
+  languageName: node
+  linkType: hard
+
+"token-types@npm:^6.1.2":
   version: 6.1.2
   resolution: "token-types@npm:6.1.2"
   dependencies:
@@ -14368,7 +14392,7 @@ __metadata:
 
 "whatsapp-web.js@github:devlikeapro/whatsapp-web.js#fork-main-2026-06-26":
   version: 1.34.7
-  resolution: "whatsapp-web.js@https://github.com/devlikeapro/whatsapp-web.js.git#commit=b8c4a93cb05c6608f8a0ee6c0107d44702bd3852"
+  resolution: "whatsapp-web.js@https://github.com/devlikeapro/whatsapp-web.js.git#commit=cf1be5977e28ea7aeaebadc9262c1c72bb89e385"
   dependencies:
     archiver: "npm:7.0.1"
     fluent-ffmpeg: "npm:2.1.3"
@@ -14385,7 +14409,7 @@ __metadata:
       optional: true
     unzipper:
       optional: true
-  checksum: 10/54ce1602891a982d91d6984c547dc3b0328266f1e9fd59b28437194b99ec623ded9de1b93e00cbcc03475baba886a62dd9d249a5983187e9a0aed44f4be2c559
+  checksum: 10/a3c13d7e9a963fe303431d01b5864030459004f5165f97b1749988688dccefdf0b3984d5a86ee71658ffa177771e899b0993c6e2154459d897ce208d5349564a
   languageName: node
   linkType: hard
 
