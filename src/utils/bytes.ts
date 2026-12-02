@@ -1,3 +1,8 @@
+// audio-decode reads `buf.buffer` from byte 0, so a pooled Buffer (byteOffset > 0) decodes the wrong bytes
+export function toStandaloneBuffer(data: Uint8Array): Buffer {
+  return Buffer.from(new Uint8Array(data).buffer);
+}
+
 export function ensureBase64(
   data: string | Uint8Array | ArrayBuffer | null | undefined,
 ): string | null | undefined {
