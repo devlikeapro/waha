@@ -34,6 +34,8 @@ import {
 } from '@waha/apps/chatwoot/messages/to/chatwoot';
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { HasMediaWithNoMediaMessage } from '@waha/apps/chatwoot/messages/to/chatwoot/HasMediaWithNoMediaMessage';
+import { Conversation } from '@waha/apps/chatwoot/client/Conversation';
+import { ShouldMarkAsReadOnPhoneReply } from '@waha/apps/chatwoot/consumers/waha/message.any.utils';
 
 @Processor(QueueName.WAHA_MESSAGE_ANY, { concurrency: JOB_CONCURRENCY })
 export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
@@ -67,12 +69,31 @@ export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
       container.WAHASelf(),
       container.OutgoingMode(),
     );
+    handler.markAsReadOnPhoneReply =
+      container.ChatWootConfig().conversations.markAsReadOnPhoneReply;
     return await handler.handle(event.payload);
   }
 }
 
 export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   public shouldLogUnsupported: boolean = false;
+  public markAsReadOnPhoneReply: boolean = false;
+
+  protected async afterMessageCreated(
+    payload: WAMessage,
+    conversation: Conversation,
+  ): Promise<void> {
+    if (!this.markAsReadOnPhoneReply) {
+      return;
+    }
+    if (this.historyMessage) {
+      return;
+    }
+    if (!ShouldMarkAsReadOnPhoneReply(payload)) {
+      return;
+    }
+    await this.repo.markConversationAsSeenByAgent(conversation.conversationId);
+  }
 
   protected async getMessage(
     payload: WAMessage,

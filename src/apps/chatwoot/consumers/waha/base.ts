@@ -334,10 +334,27 @@ export abstract class MessageBaseHandler<
       `Created message as '${message.message_type}' from WhatsApp: ${response.id}`,
     );
     await this.saveMapping(response, payload);
+
+    // Best effort: the message is already mapped, a retry would skip it and never run the hook again
+    await this.afterMessageCreated(payload, conversation).catch((err) => {
+      const reason = err instanceof Error ? err.message : String(err);
+      this.logger.warn(
+        `Error after creating message in conversation.id: ${conversation.conversationId}: ${reason}`,
+      );
+    });
+
     // Clear attachments content to avoid saving it in the task result
     message.attachments = clearContent(message.attachments);
     return message;
   }
+
+  /**
+   * Runs after the message is created in ChatWoot and mapped
+   */
+  protected async afterMessageCreated(
+    payload: Payload,
+    conversation: Conversation,
+  ): Promise<void> {}
 
   private async saveMapping(
     chatwootMessage: generic_id & message,

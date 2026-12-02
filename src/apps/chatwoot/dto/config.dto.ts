@@ -54,6 +54,15 @@ export class ChatWootConversationsConfig {
 
   @ApiPropertyOptional({
     description:
+      'Mark ChatWoot conversations as seen by the agent (clear the unread count) when you reply from the phone. Enabled by default.',
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  markAsReadOnPhoneReply?: boolean = true;
+
+  @ApiPropertyOptional({
+    description:
       'Update Chatwoot message status (delivered/read) for messages sent from Chatwoot using WhatsApp acks. Disabled by default',
     default: false,
   })

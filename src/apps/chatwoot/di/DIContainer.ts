@@ -250,6 +250,7 @@ export function ChatWootConfigDefaults(
       sort: ConversationSort.created_newest,
       status: null,
       markAsRead: true,
+      markAsReadOnPhoneReply: true,
       syncMessageStatus: false,
       outgoing: ChatWootOutgoingMode.PRIVATE_NOTE,
     },

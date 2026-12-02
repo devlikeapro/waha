@@ -79,6 +79,20 @@ export class ConversationService {
     }
   }
 
+  /**
+   * Marks the conversation as seen by the agent - clears its unread count.
+   * markAsRead only moves the contact's last seen.
+   */
+  async markAsSeenByAgent(conversationId: number): Promise<void> {
+    await this.accountAPI.conversations.updateLastSeen({
+      accountId: this.config.accountId,
+      conversationId: conversationId,
+    });
+    this.logger.info(
+      `Marked conversation.id: ${conversationId} as seen by the agent`,
+    );
+  }
+
   async resolve(conversationId: number): Promise<any> {
     return this.accountAPI.conversations.toggleStatus({
       accountId: this.config.accountId,
