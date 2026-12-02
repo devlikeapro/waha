@@ -217,6 +217,7 @@ import {
   WebJSGroupMemberTag,
 } from './types';
 import { WebJSAuthFactory } from './WebJSAuthFactory';
+import { RemoteAuthOptions } from './RemoteAuth';
 import {
   isJidCus,
   isJidGroup,
@@ -241,6 +242,7 @@ export interface WebJSConfig {
   webVersion?: string;
   cacheType: 'local' | 'none';
   puppeteerArgs: string[];
+  remoteAuth: Partial<RemoteAuthOptions>;
 }
 
 export class WhatsappSessionWebJSCore extends WhatsappSession {
@@ -345,6 +347,7 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
       this.sessionStore,
       this.name,
       this.loggerBuilder,
+      this.engineConfig?.remoteAuth,
     );
     const clientOptions = this.getClientOptions();
     clientOptions.authStrategy = authStrategy;

@@ -41,6 +41,15 @@ export interface Zipper {
   uncompress(archivePath: string, path: string): Promise<void>;
 }
 
+export interface RemoteAuthOptions {
+  clientId: string;
+  dataPath: string;
+  store: Store;
+  backupSyncIntervalMs?: number;
+  logger: Logger;
+  zipper: Zipper;
+}
+
 /**
  * Remote-based authentication
  * @param {object} options - options
@@ -68,7 +77,14 @@ export class RemoteAuth implements AuthStrategy {
   private zipper: Zipper;
 
   constructor(
-    { clientId, dataPath, store, backupSyncIntervalMs, logger, zipper } = {
+    {
+      clientId,
+      dataPath,
+      store,
+      backupSyncIntervalMs,
+      logger,
+      zipper,
+    }: RemoteAuthOptions = {
       clientId: 'default',
       dataPath: undefined,
       store: null,

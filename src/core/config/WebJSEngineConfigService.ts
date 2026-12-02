@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { parseDurationMs } from '@waha/nestjs/validation/IsDuration';
 
 import { WebJSConfig } from '../../core/engines/webjs/session.webjs.core';
 
@@ -20,6 +21,9 @@ export class WebJSEngineConfigService {
       webVersion: webVersion,
       cacheType: this.getCacheType(),
       puppeteerArgs: this.getPuppeterArgs(),
+      remoteAuth: {
+        backupSyncIntervalMs: this.getBackupIntervalMs(),
+      },
     };
   }
 
@@ -42,5 +46,22 @@ export class WebJSEngineConfigService {
       .split(' ')
       .map((arg) => arg.trim())
       .filter(Boolean);
+  }
+
+  /**
+   * Periodic session backup interval for remote (PostgreSQL, MongoDB) auth storage.
+   */
+  getBackupIntervalMs(): number {
+    const value = this.configService.get<string>(
+      'WAHA_WEBJS_BACKUP_INTERVAL',
+      '60s',
+    );
+    const interval = parseDurationMs(value);
+    if (interval === null || interval < 60_000) {
+      throw new Error(
+        'WAHA_WEBJS_BACKUP_INTERVAL must be a duration of at least 60s, like "60s" or "5m"',
+      );
+    }
+    return interval;
   }
 }

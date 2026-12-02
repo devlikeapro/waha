@@ -1,7 +1,11 @@
 import { DataStore } from '@waha/core/abc/DataStore';
 import { LocalAuth } from '@waha/core/engines/webjs/LocalAuth';
 import { LocalStore } from '@waha/core/storage/LocalStore';
-import { RemoteAuth, Zipper } from '@waha/core/engines/webjs/RemoteAuth';
+import {
+  RemoteAuth,
+  RemoteAuthOptions,
+  Zipper,
+} from '@waha/core/engines/webjs/RemoteAuth';
 import { StreamZipper } from '@waha/core/engines/webjs/StreamZipper';
 import { WebJSMongoAuth } from '@waha/core/engines/webjs/WebJSMongoAuth';
 import { ZipUnzipZipper } from '@waha/core/engines/webjs/ZipUnzipZipper';
@@ -18,11 +22,12 @@ export class WebJSAuthFactory {
     store: DataStore,
     name: string,
     loggerBuilder: LoggerBuilder,
+    remoteAuthConfig: Partial<RemoteAuthOptions>,
   ): Promise<AuthStrategy> {
     if (store instanceof MongoStore)
-      return this.buildMongoAuth(store, name, loggerBuilder);
+      return this.buildMongoAuth(store, name, loggerBuilder, remoteAuthConfig);
     if (store instanceof PsqlStore)
-      return await this.buildPsql(store, name, loggerBuilder);
+      return await this.buildPsql(store, name, loggerBuilder, remoteAuthConfig);
     if (store instanceof LocalStore)
       return this.buildLocalAuth(store, name, loggerBuilder);
     throw new Error(`Unsupported store type '${store.constructor.name}'`);
@@ -46,6 +51,7 @@ export class WebJSAuthFactory {
     store: PsqlStore,
     name: string,
     loggerBuilder: LoggerBuilder,
+    remoteAuthConfig: Partial<RemoteAuthOptions>,
   ) {
     const logger = loggerBuilder.child({ name: WebJSPsqlAuth.name });
     const knex = store.buildSessionKnex(name, 'Session/Auth');
@@ -53,7 +59,7 @@ export class WebJSAuthFactory {
     await authStore.init();
     const zipper = this.getAvailableZipper(logger);
     return new RemoteAuth({
-      backupSyncIntervalMs: 60 * 1000,
+      ...remoteAuthConfig,
       clientId: name,
       dataPath: null,
       logger: loggerBuilder.child({ name: RemoteAuth.name }),
@@ -66,12 +72,13 @@ export class WebJSAuthFactory {
     store: MongoStore,
     name: string,
     loggerBuilder: LoggerBuilder,
+    remoteAuthConfig: Partial<RemoteAuthOptions>,
   ) {
     const logger = loggerBuilder.child({ name: WebJSMongoAuth.name });
     const authStore = new WebJSMongoAuth(name, store, logger);
     const zipper = this.getAvailableZipper(logger);
     return new RemoteAuth({
-      backupSyncIntervalMs: 60 * 1000,
+      ...remoteAuthConfig,
       clientId: name,
       dataPath: null,
       logger: loggerBuilder.child({ name: RemoteAuth.name }),
