@@ -120,6 +120,19 @@ export class PsqlStore extends DataStore {
       case 'disable':
         ssl = false;
         break;
+      case 'verify-ca':
+        ssl = {
+          rejectUnauthorized: true,
+          checkServerIdentity: () => undefined,
+        };
+        break;
+      case 'verify-full':
+        ssl = { rejectUnauthorized: true };
+        break;
+      case 'require':
+      case 'prefer':
+      case 'allow':
+      case null:
       default:
         ssl = { rejectUnauthorized: false };
     }

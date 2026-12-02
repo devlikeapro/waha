@@ -20,6 +20,9 @@ export class GowsAuthFactoryCore {
     // lib/pq - no sslmode means "require", it rejects "prefer" and "allow"
     switch (url.searchParams.get('sslmode')) {
       case 'disable':
+      case 'require':
+      case 'verify-ca':
+      case 'verify-full':
         break;
       default:
         url.searchParams.delete('sslmode');
