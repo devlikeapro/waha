@@ -7,7 +7,7 @@ __metadata:
 
 "@adiwajshing/baileys@github:devlikeapro/Baileys#fork-master-2026-04-28":
   version: 7.0.0-rc14
-  resolution: "@adiwajshing/baileys@https://github.com/devlikeapro/Baileys.git#commit=e7aa82e417e26cd896e37f07e04c8763aa990d49"
+  resolution: "@adiwajshing/baileys@https://github.com/devlikeapro/Baileys.git#commit=1b2092437dac51c71a91ecfffa35973256e0bd72"
   dependencies:
     "@cacheable/node-cache": "npm:^1.4.0"
     "@hapi/boom": "npm:^9.1.3"
@@ -32,7 +32,7 @@ __metadata:
       optional: true
     link-preview-js:
       optional: true
-  checksum: 10/f009350b174da9b61a78fbd759bda7380e5bee0ce217d768f6c5b4193628cf46d4e504dc9315f60d71fb1a263e4db4213b8b008bc04bf4625c8602b0a8bdff5d
+  checksum: 10/f34f0f65a0079e793cd1ade79ecf65692cf21aaec2bd7b8660a654ecd35510882ccc7fc3cfd5a7df390c4ab2d849727a73f5ee14028b1acdf40681a354c284bf
   languageName: node
   linkType: hard
 
@@ -14392,7 +14392,7 @@ __metadata:
 
 "whatsapp-web.js@github:devlikeapro/whatsapp-web.js#fork-main-2026-06-26":
   version: 1.34.7
-  resolution: "whatsapp-web.js@https://github.com/devlikeapro/whatsapp-web.js.git#commit=cf1be5977e28ea7aeaebadc9262c1c72bb89e385"
+  resolution: "whatsapp-web.js@https://github.com/devlikeapro/whatsapp-web.js.git#commit=31c183f7bd629a013b6f6f3ebfaf303c0d7e02c6"
   dependencies:
     archiver: "npm:7.0.1"
     fluent-ffmpeg: "npm:2.1.3"
@@ -14409,7 +14409,7 @@ __metadata:
       optional: true
     unzipper:
       optional: true
-  checksum: 10/a3c13d7e9a963fe303431d01b5864030459004f5165f97b1749988688dccefdf0b3984d5a86ee71658ffa177771e899b0993c6e2154459d897ce208d5349564a
+  checksum: 10/f0cbe36e5f755aff00751b40119943b39e1eb682cfaf0860dbae412684c71ebdb120f473c0207d97d72388060ee020817d01897c8efb62c74276f8d55b902d95
   languageName: node
   linkType: hard
 
