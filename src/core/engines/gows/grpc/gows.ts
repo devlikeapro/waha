@@ -3544,6 +3544,7 @@ export namespace messages {
             filename?: string;
             contentPath?: string;
             video?: VideoInfo;
+            audioContent?: Uint8Array;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
@@ -3568,6 +3569,9 @@ export namespace messages {
                 }
                 if ("video" in data && data.video != undefined) {
                     this.video = data.video;
+                }
+                if ("audioContent" in data && data.audioContent != undefined) {
+                    this.audioContent = data.audioContent;
                 }
             }
         }
@@ -3619,6 +3623,12 @@ export namespace messages {
         get has_video() {
             return pb_1.Message.getField(this, 7) != null;
         }
+        get audioContent() {
+            return pb_1.Message.getFieldWithDefault(this, 8, new Uint8Array(0)) as Uint8Array;
+        }
+        set audioContent(value: Uint8Array) {
+            pb_1.Message.setField(this, 8, value);
+        }
         static fromObject(data: {
             content?: Uint8Array;
             type?: MediaType;
@@ -3627,6 +3637,7 @@ export namespace messages {
             filename?: string;
             contentPath?: string;
             video?: ReturnType<typeof VideoInfo.prototype.toObject>;
+            audioContent?: Uint8Array;
         }): Media {
             const message = new Media({});
             if (data.content != null) {
@@ -3650,6 +3661,9 @@ export namespace messages {
             if (data.video != null) {
                 message.video = VideoInfo.fromObject(data.video);
             }
+            if (data.audioContent != null) {
+                message.audioContent = data.audioContent;
+            }
             return message;
         }
         toObject() {
@@ -3661,6 +3675,7 @@ export namespace messages {
                 filename?: string;
                 contentPath?: string;
                 video?: ReturnType<typeof VideoInfo.prototype.toObject>;
+                audioContent?: Uint8Array;
             } = {};
             if (this.content != null) {
                 data.content = this.content;
@@ -3683,6 +3698,9 @@ export namespace messages {
             if (this.video != null) {
                 data.video = this.video.toObject();
             }
+            if (this.audioContent != null) {
+                data.audioContent = this.audioContent;
+            }
             return data;
         }
         serialize(): Uint8Array;
@@ -3703,6 +3721,8 @@ export namespace messages {
                 writer.writeString(6, this.contentPath);
             if (this.has_video)
                 writer.writeMessage(7, this.video, () => this.video.serialize(writer));
+            if (this.audioContent.length)
+                writer.writeBytes(8, this.audioContent);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -3732,6 +3752,9 @@ export namespace messages {
                         break;
                     case 7:
                         reader.readMessage(message.video, () => message.video = VideoInfo.deserialize(reader));
+                        break;
+                    case 8:
+                        message.audioContent = reader.readBytes();
                         break;
                     default: reader.skipField();
                 }
