@@ -4561,6 +4561,7 @@ export namespace messages {
             mentions?: string[];
             forward?: ForwardOptions;
             canBeReshared?: OptionalBool;
+            pix?: PixMessage;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [11, 13, 19], this.#one_of_decls);
@@ -4627,6 +4628,9 @@ export namespace messages {
                 }
                 if ("canBeReshared" in data && data.canBeReshared != undefined) {
                     this.canBeReshared = data.canBeReshared;
+                }
+                if ("pix" in data && data.pix != undefined) {
+                    this.pix = data.pix;
                 }
             }
         }
@@ -4792,6 +4796,15 @@ export namespace messages {
         get has_canBeReshared() {
             return pb_1.Message.getField(this, 21) != null;
         }
+        get pix() {
+            return pb_1.Message.getWrapperField(this, PixMessage, 23) as PixMessage;
+        }
+        set pix(value: PixMessage) {
+            pb_1.Message.setWrapperField(this, 23, value);
+        }
+        get has_pix() {
+            return pb_1.Message.getField(this, 23) != null;
+        }
         static fromObject(data: {
             session?: ReturnType<typeof Session.prototype.toObject>;
             jid?: string;
@@ -4814,6 +4827,7 @@ export namespace messages {
             mentions?: string[];
             forward?: ReturnType<typeof ForwardOptions.prototype.toObject>;
             canBeReshared?: ReturnType<typeof OptionalBool.prototype.toObject>;
+            pix?: ReturnType<typeof PixMessage.prototype.toObject>;
         }): MessageRequest {
             const message = new MessageRequest({});
             if (data.session != null) {
@@ -4879,6 +4893,9 @@ export namespace messages {
             if (data.canBeReshared != null) {
                 message.canBeReshared = OptionalBool.fromObject(data.canBeReshared);
             }
+            if (data.pix != null) {
+                message.pix = PixMessage.fromObject(data.pix);
+            }
             return message;
         }
         toObject() {
@@ -4904,6 +4921,7 @@ export namespace messages {
                 mentions?: string[];
                 forward?: ReturnType<typeof ForwardOptions.prototype.toObject>;
                 canBeReshared?: ReturnType<typeof OptionalBool.prototype.toObject>;
+                pix?: ReturnType<typeof PixMessage.prototype.toObject>;
             } = {};
             if (this.session != null) {
                 data.session = this.session.toObject();
@@ -4968,6 +4986,9 @@ export namespace messages {
             if (this.canBeReshared != null) {
                 data.canBeReshared = this.canBeReshared.toObject();
             }
+            if (this.pix != null) {
+                data.pix = this.pix.toObject();
+            }
             return data;
         }
         serialize(): Uint8Array;
@@ -5016,6 +5037,8 @@ export namespace messages {
                 writer.writeMessage(20, this.forward, () => this.forward.serialize(writer));
             if (this.has_canBeReshared)
                 writer.writeMessage(21, this.canBeReshared, () => this.canBeReshared.serialize(writer));
+            if (this.has_pix)
+                writer.writeMessage(23, this.pix, () => this.pix.serialize(writer));
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -5088,6 +5111,9 @@ export namespace messages {
                     case 21:
                         reader.readMessage(message.canBeReshared, () => message.canBeReshared = OptionalBool.deserialize(reader));
                         break;
+                    case 23:
+                        reader.readMessage(message.pix, () => message.pix = PixMessage.deserialize(reader));
+                        break;
                     default: reader.skipField();
                 }
             }
@@ -5098,6 +5124,347 @@ export namespace messages {
         }
         static deserializeBinary(bytes: Uint8Array): MessageRequest {
             return MessageRequest.deserialize(bytes);
+        }
+    }
+    export class PixMessage extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            merchantName?: string;
+            key?: string;
+            keyType?: string;
+            referenceId?: string;
+            amount?: number;
+            code?: string;
+            items?: PixItem[];
+            description?: string;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [7], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("merchantName" in data && data.merchantName != undefined) {
+                    this.merchantName = data.merchantName;
+                }
+                if ("key" in data && data.key != undefined) {
+                    this.key = data.key;
+                }
+                if ("keyType" in data && data.keyType != undefined) {
+                    this.keyType = data.keyType;
+                }
+                if ("referenceId" in data && data.referenceId != undefined) {
+                    this.referenceId = data.referenceId;
+                }
+                if ("amount" in data && data.amount != undefined) {
+                    this.amount = data.amount;
+                }
+                if ("code" in data && data.code != undefined) {
+                    this.code = data.code;
+                }
+                if ("items" in data && data.items != undefined) {
+                    this.items = data.items;
+                }
+                if ("description" in data && data.description != undefined) {
+                    this.description = data.description;
+                }
+            }
+        }
+        get merchantName() {
+            return pb_1.Message.getFieldWithDefault(this, 1, "") as string;
+        }
+        set merchantName(value: string) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get key() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set key(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get keyType() {
+            return pb_1.Message.getFieldWithDefault(this, 3, "") as string;
+        }
+        set keyType(value: string) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        get referenceId() {
+            return pb_1.Message.getFieldWithDefault(this, 4, "") as string;
+        }
+        set referenceId(value: string) {
+            pb_1.Message.setField(this, 4, value);
+        }
+        get amount() {
+            return pb_1.Message.getFieldWithDefault(this, 5, 0) as number;
+        }
+        set amount(value: number) {
+            pb_1.Message.setField(this, 5, value);
+        }
+        get code() {
+            return pb_1.Message.getFieldWithDefault(this, 6, "") as string;
+        }
+        set code(value: string) {
+            pb_1.Message.setField(this, 6, value);
+        }
+        get items() {
+            return pb_1.Message.getRepeatedWrapperField(this, PixItem, 7) as PixItem[];
+        }
+        set items(value: PixItem[]) {
+            pb_1.Message.setRepeatedWrapperField(this, 7, value);
+        }
+        get description() {
+            return pb_1.Message.getFieldWithDefault(this, 8, "") as string;
+        }
+        set description(value: string) {
+            pb_1.Message.setField(this, 8, value);
+        }
+        static fromObject(data: {
+            merchantName?: string;
+            key?: string;
+            keyType?: string;
+            referenceId?: string;
+            amount?: number;
+            code?: string;
+            items?: ReturnType<typeof PixItem.prototype.toObject>[];
+            description?: string;
+        }): PixMessage {
+            const message = new PixMessage({});
+            if (data.merchantName != null) {
+                message.merchantName = data.merchantName;
+            }
+            if (data.key != null) {
+                message.key = data.key;
+            }
+            if (data.keyType != null) {
+                message.keyType = data.keyType;
+            }
+            if (data.referenceId != null) {
+                message.referenceId = data.referenceId;
+            }
+            if (data.amount != null) {
+                message.amount = data.amount;
+            }
+            if (data.code != null) {
+                message.code = data.code;
+            }
+            if (data.items != null) {
+                message.items = data.items.map(item => PixItem.fromObject(item));
+            }
+            if (data.description != null) {
+                message.description = data.description;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                merchantName?: string;
+                key?: string;
+                keyType?: string;
+                referenceId?: string;
+                amount?: number;
+                code?: string;
+                items?: ReturnType<typeof PixItem.prototype.toObject>[];
+                description?: string;
+            } = {};
+            if (this.merchantName != null) {
+                data.merchantName = this.merchantName;
+            }
+            if (this.key != null) {
+                data.key = this.key;
+            }
+            if (this.keyType != null) {
+                data.keyType = this.keyType;
+            }
+            if (this.referenceId != null) {
+                data.referenceId = this.referenceId;
+            }
+            if (this.amount != null) {
+                data.amount = this.amount;
+            }
+            if (this.code != null) {
+                data.code = this.code;
+            }
+            if (this.items != null) {
+                data.items = this.items.map((item: PixItem) => item.toObject());
+            }
+            if (this.description != null) {
+                data.description = this.description;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.merchantName.length)
+                writer.writeString(1, this.merchantName);
+            if (this.key.length)
+                writer.writeString(2, this.key);
+            if (this.keyType.length)
+                writer.writeString(3, this.keyType);
+            if (this.referenceId.length)
+                writer.writeString(4, this.referenceId);
+            if (this.amount != 0)
+                writer.writeInt64(5, this.amount);
+            if (this.code.length)
+                writer.writeString(6, this.code);
+            if (this.items.length)
+                writer.writeRepeatedMessage(7, this.items, (item: PixItem) => item.serialize(writer));
+            if (this.description.length)
+                writer.writeString(8, this.description);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): PixMessage {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new PixMessage();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.merchantName = reader.readString();
+                        break;
+                    case 2:
+                        message.key = reader.readString();
+                        break;
+                    case 3:
+                        message.keyType = reader.readString();
+                        break;
+                    case 4:
+                        message.referenceId = reader.readString();
+                        break;
+                    case 5:
+                        message.amount = reader.readInt64();
+                        break;
+                    case 6:
+                        message.code = reader.readString();
+                        break;
+                    case 7:
+                        reader.readMessage(message.items, () => pb_1.Message.addToRepeatedWrapperField(message, 7, PixItem.deserialize(reader), PixItem));
+                        break;
+                    case 8:
+                        message.description = reader.readString();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): PixMessage {
+            return PixMessage.deserialize(bytes);
+        }
+    }
+    export class PixItem extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            name?: string;
+            amount?: number;
+            quantity?: number;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("name" in data && data.name != undefined) {
+                    this.name = data.name;
+                }
+                if ("amount" in data && data.amount != undefined) {
+                    this.amount = data.amount;
+                }
+                if ("quantity" in data && data.quantity != undefined) {
+                    this.quantity = data.quantity;
+                }
+            }
+        }
+        get name() {
+            return pb_1.Message.getFieldWithDefault(this, 1, "") as string;
+        }
+        set name(value: string) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get amount() {
+            return pb_1.Message.getFieldWithDefault(this, 2, 0) as number;
+        }
+        set amount(value: number) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get quantity() {
+            return pb_1.Message.getFieldWithDefault(this, 3, 0) as number;
+        }
+        set quantity(value: number) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        static fromObject(data: {
+            name?: string;
+            amount?: number;
+            quantity?: number;
+        }): PixItem {
+            const message = new PixItem({});
+            if (data.name != null) {
+                message.name = data.name;
+            }
+            if (data.amount != null) {
+                message.amount = data.amount;
+            }
+            if (data.quantity != null) {
+                message.quantity = data.quantity;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                name?: string;
+                amount?: number;
+                quantity?: number;
+            } = {};
+            if (this.name != null) {
+                data.name = this.name;
+            }
+            if (this.amount != null) {
+                data.amount = this.amount;
+            }
+            if (this.quantity != null) {
+                data.quantity = this.quantity;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.name.length)
+                writer.writeString(1, this.name);
+            if (this.amount != 0)
+                writer.writeInt64(2, this.amount);
+            if (this.quantity != 0)
+                writer.writeInt64(3, this.quantity);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): PixItem {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new PixItem();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.name = reader.readString();
+                        break;
+                    case 2:
+                        message.amount = reader.readInt64();
+                        break;
+                    case 3:
+                        message.quantity = reader.readInt64();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): PixItem {
+            return PixItem.deserialize(bytes);
         }
     }
     export class Row extends pb_1.Message {
