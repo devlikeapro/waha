@@ -16,8 +16,8 @@ export class GowsAuthFactoryCore {
 
   protected async buildPsql(store: PsqlStore, name: string): Promise<GowsAuth> {
     await store.init(name);
-    const connection = store.getSessionDbURL(name);
-    return new GowsAuthSimple(connection, 'postgres');
+    const url = store.getSessionDbURL(name);
+    return new GowsAuthSimple(url.toString(), 'postgres');
   }
 
   protected async buildSqlite3(

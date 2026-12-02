@@ -50,12 +50,12 @@ export function addSuffix(config: PsqlConnectionConfig, suffix: string) {
   config.application_name = `${config.application_name}/${suffix}`;
 }
 
-export function stringifyPsql(config: PsqlConnectionConfig): string {
+export function toPsqlURL(config: PsqlConnectionConfig): URL {
   const url = new URL(
     `postgresql://${config.user}:${config.password}@${config.host}:${config.port}/${config.database}`,
   );
   if (!config.ssl) {
     url.searchParams.set('sslmode', 'disable');
   }
-  return url.toString();
+  return url;
 }

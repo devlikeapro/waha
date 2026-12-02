@@ -3,7 +3,7 @@ import {
   addSuffix,
   changeDatabasePsql,
   PsqlConnectionConfig,
-  stringifyPsql,
+  toPsqlURL,
 } from '@waha/core/storage/psql/PsqlConnectionConfig';
 import Knex from 'knex';
 
@@ -106,10 +106,10 @@ export class PsqlStore extends DataStore {
     await this.removeDatabase(dbname);
   }
 
-  public getSessionDbURL(name): string {
+  public getSessionDbURL(name): URL {
     const dbname = this.getSessionDbName(name);
     const config = changeDatabasePsql(this.config, dbname);
-    return stringifyPsql(config);
+    return toPsqlURL(config);
   }
 
   public buildSessionKnex(name: string, suffix: string): Knex.Knex {
