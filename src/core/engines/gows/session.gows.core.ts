@@ -662,6 +662,17 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     this.events2.get(WAHAEvents.MESSAGE).switch(messagesFromOthers$);
     this.events2.get(WAHAEvents.MESSAGE_ANY).switch(messagesFromAll$);
 
+    // Messages that could not be decrypted / are unavailable yet ("Waiting for this message")
+    const waiting$ = all$.pipe(
+      onlyEvent(WhatsMeowEvent.UNDECRYPTABLE_MESSAGE),
+      filter((e: any) => !!e?.Info),
+      filter((e: any) => this.jids.include(e?.Info?.Chat)),
+      filter((e: any) => !e?.Info?.IsFromMe),
+      map((e: any) => undecryptableToWAMessage(e)),
+      share(),
+    );
+    this.events2.get(WAHAEvents.MESSAGE_WAITING).switch(waiting$);
+
     // Handle revoked messages
     const messagesRevoked$ = messages$.pipe(
       filter((msg) => {
@@ -3637,6 +3648,32 @@ function getFromToParticipant(message) {
     to: info.IsGroup ? info.Sender : null,
     participant: info.IsGroup ? info.Sender : null,
     fromMe: info.IsFromMe,
+  };
+}
+
+/**
+ * Build WAMessage from GOWS events.UndecryptableMessage
+ * (no content: the message is unavailable / could not be decrypted yet)
+ */
+export function undecryptableToWAMessage(event: any): WAMessage {
+  const fromToParticipant = getFromToParticipant(event);
+  return {
+    id: buildMessageId(event),
+    timestamp: parseTimestampToSeconds(event.Info.Timestamp),
+    from: toCusFormat(fromToParticipant.from),
+    fromMe: false,
+    source: null,
+    body: null,
+    to: toCusFormat(fromToParticipant.to),
+    participant: toCusFormat(fromToParticipant.participant),
+    hasMedia: false,
+    media: null,
+    mediaUrl: undefined,
+    // @ts-ignore
+    ack: null,
+    ackName: ACK_UNKNOWN,
+    replyTo: null,
+    _data: event,
   };
 }
 
