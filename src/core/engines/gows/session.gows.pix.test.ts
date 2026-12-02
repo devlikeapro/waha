@@ -84,6 +84,45 @@ describe('GOWS sendPix', () => {
     expect(message.pix.referenceId).toBe('REF123');
   });
 
+  it('sends a charge with amounts in cents', async () => {
+    const send = jest.fn((message, callback) =>
+      callback(null, { toObject: () => ({ id: 'ID' }) }),
+    );
+    const session = buildSession(send);
+
+    await session.sendPix(
+      request({
+        amount: 19.98,
+        code: '000201...',
+        description: 'Pay by Friday',
+        items: [{ name: 'Fee', amount: 9.99, quantity: 2 } as any],
+      }),
+    );
+
+    const pix = send.mock.calls[0][0].pix;
+    expect(pix.amount).toBe(1998);
+    expect(pix.code).toBe('000201...');
+    expect(pix.description).toBe('Pay by Friday');
+    expect(pix.items).toHaveLength(1);
+    expect(pix.items[0].name).toBe('Fee');
+    expect(pix.items[0].quantity).toBe(2);
+    expect(pix.items[0].amount).toBe(999);
+  });
+
+  it('sends the key card when there is no amount', async () => {
+    const send = jest.fn((message, callback) =>
+      callback(null, { toObject: () => ({ id: 'ID' }) }),
+    );
+    const session = buildSession(send);
+
+    await session.sendPix(request());
+
+    const pix = send.mock.calls[0][0].pix;
+    expect(pix.amount).toBe(0);
+    expect(pix.code).toBe('');
+    expect(pix.items).toHaveLength(0);
+  });
+
   it.each(['status@broadcast', '123@newsletter'])(
     'refuses %s with 422',
     async (chatId) => {

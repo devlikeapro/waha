@@ -1,5 +1,5 @@
 import { WAHAValidationPipe } from '@waha/nestjs/pipes/WAHAValidationPipe';
-import { SendPixRequest } from '@waha/structures/chatting.pix.dto';
+import { SendPixRequest, toCents } from '@waha/structures/chatting.pix.dto';
 
 const metadata = { type: 'body' as const, metatype: SendPixRequest };
 
@@ -60,4 +60,58 @@ describe('SendPixRequest', () => {
       await expect(validate({ ...base, referenceId })).rejects.toThrow();
     },
   );
+
+  describe('charge', () => {
+    const code =
+      '00020126330014br.gov.bcb.pix0111060402621845204000053039865802BR5912Nathan Arend6001*54042.5062140510R06OSTATIC63046217';
+
+    it('accepts amount, code, items and description', async () => {
+      const request = await validate({
+        ...base,
+        amount: 2.5,
+        code: ` ${code} `,
+        items: [{ name: ' Fee ', amount: 1.25, quantity: 2 }],
+        description: ' Pay by Friday ',
+      });
+      expect(request.amount).toBe(2.5);
+      expect(request.code).toBe(code);
+      expect(request.items[0].name).toBe('Fee');
+      expect(request.items[0].quantity).toBe(2);
+      expect(request.description).toBe('Pay by Friday');
+    });
+
+    it('defaults the item quantity to 1', async () => {
+      const request = await validate({
+        ...base,
+        items: [{ name: 'Fee', amount: 2.5 }],
+      });
+      expect(request.items[0].quantity).toBe(1);
+    });
+
+    it.each([
+      ['zero amount', { amount: 0 }],
+      ['negative amount', { amount: -1 }],
+      ['3 decimals', { amount: 1.234 }],
+      ['not a pix code', { amount: 1, code: 'hello' }],
+      ['item without name', { items: [{ name: ' ', amount: 1 }] }],
+      [
+        'item zero quantity',
+        { items: [{ name: 'a', amount: 1, quantity: 0 }] },
+      ],
+      ['item no amount', { items: [{ name: 'a' }] }],
+    ])('rejects %s', async (_, extra) => {
+      await expect(validate({ ...base, ...extra })).rejects.toThrow();
+    });
+  });
+});
+
+describe('toCents', () => {
+  it.each([
+    [2.5, 250],
+    [0.1 + 0.2, 30],
+    [19.99, 1999],
+    [undefined, undefined],
+  ])('%p -> %p', (amount, cents) => {
+    expect(toCents(amount)).toBe(cents);
+  });
 });

@@ -120,7 +120,7 @@ import {
   WANumberExistResult,
 } from '@waha/structures/chatting.dto';
 import { SendListRequest } from '@waha/structures/chatting.list.dto';
-import { SendPixRequest } from '@waha/structures/chatting.pix.dto';
+import { SendPixRequest, toCents } from '@waha/structures/chatting.pix.dto';
 import { ContactQuery, ContactUpdateBody } from '@waha/structures/contacts.dto';
 import {
   ACK_UNKNOWN,
@@ -1315,6 +1315,17 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       key: request.key,
       keyType: request.keyType,
       referenceId: request.referenceId,
+      amount: toCents(request.amount),
+      code: request.code,
+      description: request.description,
+      items: request.items?.map(
+        (item) =>
+          new messages.PixItem({
+            name: item.name,
+            quantity: item.quantity,
+            amount: toCents(item.amount),
+          }),
+      ),
     });
     const message = new messages.MessageRequest({
       jid: jid,
