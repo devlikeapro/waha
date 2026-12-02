@@ -32,10 +32,7 @@ export class PsqlStore extends DataStore {
     private sessionNamespace: string,
   ) {
     super();
-    this.main = Knex({
-      connection: config,
-      ...PostgreSQLKnexConfig,
-    });
+    this.main = this.buildKnex(config);
   }
 
   async init(sessionName?: string): Promise<void> {
@@ -47,10 +44,7 @@ export class PsqlStore extends DataStore {
       await this.upsertDatabase(dbName);
       const config = changeDatabasePsql(this.config, dbName);
       addSuffix(config, 'Sessions');
-      this.knex = Knex({
-        connection: config,
-        ...PostgreSQLKnexConfig,
-      });
+      this.knex = this.buildKnex(config);
     } else {
       const dbName = this.getSessionDbName(sessionName);
       await this.upsertDatabase(dbName);
@@ -116,6 +110,10 @@ export class PsqlStore extends DataStore {
     const dbName = this.getSessionDbName(name);
     const config = changeDatabasePsql(this.config, dbName);
     addSuffix(config, suffix);
+    return this.buildKnex(config);
+  }
+
+  private buildKnex(config: PsqlConnectionConfig): Knex.Knex {
     return Knex({
       connection: config,
       ...PostgreSQLKnexConfig,
