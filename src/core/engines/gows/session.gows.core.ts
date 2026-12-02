@@ -230,6 +230,7 @@ import { extractWALocation } from '@waha/core/engines/waproto/locaiton';
 import { extractVCards } from '@waha/core/engines/waproto/vcards';
 import { TmpDir } from '@waha/utils/tmpdir';
 import { detectMimetype } from '@waha/utils/files';
+import { toStandaloneBuffer } from '@waha/utils/bytes';
 import { WAMimeType } from '@waha/core/media/WAMimeType';
 import { sortObjectByValues } from '@waha/helpers';
 import axios from 'axios';
@@ -1550,7 +1551,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
 
     if (media.type == messages.MediaType.AUDIO) {
       const logger: any = this.loggerBuilder.child({});
-      const buffer = Buffer.from(media.content);
+      const buffer = toStandaloneBuffer(media.content);
       const waveform = await esm.b.getAudioWaveform(buffer, logger);
       const duration = await esm.b.getAudioDuration(buffer);
       media.audio = new messages.AudioInfo({
