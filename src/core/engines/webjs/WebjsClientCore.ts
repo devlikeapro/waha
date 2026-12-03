@@ -773,9 +773,15 @@ export class WebjsClientCore extends Client {
       const WAWebWidFactory = window.require('WAWebWidFactory');
 
       const wid = WAWebWidFactory.createWid(lid);
-      const result = WAWebApiContact.getPhoneNumber(wid);
+      let result = WAWebApiContact.getPhoneNumber(wid);
+      if (!result) {
+        // The LID <-> PN cache may not be loaded yet (getAllLids/getLidsCount warm it up first)
+        await WAWebApiContact.warmUpAllLidPnMappings();
+        result = WAWebApiContact.getPhoneNumber(wid);
+      }
+      // Unknown mapping -> null instead of failing in GetSerialized
       // @ts-ignore
-      return window.WWebJS.GetSerialized(result);
+      return result ? window.WWebJS.GetSerialized(result) : null;
     }, lid);
     return pn;
   }
@@ -786,9 +792,13 @@ export class WebjsClientCore extends Client {
       const WAWebWidFactory = window.require('WAWebWidFactory');
 
       const wid = WAWebWidFactory.createWid(pn);
-      const result = WAWebApiContact.getCurrentLid(wid);
+      let result = WAWebApiContact.getCurrentLid(wid);
+      if (!result) {
+        await WAWebApiContact.warmUpAllLidPnMappings();
+        result = WAWebApiContact.getCurrentLid(wid);
+      }
       // @ts-ignore
-      return window.WWebJS.GetSerialized(result);
+      return result ? window.WWebJS.GetSerialized(result) : null;
     }, phoneNumber)) as any;
     return lid;
   }
