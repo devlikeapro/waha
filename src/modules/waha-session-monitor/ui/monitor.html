@@ -237,6 +237,12 @@
       .t-notification .lvl {
         color: var(--green);
       }
+      .t-guard {
+        background: rgba(217, 119, 6, 0.07);
+      }
+      .t-guard .lvl {
+        color: var(--amber);
+      }
       .log .msg {
         white-space: pre-wrap;
         word-break: break-word;
@@ -271,6 +277,55 @@
       }
       .diag.ok {
         border-color: var(--green);
+      }
+      .meters {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .meter {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px;
+      }
+      .meter .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .meter .value {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--border);
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .bar > div {
+        height: 100%;
+        background: var(--green);
+      }
+      .form {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+      }
+      .form label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .form label.check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        color: var(--text);
+        font-size: 14px;
       }
       .chips {
         display: flex;
@@ -309,6 +364,9 @@
       .hidden {
         display: none !important;
       }
+      .tips li {
+        margin-bottom: 6px;
+      }
     </style>
   </head>
   <body>
@@ -316,6 +374,7 @@
       <h1>📡 WAHA Monitor</h1>
       <nav id="tabs">
         <button data-tab="sessions" class="active">Sessions & logs</button>
+        <button data-tab="guard">Anti-ban</button>
         <button data-tab="notifications">Email notifications</button>
       </nav>
       <div class="spacer"></div>
@@ -370,6 +429,7 @@
                     <option value="">All</option>
                     <option value="status">Status changes</option>
                     <option value="log">Engine logs</option>
+                    <option value="guard">Anti-ban</option>
                     <option value="notification">Notifications</option>
                   </select>
                   <select id="logLevel">
@@ -391,6 +451,55 @@
                 <p class="muted" style="padding: 10px">—</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anti-ban -->
+      <section id="tab-guard" class="hidden">
+        <div class="card">
+          <h2>How to avoid bans</h2>
+          <ul class="tips small">
+            <li>
+              <b>No bulk messages to strangers</b>: messaging numbers that never
+              wrote to you is the main reason of bans. Let your customers write
+              first (wa.me link, QR code, "Chat on WhatsApp" button).
+            </li>
+            <li>
+              <b>Human pace</b>: random pauses between messages and "typing…"
+              (enabled here). Never send bursts.
+            </li>
+            <li>
+              <b>Warm up new numbers</b>: enable the warmup for 2-3 weeks on a
+              new or recently banned number.
+            </li>
+            <li>
+              <b>Varied, expected messages</b>: personalize (name, context),
+              avoid URL shorteners and the same text copied 500 times, offer a
+              way to opt out ("STOP").
+            </li>
+            <li>
+              <b>Complete profile</b>: picture, name, description; an old and
+              active WhatsApp Business account is much more tolerated.
+            </li>
+            <li>
+              <b>Listen to WhatsApp</b>: on a quota warning or a restriction,
+              messages to new contacts are stopped automatically - do not
+              insist.
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content: space-between">
+            <h2 style="margin: 0">Settings</h2>
+            <select id="guardScope"></select>
+          </div>
+          <p class="small muted" id="guardScopeHelp"></p>
+          <div id="guardStatus"></div>
+          <div class="form" id="guardForm"></div>
+          <div class="row" style="margin-top: 14px">
+            <button class="btn primary" id="saveGuard">Save</button>
+            <button class="btn" id="resetGuard">Back to global settings</button>
           </div>
         </div>
       </section>
@@ -434,12 +543,13 @@
       (function () {
         'use strict';
         const KEY_STORAGE = 'waha-monitor-api-key';
-        const TABS = ['sessions', 'notifications'];
+        const TABS = ['sessions', 'guard', 'notifications'];
         const state = {
           sessions: [],
           selected: null,
           logs: [],
           notifications: null,
+          guard: null,
           emails: [],
         };
         const $ = (id) => document.getElementById(id);
@@ -523,6 +633,7 @@
             $('tab-' + name).classList.toggle('hidden', name !== tab);
           }
           if (tab === 'notifications') loadNotifications();
+          if (tab === 'guard') loadGuard();
         });
 
         // API key
@@ -602,15 +713,16 @@
             level: $('logLevel').value,
           });
           if ($('logType').value) params.set('type', $('logType').value);
-          state.logs = await api(
-            'GET',
-            `/api/monitor/sessions/${name}/logs?${params}`,
-          );
-          renderDetail(session);
+          const [logs, guard] = await Promise.all([
+            api('GET', `/api/monitor/sessions/${name}/logs?${params}`),
+            api('GET', `/api/monitor/sessions/${name}/guard`).catch(() => null),
+          ]);
+          state.logs = logs;
+          renderDetail(session, guard);
           renderLogs();
         }
 
-        function renderDetail(session) {
+        function renderDetail(session, guard) {
           if (!session) return;
           const lastStatus = state.logs
             .filter((l) => l.type === 'status')
@@ -640,8 +752,64 @@
               )}">${escapeHtml(session.status)}</span></h2>
               <span class="small muted">${me}</span>
             </div>
-            ${diag}`;
+            ${diag}${renderGuardUsage(guard)}`;
           $('logsSession').textContent = '— ' + session.name;
+        }
+
+        function renderGuardUsage(guard) {
+          if (!guard) return '';
+          if (!guard.settings?.enabled) {
+            return '<p class="small muted">Anti-ban guardrails are disabled for this session (see the Anti-ban tab).</p>';
+          }
+          const u = guard.usage;
+          const l = guard.limits;
+          const extra = [
+            'Replies (not limited): ' + (u.sent - u.outbound),
+            'Blocked today: ' + u.blocked,
+            'Known contacts: ' + u.knownContacts,
+          ];
+          if (l.warmupFactor < 1) {
+            extra.push(
+              '🔥 Warmup: ' +
+                Math.round(l.warmupFactor * 100) +
+                '% of the limits',
+            );
+          }
+          if (!guard.activeNow) extra.push('🌙 Outside sending hours');
+          return `<div class="meters">
+              ${meter('Messages today', u.outbound, l.maxPerDay)}
+              ${meter('Last hour', u.lastHour, l.maxPerHour)}
+              ${meter('New contacts', u.newContacts, l.maxNewContactsPerDay)}
+              ${meter('Number checks', u.checks, l.maxChecksPerDay)}
+            </div>
+            <p class="small muted">${extra.join(' · ')}</p>
+            ${restrictions(guard.whatsapp)}`;
+        }
+
+        function meter(label, value, max) {
+          const pct =
+            max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 100;
+          let color = 'var(--green)';
+          if (pct >= 100) color = 'var(--red)';
+          else if (pct >= 80) color = 'var(--amber)';
+          return `<div class="meter"><div class="label">${label}</div><div class="value">${value} <span class="muted small">/ ${max}</span></div><div class="bar"><div style="width:${pct}%;background:${color}"></div></div></div>`;
+        }
+
+        function restrictions(whatsapp) {
+          const parts = [];
+          const timelock = whatsapp?.reachoutTimelock;
+          if (timelock?.isActive) {
+            const until = timelock.timeEnforcementEnds
+              ? ' until ' + fmtDate(timelock.timeEnforcementEnds * 1000)
+              : '';
+            parts.push(`⛔ WhatsApp forbids messaging new contacts${until}.`);
+          }
+          const capping = whatsapp?.messageCapping?.cappingStatus;
+          if (capping && capping !== 'NONE') {
+            parts.push(`⚠️ WhatsApp new-chat quota: ${escapeHtml(capping)}.`);
+          }
+          if (!parts.length) return '';
+          return `<div class="diag">${parts.join('<br>')}</div>`;
         }
 
         function renderLogs() {
@@ -660,6 +828,7 @@
           const labels = {
             status: 'STATUS',
             notification: 'EMAIL',
+            guard: 'ANTI-BAN',
           };
           $('logs').innerHTML = logs
             .map((l) => {
@@ -818,6 +987,7 @@ WAHA_SMTP_FROM="WAHA Alerts &lt;alerts@your-domain.com&gt;"</pre>Free options: B
             }s</b> (WAHA_NOTIFICATIONS_DELAY_SECONDS), at most once every <b>${Math.round(
               n.cooldownSeconds / 60,
             )} min</b> per session (WAHA_NOTIFICATIONS_COOLDOWN_SECONDS)${recovery}. ` +
+            'You also get an email when an anti-ban limit is reached or WhatsApp restricts the number. ' +
             `Logs kept: ${
               n.logs.maxEntries
             } entries per session in <code>${escapeHtml(
@@ -880,6 +1050,240 @@ WAHA_SMTP_FROM="WAHA Alerts &lt;alerts@your-domain.com&gt;"</pre>Free options: B
           } catch (e) {
             toast(e.message, true);
           }
+        });
+
+        // Anti-ban
+        const GUARD_FIELDS = [
+          {
+            key: 'enabled',
+            type: 'bool',
+            label: 'Anti-ban guardrails enabled',
+          },
+          {
+            key: 'maxPerDay',
+            type: 'int',
+            label: 'Max messages / day',
+            help: 'replies excluded',
+          },
+          { key: 'maxPerHour', type: 'int', label: 'Max messages / hour' },
+          {
+            key: 'maxNewContactsPerDay',
+            type: 'int',
+            label: 'Max new contacts / day',
+            help: 'never talked to',
+          },
+          { key: 'maxChecksPerDay', type: 'int', label: 'Number checks / day' },
+          {
+            key: 'minDelaySeconds',
+            type: 'int',
+            label: 'Min pause between messages (s)',
+          },
+          {
+            key: 'maxDelaySeconds',
+            type: 'int',
+            label: 'Max pause between messages (s)',
+          },
+          {
+            key: 'maxQueueSeconds',
+            type: 'int',
+            label: 'Max wait before refusing (s)',
+          },
+          {
+            key: 'activeHours',
+            type: 'text',
+            label: 'Sending hours',
+            placeholder: '08:00-21:00 (empty = always)',
+          },
+          {
+            key: 'timezone',
+            type: 'text',
+            label: 'Timezone',
+            placeholder: 'Europe/Paris',
+          },
+          {
+            key: 'typing',
+            type: 'bool',
+            label: 'Show "typing…" before messages',
+          },
+          {
+            key: 'exemptReplies',
+            type: 'bool',
+            label: 'Do not limit replies (contact wrote < 24h ago)',
+          },
+          {
+            key: 'stopOnWarning',
+            type: 'bool',
+            label: 'Stop new contacts on a WhatsApp warning',
+          },
+          {
+            key: 'warmup.enabled',
+            type: 'bool',
+            label: '🔥 Warmup (new / recently banned number)',
+          },
+          { key: 'warmup.days', type: 'int', label: 'Warmup duration (days)' },
+          {
+            key: 'warmup.startDate',
+            type: 'text',
+            label: 'Warmup start',
+            placeholder: 'YYYY-MM-DD (empty = today)',
+          },
+        ];
+
+        function getPath(obj, path) {
+          return path
+            .split('.')
+            .reduce((o, k) => (o == null ? undefined : o[k]), obj);
+        }
+        function setPath(obj, path, value) {
+          const keys = path.split('.');
+          let o = obj;
+          for (const k of keys.slice(0, -1)) o = o[k] = o[k] || {};
+          o[keys.at(-1)] = value;
+        }
+        function deepMerge(target, source) {
+          for (const [k, v] of Object.entries(source || {})) {
+            if (v && typeof v === 'object' && !Array.isArray(v)) {
+              target[k] = deepMerge(target[k] || {}, v);
+            } else {
+              target[k] = v;
+            }
+          }
+          return target;
+        }
+
+        async function loadGuard() {
+          try {
+            const [guard, sessions] = await Promise.all([
+              api('GET', '/api/monitor/guard'),
+              api('GET', '/api/monitor/sessions'),
+            ]);
+            state.guard = guard;
+            state.sessions = sessions;
+            const scope = $('guardScope');
+            const current = scope.value || '';
+            scope.innerHTML =
+              '<option value="">🌐 Global (every session)</option>' +
+              sessions
+                .map(
+                  (s) =>
+                    `<option value="${escapeHtml(
+                      s.name,
+                    )}">Session: ${escapeHtml(s.name)}</option>`,
+                )
+                .join('');
+            scope.value = current;
+            await renderGuard();
+          } catch (e) {
+            toast(e.message, true);
+          }
+        }
+
+        async function renderGuard() {
+          const scope = $('guardScope').value;
+          const guard = state.guard;
+          let values;
+          let status = null;
+          if (scope) {
+            status = await api(
+              'GET',
+              `/api/monitor/sessions/${encodeURIComponent(scope)}/guard`,
+            );
+            values = status.settings;
+            $('guardScopeHelp').textContent =
+              'Settings of this session only (they win over the global ones). Untouched fields follow the global settings.';
+            $('resetGuard').classList.remove('hidden');
+          } else {
+            values = deepMerge(deepMerge({}, guard.defaults), guard.global);
+            $('guardScopeHelp').textContent =
+              'Applies to every session, unless a session has its own settings. Defaults come from the WAHA_GUARD_* variables.';
+            $('resetGuard').classList.add('hidden');
+          }
+          $('guardStatus').innerHTML = status ? renderGuardUsage(status) : '';
+          $('guardForm').innerHTML = GUARD_FIELDS.map((f) => {
+            const value = getPath(values, f.key);
+            if (f.type === 'bool') {
+              return `<label class="check"><input type="checkbox" data-key="${
+                f.key
+              }" ${value ? 'checked' : ''}> ${f.label}</label>`;
+            }
+            const inputType = f.type === 'int' ? 'number' : 'text';
+            const help = f.help ? ' <i>(' + f.help + ')</i>' : '';
+            return `<label>${
+              f.label
+            }${help}<input type="${inputType}" min="0" data-key="${
+              f.key
+            }" placeholder="${escapeHtml(
+              f.placeholder || '',
+            )}" value="${escapeHtml(value ?? '')}"></label>`;
+          }).join('');
+          $('guardForm').dataset.initial = JSON.stringify(collectGuard());
+        }
+
+        function collectGuard() {
+          const result = {};
+          for (const input of $('guardForm').querySelectorAll('[data-key]')) {
+            const field = GUARD_FIELDS.find((f) => f.key === input.dataset.key);
+            let value;
+            if (field.type === 'bool') value = input.checked;
+            else if (field.type === 'int')
+              value =
+                input.value === '' ? undefined : parseInt(input.value, 10);
+            else value = input.value.trim() || null;
+            if (value !== undefined) setPath(result, field.key, value);
+          }
+          return result;
+        }
+
+        // Only what differs from what the session inherited, merged into its existing overrides
+        function diff(current, initial, existing) {
+          const result = deepMerge({}, existing);
+          for (const [k, v] of Object.entries(current)) {
+            if (v && typeof v === 'object') {
+              const sub = diff(v, initial[k] || {}, existing[k] || {});
+              if (Object.keys(sub).length) result[k] = sub;
+            } else if (JSON.stringify(v) !== JSON.stringify(initial[k])) {
+              result[k] = v;
+            }
+          }
+          return result;
+        }
+
+        $('guardScope').addEventListener('change', () =>
+          renderGuard().catch((e) => toast(e.message, true)),
+        );
+        $('saveGuard').addEventListener('click', async () => {
+          const scope = $('guardScope').value;
+          let body = collectGuard();
+          try {
+            if (scope) {
+              const initial = JSON.parse(
+                $('guardForm').dataset.initial || '{}',
+              );
+              const existing = (state.guard.sessions || {})[scope] || {};
+              body = diff(body, initial, existing);
+              await api(
+                'PUT',
+                `/api/monitor/sessions/${encodeURIComponent(scope)}/guard`,
+                body,
+              );
+            } else {
+              await api('PUT', '/api/monitor/guard', body);
+            }
+            toast('Anti-ban settings saved');
+            await loadGuard();
+          } catch (e) {
+            toast(e.message, true);
+          }
+        });
+        $('resetGuard').addEventListener('click', async () => {
+          const scope = $('guardScope').value;
+          if (!scope) return;
+          await api(
+            'DELETE',
+            `/api/monitor/sessions/${encodeURIComponent(scope)}/guard`,
+          );
+          toast('Session is back to the global settings');
+          await loadGuard();
         });
 
         // Refresh

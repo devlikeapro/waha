@@ -47,7 +47,7 @@ export class SessionLogsQuery {
   })
   level?: string;
 
-  @IsIn(['log', 'status', 'notification'])
+  @IsIn(['log', 'status', 'notification', 'guard'])
   @IsOptional()
   @ApiProperty({ required: false, description: 'Only entries of this type' })
   type?: string;

@@ -49,6 +49,8 @@ import { WidSuffixModule } from '@waha/modules/waha-wid-suffix/wid-suffix.module
 import { SessionMonitorModule } from '@waha/modules/waha-session-monitor/session-monitor.module';
 import { SessionMonitorController } from '@waha/modules/waha-session-monitor/session-monitor.controller';
 import { sessionLogsPinoHooks } from '@waha/modules/waha-session-monitor/SessionLogsStore';
+import { SendGuardModule } from '@waha/modules/waha-send-guard/send-guard.module';
+import { SendGuardController } from '@waha/modules/waha-send-guard/send-guard.controller';
 import { CheckFreeDiskSpaceIndicator } from '@waha/core/health/CheckFreeDiskSpaceIndicator';
 import { MongoStoreHealthIndicator } from '@waha/core/health/MongoStoreHealthIndicator';
 import { ChannelsInfoServiceCore } from '@waha/core/services/ChannelsInfoServiceCore';
@@ -148,6 +150,7 @@ export const IMPORTS_CORE = [
   SessionRuntimeInfoModule,
   WebhookModule,
   SessionMonitorModule,
+  SendGuardModule,
   MessageSourceModule,
   WidSuffixModule,
   ConditionalModule.registerWhen(WidJIDModule, isJidEngine, {
@@ -224,6 +227,7 @@ export const CONTROLLERS = [
   VersionController,
   MediaController,
   SessionMonitorController,
+  SendGuardController,
   ...AppsModuleExports.controllers,
 ];
 export const PROVIDERS_BASE: Provider[] = [

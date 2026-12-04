@@ -9,6 +9,8 @@ export enum SessionLogType {
   LOG = 'log',
   STATUS = 'status',
   NOTIFICATION = 'notification',
+  // anti-ban guardrails: blocked sends, limits reached, WhatsApp restrictions
+  GUARD = 'guard',
 }
 
 export type SessionLogLevel =
