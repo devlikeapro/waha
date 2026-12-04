@@ -10975,6 +10975,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"nodemailer@npm:^10.6.3":
+  version: 10.6.3
+  resolution: "nodemailer@npm:10.6.3"
+  checksum: 10/a44c44fc4ddf60ae547e39e16e401764cb88d4d6f4b8ff577b1752902c9da889ba3a44051012dead15e3ec652dadc8b08410c9779d2b9160875638cae06e5df3
+  languageName: node
+  linkType: hard
+
 "nopt@npm:^5.0.0":
   version: 5.0.0
   resolution: "nopt@npm:5.0.0"
@@ -14248,6 +14255,7 @@ __metadata:
     nestjs-pino: "npm:^4.1.0"
     node-cache: "npm:5.1.2"
     node-webpmux: "npm:^3.2.1"
+    nodemailer: "npm:^10.6.3"
     oxlint: "npm:^1.13.0"
     passport: "npm:^0.7.0"
     passport-headerapikey: "npm:^1.2.2"

@@ -46,6 +46,9 @@ import { WebhookModule } from '@waha/modules/waha-webhook/webhook.module';
 import { SessionRuntimeInfoModule } from '@waha/modules/waha-session-runtime-info/session-runtime-info.module';
 import { WidJIDModule } from '@waha/modules/waha-wid-jid/wid-jid.module';
 import { WidSuffixModule } from '@waha/modules/waha-wid-suffix/wid-suffix.module';
+import { SessionMonitorModule } from '@waha/modules/waha-session-monitor/session-monitor.module';
+import { SessionMonitorController } from '@waha/modules/waha-session-monitor/session-monitor.controller';
+import { sessionLogsPinoHooks } from '@waha/modules/waha-session-monitor/SessionLogsStore';
 import { CheckFreeDiskSpaceIndicator } from '@waha/core/health/CheckFreeDiskSpaceIndicator';
 import { MongoStoreHealthIndicator } from '@waha/core/health/MongoStoreHealthIndicator';
 import { ChannelsInfoServiceCore } from '@waha/core/services/ChannelsInfoServiceCore';
@@ -106,6 +109,8 @@ export const IMPORTS_CORE = [
           level: getPinoLogLevel(),
           useLevel: getPinoHttpUseLevel(),
           transport: getPinoTransport(),
+          // copy every session log line to the session monitor (/monitor, /api/monitor)
+          hooks: sessionLogsPinoHooks(),
           autoLogging: {
             ignore: (req) => httpPaths.isAccessLogIgnored(req.url),
           },
@@ -142,6 +147,7 @@ export const IMPORTS_CORE = [
   SessionPluginsModule,
   SessionRuntimeInfoModule,
   WebhookModule,
+  SessionMonitorModule,
   MessageSourceModule,
   WidSuffixModule,
   ConditionalModule.registerWhen(WidJIDModule, isJidEngine, {
@@ -217,6 +223,7 @@ export const CONTROLLERS = [
   ServerDebugController,
   VersionController,
   MediaController,
+  SessionMonitorController,
   ...AppsModuleExports.controllers,
 ];
 export const PROVIDERS_BASE: Provider[] = [
