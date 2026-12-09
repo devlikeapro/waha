@@ -434,6 +434,9 @@ export abstract class MessageBaseHandler<
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
         participant: label,
+        participantName: sender.name || undefined,
+        participantId: participant,
+        participantPhone: sender.phone || undefined,
         tag: memberTag?.tag || undefined,
       });
     }

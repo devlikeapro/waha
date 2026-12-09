@@ -149,7 +149,14 @@ export type TemplatePayloads = {
   [TKey.MESSAGE_EDITED_IN_WHATSAPP]: { text: string };
   [TKey.WHATSAPP_GROUP_MESSAGE]: {
     text: string;
+    // "Name (id)" - kept as is for existing templates
     participant: string;
+    // Saved or push name, when known
+    participantName?: string;
+    // Participant id as received from WhatsApp (@lid or @c.us)
+    participantId?: string;
+    // E.164 phone number, when known (resolved from @lid if needed)
+    participantPhone?: string;
     tag?: string;
   };
   [TKey.WHATSAPP_GROUP_MESSAGE_FROM_ME]: { text: string; tag?: string };

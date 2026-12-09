@@ -1,10 +1,13 @@
 import { WAHASessionAPI } from '@waha/apps/app_sdk/waha/WAHASelf';
-import { isLidUser, toCusFormat } from '@waha/core/utils/jids';
+import { isLidUser, isPnUser, toCusFormat } from '@waha/core/utils/jids';
+import { E164Parser } from '@waha/core/utils/PhoneJidNormalizer';
 
 export interface GroupParticipantInfo {
   // The id to show to agents: the phone number when a @lid participant can be resolved
   id: string;
   name: string | null;
+  // E.164 phone number (+11111111111) when known
+  phone: string | null;
 }
 
 function savedName(contact: any): string | null {
@@ -28,9 +31,14 @@ export async function ResolveGroupParticipant(
 ): Promise<GroupParticipantInfo> {
   const contact = await session.getContact(participant).catch(() => null);
   if (!isLidUser(participant)) {
+    let phone: string | null = null;
+    if (isPnUser(participant)) {
+      phone = E164Parser.fromJid(participant);
+    }
     return {
       id: participant,
       name: savedName(contact) || pushName(contact),
+      phone: phone,
     };
   }
 
@@ -39,6 +47,7 @@ export async function ResolveGroupParticipant(
     return {
       id: participant,
       name: savedName(contact) || pushName(contact),
+      phone: null,
     };
   }
 
@@ -51,5 +60,6 @@ export async function ResolveGroupParticipant(
       savedName(contact) ||
       pushName(contact) ||
       pushName(byPhone),
+    phone: E164Parser.fromJid(phone),
   };
 }

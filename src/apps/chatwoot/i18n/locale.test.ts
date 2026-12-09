@@ -130,6 +130,24 @@ describe('Locale', () => {
       expect(result).toBe('Hello');
     });
 
+    it('lets a custom template use the participant parts', () => {
+      const custom = enLocale.override({
+        [TKey.WHATSAPP_GROUP_MESSAGE]:
+          '👥 *{{participantName}}*' +
+          '{{#participantPhone}} ({{participantPhone}}){{/participantPhone}}' +
+          '\n\n{{{text}}}',
+      });
+      const result = custom.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
+        text: 'Hello',
+        participant: 'John (11111111111@c.us)',
+        participantName: 'John',
+        participantId: '123456789@lid',
+        participantPhone: '+11111111111',
+      });
+
+      expect(result).toBe('👥 *John* (+11111111111)\n\nHello');
+    });
+
     it('renders no tag line without a member tag', () => {
       const result = enLocale.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: 'Hello',

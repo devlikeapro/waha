@@ -33,7 +33,11 @@ describe('ResolveGroupParticipant', () => {
       { [LID]: PN },
     );
     const result = await ResolveGroupParticipant(session, LID);
-    expect(result).toEqual({ id: PN, name: 'Zaher Z.' });
+    expect(result).toEqual({
+      id: PN,
+      name: 'Zaher Z.',
+      phone: '+11111111111',
+    });
   });
 
   it('accepts the phone number in @s.whatsapp.net format', async () => {
@@ -45,7 +49,11 @@ describe('ResolveGroupParticipant', () => {
       { [LID]: '11111111111@s.whatsapp.net' },
     );
     const result = await ResolveGroupParticipant(session, LID);
-    expect(result).toEqual({ id: PN, name: 'Zaher Z.' });
+    expect(result).toEqual({
+      id: PN,
+      name: 'Zaher Z.',
+      phone: '+11111111111',
+    });
   });
 
   it('falls back to the push name and shows the phone number when nothing is saved', async () => {
@@ -57,13 +65,13 @@ describe('ResolveGroupParticipant', () => {
       { [LID]: PN },
     );
     const result = await ResolveGroupParticipant(session, LID);
-    expect(result).toEqual({ id: PN, name: 'zaher' });
+    expect(result).toEqual({ id: PN, name: 'zaher', phone: '+11111111111' });
   });
 
   it('shows the phone number even without any name', async () => {
     const session = fakeSession({}, { [LID]: PN });
     const result = await ResolveGroupParticipant(session, LID);
-    expect(result).toEqual({ id: PN, name: null });
+    expect(result).toEqual({ id: PN, name: null, phone: '+11111111111' });
   });
 
   it('keeps the @lid id when the phone number is unknown', async () => {
@@ -72,13 +80,13 @@ describe('ResolveGroupParticipant', () => {
       { [LID]: null },
     );
     const result = await ResolveGroupParticipant(session, LID);
-    expect(result).toEqual({ id: LID, name: 'zaher' });
+    expect(result).toEqual({ id: LID, name: 'zaher', phone: null });
   });
 
   it('keeps the @lid id when the lookup fails', async () => {
     const session = fakeSession({ [LID]: { id: LID, pushname: 'zaher' } });
     const result = await ResolveGroupParticipant(session, LID);
-    expect(result).toEqual({ id: LID, name: 'zaher' });
+    expect(result).toEqual({ id: LID, name: 'zaher', phone: null });
   });
 
   it('does not look up a phone number for @c.us participants', async () => {
@@ -86,7 +94,11 @@ describe('ResolveGroupParticipant', () => {
       [PN]: { id: PN, name: 'Zaher Z.', pushname: 'zaher' },
     });
     const result = await ResolveGroupParticipant(session, PN);
-    expect(result).toEqual({ id: PN, name: 'Zaher Z.' });
+    expect(result).toEqual({
+      id: PN,
+      name: 'Zaher Z.',
+      phone: '+11111111111',
+    });
     expect(session.findPNByLid).not.toHaveBeenCalled();
   });
 });
