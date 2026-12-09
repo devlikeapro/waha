@@ -82,6 +82,27 @@ export class ChatWootConversationsConfig {
   outgoing?: ChatWootOutgoingMode = ChatWootOutgoingMode.PRIVATE_NOTE;
 }
 
+export class ChatWootWebhookConfig {
+  @ApiPropertyOptional({
+    description:
+      'Verify X-Chatwoot-Signature on requests Chatwoot sends to WAHA, using the inbox webhook secret. ' +
+      'Requests with a missing or invalid signature are rejected. Disabled by default',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  verifySignature?: boolean = false;
+
+  @ApiPropertyOptional({
+    description:
+      "Chatwoot API inbox webhook secret (Inbox settings - Configuration). Used when 'verifySignature' is enabled",
+    nullable: true,
+  })
+  @IsOptional()
+  @IsString()
+  secret?: string | null = null;
+}
+
 export interface ChatWootConfig {
   templates: Record<string, string>;
   linkPreview: LinkPreview;
@@ -125,4 +146,9 @@ export class ChatWootAppConfig implements ChatWootAPIConfig {
   @ValidateNested()
   @Type(() => ChatWootConversationsConfig)
   conversations?: ChatWootConversationsConfig;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ChatWootWebhookConfig)
+  webhook?: ChatWootWebhookConfig;
 }
