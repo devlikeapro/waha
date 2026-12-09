@@ -18,6 +18,7 @@ import { AppModuleCore } from './core/app.module.core';
 import { AllExceptionsFilter } from './nestjs/AllExceptionsFilter';
 import { getWAHAVersion, VERSION, WAHAVersion } from './version';
 import { loadESMModules } from '@waha/vendor/esm';
+import { KeepRawBody } from '@waha/nestjs/rawBody';
 import { setGlobalDispatcher, EnvHttpProxyAgent } from 'undici';
 
 // honor HTTP(S)_PROXY / NO_PROXY for global fetch (media downloads); direct connection otherwise
@@ -92,7 +93,8 @@ async function bootstrap() {
   // app.useGlobalPipes(new ValidationPipe({ transform: true }));
 
   // Allow sending big body - for images and attachments
-  app.use(json({ limit: '50mb' }));
+  // Keep the raw body for webhook signature checks (Chatwoot)
+  app.use(json({ limit: '50mb', verify: KeepRawBody }));
   app.use(urlencoded({ limit: '50mb', extended: false }));
   app.useWebSocketAdapter(new WsAdapter(app));
 
