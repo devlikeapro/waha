@@ -72,6 +72,16 @@ export class ChatWootConversationsConfig {
 
   @ApiPropertyOptional({
     description:
+      'Send an agent reply that is a single emoji (no text, no attachments) as a WhatsApp reaction ' +
+      "to the message it replies to (Chatwoot's 'Reply to'), instead of a text message. Disabled by default.",
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean()
+  emojiReplyAsReaction?: boolean = false;
+
+  @ApiPropertyOptional({
+    description:
       'How to show messages sent from WhatsApp (not from ChatWoot): ' +
       "'private-note' (default) or 'message' - a regular outgoing message, as if an agent sent it.",
     enum: ChatWootOutgoingMode,

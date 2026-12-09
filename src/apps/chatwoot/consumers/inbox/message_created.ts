@@ -39,6 +39,7 @@ import {
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
 import { isJidGroup } from '@waha/core/utils/jids';
 import { MessageStatusService } from '@waha/apps/chatwoot/services/MessageStatusService';
+import { ShouldSendAsReaction } from '@waha/apps/chatwoot/consumers/inbox/message_created.utils';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const mime = require('mime-types');
@@ -114,8 +115,22 @@ export class MessageHandler {
       return undefined;
     });
 
-    // Send text (Part 1 if present)
+    // A single emoji replying to a message - send it as a reaction
     const attachments = message.attachments || [];
+    const asReaction = ShouldSendAsReaction({
+      enabled: Boolean(this.config.conversations.emojiReplyAsReaction),
+      content: message.content,
+      attachments: attachments.length,
+      replyTo: replyTo,
+    });
+    if (asReaction) {
+      const sent = await this.sendReaction(replyTo, message.content.trim());
+      if (sent) {
+        return results;
+      }
+    }
+
+    // Send text (Part 1 if present)
     const sendText = content && attachments.length !== 1;
     const parts = attachments.length + (sendText ? 1 : 0);
     if (sendText) {
@@ -227,6 +242,30 @@ export class MessageHandler {
     }
     const whatsapp = messages[0];
     return SerializeWhatsAppKey(whatsapp);
+  }
+
+  /**
+   * React to the replied-to WhatsApp message.
+   * Returns false on error, so the caller sends the emoji as text instead.
+   */
+  private async sendReaction(
+    messageId: string,
+    emoji: string,
+  ): Promise<boolean> {
+    try {
+      await this.session.setReaction({
+        session: '',
+        messageId: messageId,
+        reaction: emoji,
+      });
+    } catch (err) {
+      this.logger.warn(
+        `ChatWoot => WhatsApp: error sending reaction to '${messageId}', sending as text: ${err}`,
+      );
+      return false;
+    }
+    this.logger.info(`Reaction ${emoji} sent to ${messageId}`);
+    return true;
   }
 
   private async sendTextMessage(
