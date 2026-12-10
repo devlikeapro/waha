@@ -121,6 +121,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *प्रतिक्रिया हटा दी गई*
 
+whatsapp.message.hd.note: |-
+  *✨ HD गुणवत्ता*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: 'समूह'
 whatsapp.contact.channel.suffix: 'चैनल'
 whatsapp.contact.broadcast.suffix: 'प्रसारण सूची'

@@ -11,6 +11,7 @@ import {
   ChatWootAppConfig,
   ChatWootConfig,
   ChatWootOutgoingMode,
+  ChatWootHighDefinitionMediaMode,
   DEFAULT_LOCALE,
   LinkPreview,
 } from '@waha/apps/chatwoot/dto/config.dto';
@@ -253,6 +254,7 @@ export function ChatWootConfigDefaults(
       markAsReadOnPhoneReply: true,
       syncMessageStatus: false,
       outgoing: ChatWootOutgoingMode.PRIVATE_NOTE,
+      highDefinitionMediaMode: ChatWootHighDefinitionMediaMode.PRIVATE_NOTE,
     },
   };
   return lodash.defaultsDeep({}, config, defaults);

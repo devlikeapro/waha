@@ -121,6 +121,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *প্রতিক্রিয়া সরানো হয়েছে*
 
+whatsapp.message.hd.note: |-
+  *✨ HD মান*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: 'গ্রুপ'
 whatsapp.contact.channel.suffix: 'চ্যানেল'
 whatsapp.contact.broadcast.suffix: 'প্রচার তালিকা'

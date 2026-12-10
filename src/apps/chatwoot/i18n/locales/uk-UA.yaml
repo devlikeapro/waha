@@ -121,6 +121,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *Реакцію видалено*
 
+whatsapp.message.hd.note: |-
+  *✨ HD-якість*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: 'Група'
 whatsapp.contact.channel.suffix: 'Канал'
 whatsapp.contact.broadcast.suffix: 'Список розсилки'

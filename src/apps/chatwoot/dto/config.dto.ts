@@ -35,6 +35,12 @@ export enum ChatWootOutgoingMode {
   MESSAGE = 'message',
 }
 
+export enum ChatWootHighDefinitionMediaMode {
+  PRIVATE_NOTE = 'private-note',
+  MESSAGE = 'message',
+  SKIP = 'skip',
+}
+
 export class ChatWootConversationsConfig {
   @IsEnum(ConversationSort)
   sort: ConversationSort;
@@ -80,6 +86,18 @@ export class ChatWootConversationsConfig {
   @IsOptional()
   @IsEnum(ChatWootOutgoingMode)
   outgoing?: ChatWootOutgoingMode = ChatWootOutgoingMode.PRIVATE_NOTE;
+
+  @ApiPropertyOptional({
+    description:
+      'How to show the HD copy of a photo or video that WhatsApp sends after the standard quality one: ' +
+      "'private-note' (default) or 'message' - a reply to the standard quality message, 'skip' - do not show it.",
+    enum: ChatWootHighDefinitionMediaMode,
+    default: ChatWootHighDefinitionMediaMode.PRIVATE_NOTE,
+  })
+  @IsOptional()
+  @IsEnum(ChatWootHighDefinitionMediaMode)
+  highDefinitionMediaMode?: ChatWootHighDefinitionMediaMode =
+    ChatWootHighDefinitionMediaMode.PRIVATE_NOTE;
 }
 
 export interface ChatWootConfig {

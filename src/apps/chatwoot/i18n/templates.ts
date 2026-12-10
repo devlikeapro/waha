@@ -33,6 +33,7 @@ export enum TKey {
   WHATSAPP_GROUP_MESSAGE_FROM_ME = 'whatsapp.group.message.from.me',
   WHATSAPP_REACTION_ADDED = 'whatsapp.reaction.added',
   WHATSAPP_REACTION_REMOVED = 'whatsapp.reaction.removed',
+  WHATSAPP_MESSAGE_HD_NOTE = 'whatsapp.message.hd.note',
 
   //
   // Contact Suffixes
@@ -158,6 +159,7 @@ export type TemplatePayloads = {
   [TKey.WHATSAPP_GROUP_MESSAGE_FROM_ME]: { text: string; tag?: string };
   [TKey.WHATSAPP_REACTION_ADDED]: { emoji: string };
   [TKey.WHATSAPP_REACTION_REMOVED]: void;
+  [TKey.WHATSAPP_MESSAGE_HD_NOTE]: { text?: string };
   [TKey.WHATSAPP_MESSAGE_SENDING_ERROR]: void;
   [TKey.WHATSAPP_MESSAGE_RECEIVING_ERROR]: void;
   [TKey.WHATSAPP_MESSAGE_REMOVING_ERROR]: void;

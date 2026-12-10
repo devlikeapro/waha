@@ -147,6 +147,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *Reaksi dibuang*
 
+whatsapp.message.hd.note: |-
+  *✨ Kualiti HD*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: 'Kumpulan'
 whatsapp.contact.channel.suffix: 'Saluran'
 whatsapp.contact.broadcast.suffix: 'Senarai Siaran'

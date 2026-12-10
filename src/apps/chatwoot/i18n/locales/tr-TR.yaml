@@ -121,6 +121,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *Tepki kaldırıldı*
 
+whatsapp.message.hd.note: |-
+  *✨ HD kalite*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: 'Grup'
 whatsapp.contact.channel.suffix: 'Kanal'
 whatsapp.contact.broadcast.suffix: 'Yayın Listesi'

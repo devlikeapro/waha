@@ -121,6 +121,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *已移除反应*
 
+whatsapp.message.hd.note: |-
+  *✨ 高清画质*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: '群组'
 whatsapp.contact.channel.suffix: '频道'
 whatsapp.contact.broadcast.suffix: '广播列表'

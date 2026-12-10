@@ -121,6 +121,13 @@ whatsapp.reaction.added: |-
 whatsapp.reaction.removed: |-
   *ਪ੍ਰਤੀਕਿਰਿਆ ਹਟਾਈ ਗਈ*
 
+whatsapp.message.hd.note: |-
+  *✨ HD ਗੁਣਵੱਤਾ*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
 whatsapp.contact.group.suffix: 'ਗਰੁੱਪ'
 whatsapp.contact.channel.suffix: 'ਚੈਨਲ'
 whatsapp.contact.broadcast.suffix: 'ਪ੍ਰਸਾਰਣ ਸੂਚੀ'
