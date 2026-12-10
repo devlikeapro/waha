@@ -1790,7 +1790,9 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
           key: key,
         },
       };
-      return this.sock.sendMessage(key.remoteJid, reactionMessage);
+      return this.sock.sendMessage(key.remoteJid, reactionMessage, {
+        messageId: this.generateMessageID(),
+      });
     }
   }
 
