@@ -15,15 +15,24 @@ export class PollMessage implements MessageToChatWootConverter {
     payload: WAMessage,
     protoMessage: proto.Message | null,
   ): ChatWootMessagePartial | null {
+    // v4 is a wrapper around another poll version
+    const message =
+      protoMessage?.pollCreationMessageV4?.message ?? protoMessage;
     let poll: PollCreationMessage = null;
-    if (!lodash.isEmpty(protoMessage?.pollCreationMessage)) {
-      poll = protoMessage.pollCreationMessage;
+    if (!lodash.isEmpty(message?.pollCreationMessage)) {
+      poll = message.pollCreationMessage;
     }
-    if (!lodash.isEmpty(protoMessage?.pollCreationMessageV2)) {
-      poll = protoMessage.pollCreationMessageV2;
+    if (!lodash.isEmpty(message?.pollCreationMessageV2)) {
+      poll = message.pollCreationMessageV2;
     }
-    if (!lodash.isEmpty(protoMessage?.pollCreationMessageV3)) {
-      poll = protoMessage.pollCreationMessageV3;
+    if (!lodash.isEmpty(message?.pollCreationMessageV3)) {
+      poll = message.pollCreationMessageV3;
+    }
+    if (!lodash.isEmpty(message?.pollCreationMessageV5)) {
+      poll = message.pollCreationMessageV5;
+    }
+    if (!lodash.isEmpty(message?.pollCreationMessageV6)) {
+      poll = message.pollCreationMessageV6;
     }
     if (!poll) {
       return null;
