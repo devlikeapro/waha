@@ -59,6 +59,19 @@ repos:
 
   - repo: local
     hooks:
+      - id: no-local-packages
+        stages: [pre-commit]
+        name: No local packages (make link-*) in package.json / yarn.lock
+        language: pygrep
+        entry: '\b(link|portal|file):\.{0,2}/'
+        files: |
+          (?x)^(
+              package\.json|
+              yarn\.lock
+          )$
+
+  - repo: local
+    hooks:
       - id: no-console-log
         stages: [pre-commit]
         name: No console.log() calls
