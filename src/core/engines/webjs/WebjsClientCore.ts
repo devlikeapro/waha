@@ -587,18 +587,18 @@ export class WebjsClientCore extends Client {
           const lastReceivedSerialized = window.WWebJS.GetSerialized(
             chat.lastReceivedKey,
           );
-          if (!lastReceivedSerialized) return [];
-          let currentAnchorKey = window
-            .require('WAWebMsgKey')
-            .fromString(lastReceivedSerialized);
-
           // msgFindByDirection is exclusive of the anchor; include the anchor
           // message itself (the most recent message in the chat) upfront
-          const anchorMsg = window
-            .require('WAWebCollections')
-            .Msg.get(lastReceivedSerialized);
+          const anchorMsg = lastReceivedSerialized
+            ? window.require('WAWebCollections').Msg.get(lastReceivedSerialized)
+            : null;
+          // lastReceivedKey can point to a non-message (sent poll vote) - read from the chat end then
+          let currentAnchorKey: any = { remote: chat.id };
           if (anchorMsg) {
             msgs.push(anchorMsg);
+            currentAnchorKey = window
+              .require('WAWebMsgKey')
+              .fromString(lastReceivedSerialized);
           }
 
           const neededFiltered = Number.isFinite(
