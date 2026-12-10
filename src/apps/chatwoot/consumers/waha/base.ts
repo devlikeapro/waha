@@ -470,10 +470,6 @@ export abstract class MessageBaseHandler<
       // Any message from me is outgoing, private or not
       type = MessageType.OUTGOING;
     }
-    if (private_) {
-      // Private notes can only be sent as outgoing messages
-      type = MessageType.OUTGOING;
-    }
 
     content = this.finalizeContent(content, payload);
     const body: conversation_message_create = {
