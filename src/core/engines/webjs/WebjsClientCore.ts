@@ -413,6 +413,8 @@ export class WebjsClientCore extends Client {
         }
         // Same steps as sendReactionToMsg, but keep the reaction key
         const created = await action.createNewReaction(msg, reaction);
+        // @ts-ignore
+        window.onNewMessageId?.(created.msgKey.id);
         const previous = await window
           .require('WAWebDBGetReactions')
           .existsReactionAddressingModeInsensitive(created.sender);
