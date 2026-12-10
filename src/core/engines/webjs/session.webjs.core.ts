@@ -1289,8 +1289,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
   @Activity()
   async setReaction(request: MessageReactionRequest) {
-    const message = this.recreateMessage(request.messageId);
-    return message.react(request.reaction);
+    return this.whatsapp.sendReactionMessage(
+      request.messageId,
+      request.reaction,
+    );
   }
 
   /**
