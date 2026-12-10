@@ -253,6 +253,7 @@ export function ChatWootConfigDefaults(
       markAsRead: true,
       markAsReadOnPhoneReply: true,
       syncMessageStatus: false,
+      emojiReplyAsReaction: true,
       outgoing: ChatWootOutgoingMode.PRIVATE_NOTE,
       highDefinitionMediaMode: ChatWootHighDefinitionMediaMode.PRIVATE_NOTE,
     },

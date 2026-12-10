@@ -7,6 +7,7 @@ import {
   ChatRequest,
   MessageFileRequest,
   MessageImageRequest,
+  MessageReactionRequest,
   MessageTextRequest,
   MessageVideoRequest,
   MessageVoiceRequest,
@@ -253,6 +254,13 @@ export class WAHASelf {
       .then((response) => response.data);
   }
 
+  async setReaction(body: MessageReactionRequest, opts?: RequestOptions) {
+    const url = `/api/reaction`;
+    return await this.client
+      .put(url, body, { signal: opts?.signal })
+      .then((response) => response.data);
+  }
+
   async deleteMessage(
     session: string,
     chatId: string,
@@ -464,6 +472,11 @@ export class WAHASessionAPI {
   sendFile(body: MessageFileRequest, opts?: RequestOptions): Promise<any> {
     body.session = this.session;
     return this.api.sendFile(body, opts);
+  }
+
+  setReaction(body: MessageReactionRequest, opts?: RequestOptions) {
+    body.session = this.session;
+    return this.api.setReaction(body, opts);
   }
 
   deleteMessage(chatId: string, messageId: string, opts?: RequestOptions) {
