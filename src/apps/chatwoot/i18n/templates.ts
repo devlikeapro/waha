@@ -2,6 +2,7 @@ import type { proto } from '@adiwajshing/baileys';
 import { WAMessage } from '@waha/structures/responses.dto';
 import { SimpleVCardInfo } from '@waha/core/vcard';
 import { CallData } from '@waha/structures/calls.dto';
+import { ParticipantInfo } from '@waha/apps/chatwoot/contacts/ParticipantInfo';
 
 export enum TKey {
   LOCALE_NAME = 'locale.name',
@@ -28,6 +29,7 @@ export enum TKey {
   MESSAGE_REMOVED_IN_WHATSAPP = 'message.removed.in.whatsapp',
   MESSAGE_EDITED_IN_WHATSAPP = 'message.edited.in.whatsapp',
   WHATSAPP_GROUP_MESSAGE = 'whatsapp.group.message',
+  WHATSAPP_GROUP_MESSAGE_PARTICIPANT = 'whatsapp.group.message.participant',
   WHATSAPP_GROUP_MESSAGE_FROM_ME = 'whatsapp.group.message.from.me',
   WHATSAPP_REACTION_ADDED = 'whatsapp.reaction.added',
   WHATSAPP_REACTION_REMOVED = 'whatsapp.reaction.removed',
@@ -152,6 +154,7 @@ export type TemplatePayloads = {
     participant: string;
     tag?: string;
   };
+  [TKey.WHATSAPP_GROUP_MESSAGE_PARTICIPANT]: ParticipantInfo;
   [TKey.WHATSAPP_GROUP_MESSAGE_FROM_ME]: { text: string; tag?: string };
   [TKey.WHATSAPP_REACTION_ADDED]: { emoji: string };
   [TKey.WHATSAPP_REACTION_REMOVED]: void;

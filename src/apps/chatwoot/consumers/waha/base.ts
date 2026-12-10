@@ -11,6 +11,7 @@ import { MessageType, SendAttachment } from '@waha/apps/chatwoot/client/types';
 import { WhatsAppChatIdKey } from '@waha/apps/chatwoot/consumers/mutex';
 import { EventData } from '@waha/apps/chatwoot/consumers/types';
 import { WhatsAppContactInfo } from '@waha/apps/chatwoot/contacts/WhatsAppContactInfo';
+import { FetchParticipantInfo } from '@waha/apps/chatwoot/contacts/ParticipantInfo';
 import { DIContainer } from '@waha/apps/chatwoot/di/DIContainer';
 import { ChatWootAppNotFoundError } from '@waha/apps/chatwoot/errors';
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
@@ -31,12 +32,7 @@ import { Job } from 'bullmq';
 import { PinoLogger } from 'nestjs-pino';
 
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
-import {
-  isJidBroadcast,
-  isJidGroup,
-  isLidUser,
-  toCusFormat,
-} from '@waha/core/utils/jids';
+import { isJidBroadcast, isJidGroup, toCusFormat } from '@waha/core/utils/jids';
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { EnsureSeconds } from '@waha/utils/timehelper';
 import { CHATWOOT_MESSAGE_CALENDAR_THRESHOLD_SECONDS } from '@waha/apps/chatwoot/env';
@@ -426,25 +422,17 @@ export abstract class MessageBaseHandler<
       const participant = toCusFormat(
         key.participant || (payload as any)._data.participant,
       );
-      let sender = participant;
-      if (isLidUser(participant)) {
-        // Look up the phone number
-        // Saved contact names are stored under it, not under @lid
-        const pn = await this.session
-          .findPNByLid(participant)
-          .catch(() => null);
-        sender = pn ? toCusFormat(pn) : participant;
-      }
-      const contact: any = await this.session
-        .getContact(sender)
-        .catch(() => null);
-      const name =
-        contact?.name || contact?.pushName || contact?.pushname || '-';
+      const info = await FetchParticipantInfo(this.session, participant);
+      const label = this.l
+        .key(TKey.WHATSAPP_GROUP_MESSAGE_PARTICIPANT)
+        .render(info)
+        // Label is one line, the template may span several for readability
+        .replace(/\n/g, '');
+
       // Do not block the message on member tag
       const memberTag: any = await this.session
         .getGroupParticipantTag(chatId, participant)
         .catch(() => null);
-      const label = `${name} (${sender})`;
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
         participant: label,
