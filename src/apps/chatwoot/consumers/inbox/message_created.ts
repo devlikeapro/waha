@@ -115,6 +115,13 @@ export class MessageHandler {
       return undefined;
     });
 
+    // Best effort - do not block sending on read-receipt failure
+    await this.session.readMessages(chatId).catch((err) => {
+      this.logger.warn(
+        `ChatWoot => WhatsApp: error reading messages in chat '${chatId}': ${err}`,
+      );
+    });
+
     const reaction = this.getReaction(message, replyTo);
     if (reaction) {
       // A single emoji replying to a message - send it as a reaction
@@ -292,12 +299,6 @@ export class MessageHandler {
       mentions: mentions,
     };
     const session = this.session;
-    // Best effort - do not block sending on read-receipt failure
-    await session.readMessages(chatId).catch((err) => {
-      this.logger.warn(
-        `ChatWoot => WhatsApp: error reading messages in chat '${chatId}': ${err}`,
-      );
-    });
     await session.startTyping({ chatId: chatId, session: '' }).catch((err) => {
       this.logger.warn(
         `ChatWoot => WhatsApp: error starting typing in chat '${chatId}': ${err}`,
