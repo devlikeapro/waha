@@ -26,6 +26,7 @@ export class ChatwootLocalesController {
       'hi-IN',
       'ur-PK',
       'pa-PK',
+      'ms-MY',
       'de-DE',
     ];
     return sortBy(locales, [

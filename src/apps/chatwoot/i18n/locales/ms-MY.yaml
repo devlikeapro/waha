@@ -1,0 +1,747 @@
+# Terjemahan Bahasa Melayu untuk integrasi peti masuk WhatsApp
+locale.name: '🇲🇾 Bahasa Melayu (Malay)'
+
+# Kod locale asas - mestilah locale BCP 47 yang sah
+# https://en.wikipedia.org/wiki/IETF_language_tag
+# WAHA menggunakannya untuk format nombor, mata wang dan tarikh/masa
+locale.base: 'ms-MY'
+
+app.inbox.contact.name: 'Integrasi WhatsApp'
+app.inbox.contact.avatar.url: 'https://raw.githubusercontent.com/devlikeapro/waha/core/logo.png'
+
+# "options" daripada date.toLocaleString
+# https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options
+datetime:
+  weekday: short
+  locales: ms-MY
+  day: 2-digit
+  month: short
+  year: numeric
+  hour: 2-digit
+  minute: 2-digit
+  hour12: true
+  # https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#timezonename
+  timeZoneName: short
+  # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  # timeZone: 'Asia/Kuala_Lumpur'
+
+Today: 'Hari ini'
+Yesterday: 'Semalam'
+
+job.report.error: |-
+  ⚠️ **{{{header}}}**
+  {{#attempts.nextDelay}}
+  🔄 Mencuba semula dalam {{attempts.nextDelay}} saat...
+  {{/attempts.nextDelay}}
+  {{^attempts.nextDelay}}
+  ❌ Tiada lagi cubaan semula. Sila cuba lagi kemudian.
+  {{/attempts.nextDelay}}
+  Percubaan: {{{attempts.current}}} / {{{attempts.max}}}
+  Butiran: [{{{details.text}}}]({{{details.url}}})
+  {{#error}}
+  ```
+
+  {{{error}}}
+  ```
+  {{/error}}
+
+job.report.succeeded: |-
+  ✅ **Berjaya**
+  Percubaan: {{{attempts.current}}} / {{{attempts.max}}}
+  Butiran: [{{{details.text}}}]({{{details.url}}})
+
+whatsapp.message.sending.error: Tidak dapat menghantar mesej di WhatsApp.
+whatsapp.message.receiving.error: Tidak dapat menerima mesej daripada WhatsApp
+whatsapp.message.removing.error: Tidak dapat memadam mesej daripada WhatsApp
+job.scheduled.error.header: Tugas berjadual gagal dilaksanakan
+
+message.from.whatsapp: |-
+  *📱 Dihantar dari WhatsApp*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
+
+  {{{text}}}
+
+message.from.api: |-
+  *📱 Dihantar melalui API*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
+
+  {{{text}}}
+
+message.removed.in.whatsapp: |-
+  ❌ *Mesej ini telah dipadam di WhatsApp*
+
+message.edited.in.whatsapp: |-
+  {{{text}}}
+
+  ✏️ *Disunting di WhatsApp*
+
+whatsapp.group.message: |-
+  👥 *{{{participant}}}*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
+
+  {{{text}}}
+
+whatsapp.group.message.from.me: |-
+  {{#tag}}
+  `{{{tag}}}`
+
+  {{/tag}}
+  {{{text}}}
+
+whatsapp.history.message.wrapper: |-
+  {{{content}}}
+  `{{#history}}📥{{/history}}🗓️ {{{timestamp}}}`
+
+# Status Ack Mesej WhatsApp
+UNKNOWN: |-
+  Tidak diketahui
+
+ERROR: |-
+  Ralat
+
+PENDING: |-
+  Menghantar
+
+SERVER: |-
+  Pelayan
+
+DEVICE: |-
+  Peranti
+
+READ: |-
+  Dibaca
+
+PLAYED: |-
+  Dimainkan
+
+whatsapp.reaction.added: |-
+  *Bertindak balas* {{{emoji}}}
+
+whatsapp.reaction.removed: |-
+  *Reaksi dibuang*
+
+whatsapp.contact.group.suffix: 'Kumpulan'
+whatsapp.contact.channel.suffix: 'Saluran'
+whatsapp.contact.broadcast.suffix: 'Senarai Siaran'
+# Juga dikenali sebagai Stories
+whatsapp.contact.status.name: 'Status'
+
+chatwoot.to.whatsapp.message.text: |-
+  {{{ content }}}
+
+chatwoot.to.whatsapp.message.media.caption: |-
+  {{#singleAttachment}}
+  {{#content}}
+  {{{ content }}}
+  {{/content}}
+  {{/singleAttachment}}
+
+whatsapp.to.chatwoot.message: |-
+  {{{payload.body}}}
+
+whatsapp.to.chatwoot.message.contacts: |-
+  👤 **Kenalan Dikongsi**
+
+  {{#contacts}}
+  🪪 Nama: **{{fullName}}**
+  {{#phoneNumbers}}
+  - 📞 Telefon: **{{.}}**
+  {{/phoneNumbers}}
+
+  {{/contacts}}
+
+whatsapp.to.chatwoot.message.location: |-
+  {{#message}}
+  {{#locationMessage}}
+  📍 **Lokasi Dikongsi**
+
+  {{#name}}
+  **{{name}}**
+  {{/name}}
+
+  {{#address}}
+  📍 **Alamat:** {{address}}
+  {{/address}}
+
+  {{#url}}
+  🌐 **Laman web:** {{url}}
+  {{/url}}
+
+  🔗 **Lihat di peta:** https://www.google.com/maps?q={{degreesLatitude}},{{degreesLongitude}}
+  {{#caption}}{{caption}}{{/caption}}
+  {{/locationMessage}}
+
+  {{#liveLocationMessage}}
+  📍📡 **Berkongsi Lokasi Langsung**
+  Buka **WhatsApp** untuk melihat kemas kini masa nyata.
+
+  {{#name}}
+  **{{name}}**
+  {{/name}}
+
+  {{#address}}
+  📍 **Alamat:** {{address}}
+  {{/address}}
+
+  {{#url}}
+  🌐 **Laman web:** {{url}}
+  {{/url}}
+
+  🔗 **Lihat di peta:** https://www.google.com/maps?q={{degreesLatitude}},{{degreesLongitude}}
+  {{#caption}}{{caption}}{{/caption}}
+  {{/liveLocationMessage}}
+  {{/message}}
+
+whatsapp.to.chatwoot.message.poll: |-
+  {{#poll}}
+  📊 **Undian**
+
+  **{{name}}**
+  {{#options}}
+  - {{optionName}}
+  {{/options}}
+  {{/poll}}
+
+whatsapp.to.chatwoot.message.list: |-
+  {{#message.listMessage}}
+  {{#title}}
+  *{{{title}}}*
+  {{/title}}
+  {{#description}}
+  {{{description}}}
+  {{/description}}
+  {{#footerText}}
+  {{{footerText}}}
+  {{/footerText}}
+
+  {{#buttonText}}
+  {{{buttonText}}}
+  {{/buttonText}}
+  {{#sections}}
+  {{#title}}
+  {{{title}}}:
+  {{/title}}
+  {{#rows}}
+  {{#title}}
+  - {{{title}}}
+  {{/title}}
+  {{/rows}}
+
+  {{/sections}}
+  {{/message.listMessage}}
+
+whatsapp.to.chatwoot.message.event: |-
+  {{#message}}
+  {{#eventMessage}}
+  📅 **Acara**
+
+  **{{name}}**
+  {{#description}}
+  {{description}}
+  {{/description}}
+
+  {{#location.name}}
+  📍 **Lokasi:** {{location.name}}
+  {{/location.name}}
+  {{#startTime}}
+  🕐 **Mula:** {{startTime}}
+  {{/startTime}}
+  {{#endTime}}
+  🕐 **Tamat:** {{endTime}}
+  {{/endTime}}
+  {{#joinLink}}
+  🔗 **Pautan Sertai:** [{{joinLink}}]({{joinLink}})
+  {{/joinLink}}
+  {{/eventMessage}}
+  {{/message}}
+
+whatsapp.to.chatwoot.message.pix: |-
+  💳 **PIX - Salin dan Tampal**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#key}}
+  **Kunci PIX:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **Jenis:** {{keyType}}
+  {{/keyType}}
+  {{#totalAmount}}
+  **Amaun:** {{totalAmountFormatted}}
+  {{/totalAmount}}
+  {{#referenceId}}
+  **Rujukan:** {{referenceId}}
+  {{/referenceId}}
+
+  💳 **PIX Salin dan Tampal dihantar**
+  {{/pixData}}
+
+whatsapp.to.chatwoot.message.status.reply: |-
+  📣 **Balasan kepada Status WhatsApp**
+  🏷️ **Jenis:** {{type}}
+  {{#quotedText}}
+  📝 **Teks Status:** {{quotedText}}
+  {{/quotedText}}
+
+  {{content}}
+
+whatsapp.to.chatwoot.message.has.media.no.media: |-
+  {{#content}}
+  {{{content}}}
+
+  {{/content}}
+  🖼️⚠️ **Mesej ini mengandungi media, tetapi kami tidak dapat memuat turunnya**
+  📱 Sila buka **WhatsApp** untuk melihatnya.
+
+  {{^content}}
+  Butiran: [{{{details.text}}}]({{{details.url}}})
+  {{/content}}
+
+whatsapp.to.chatwoot.message.unsupported: |-
+  ⚠️ **Jenis mesej ini tidak disokong dalam peti masuk ini.**
+  📱 Sila buka **WhatsApp** untuk melihatnya.
+
+  Butiran: [{{{details.text}}}]({{{details.url}}})
+
+whatsapp.to.chatwoot.message.album: |-
+  📷 **Mesej Album Diterima**
+
+  {{#totalCount}}
+  Menerima album dengan **{{totalCount}}** fail media.
+  {{#expectedImageCount}}
+  📸 Imej: **{{expectedImageCount}}**
+  {{/expectedImageCount}}
+  {{#expectedVideoCount}}
+  🎥 Video: **{{expectedVideoCount}}**
+  {{/expectedVideoCount}}
+
+  Fail media akan dihantar dalam mesej-mesej berikutnya.
+  {{/totalCount}}
+
+whatsapp.to.chatwoot.message.facebook.ad: |-
+  📢 **IKLAN FACEBOOK**
+
+  **Tajuk:** {{{adData.title}}}
+
+  **Penerangan:**
+  {{{adData.body}}}
+
+  **Pautan Iklan:** [Lihat di Facebook]({{{adData.sourceUrl}}})
+  **ID Iklan:** {{{adData.sourceId}}}
+
+  ---
+  💬 **MESEJ PELANGGAN:**
+  {{{payload.body}}}
+
+whatsapp.to.chatwoot.call.received: |-
+  📞🔔 *Panggilan {{#call.isVideo}}Video{{/call.isVideo}}{{^call.isVideo}}Suara{{/call.isVideo}} Masuk*
+  📱 Sila buka **WhatsApp** untuk menjawab.
+
+whatsapp.to.chatwoot.call.accepted: |-
+  📞✅ *Panggilan Dijawab*
+  📱 Panggilan telah dijawab pada peranti anda yang lain.
+
+whatsapp.to.chatwoot.call.rejected: |-
+  📞❌ *Panggilan Tamat*
+
+app.connected.message: |-
+  🔗 **DISAMBUNGKAN: Sesi WhatsApp ke Peti Masuk**
+
+  ✅ Sesi WhatsApp **{{{name}}}** telah berjaya disambungkan ke peti masuk ini.
+
+  Peti masuk ini kini dipautkan ke **Akaun WhatsApp** anda. Anda boleh menghantar dan menerima mesej terus dari sini — sama seperti menggunakan WhatsApp, tetapi di dalam ruang kerja anda.
+
+  Anda juga boleh mengurus sesi WhatsApp yang dipautkan ke peti masuk ini. Untuk melihat tindakan yang tersedia, hantar **help** ke sembang ini.
+
+  📋 Tindakan biasa yang boleh anda lakukan:
+  - Semak sama ada sesi WhatsApp aktif
+  - Mulakan semula atau Hentikan sesi WhatsApp
+  - Log keluar dan sambung semula dengan mengimbas kod QR baharu
+
+  Jika semuanya berfungsi, anda boleh bersembang dengan bebas. Jika anda melihat amaran, anda mungkin perlu menyambung semula akaun WhatsApp anda.
+
+  Jom mulakan! 🚀
+
+app.disconnected.message: |-
+  🔌 **DIPUTUSKAN: Sesi WhatsApp daripada Peti Masuk**
+
+  ❌ Sesi WhatsApp **{{{name}}}** telah diputuskan sambungan daripada peti masuk ini.
+
+  Anda tidak lagi boleh menghantar atau menerima mesej daripada WhatsApp.
+
+  Untuk menyambung semula, sila hubungi pentadbir anda.
+
+app.updated.message: |-
+  🔄 **DIKEMAS KINI: Tetapan Sesi WhatsApp**
+
+  ✅ Tetapan untuk sesi WhatsApp **{{{name}}}** telah dikemas kini.
+
+cli.usage.arguments: |-
+  [tindakan]
+
+cli.usage.command: |-
+  [perintah]
+
+cli.usage.options: |-
+  [pilihan]
+
+cli.cmd.disabled: ⛔ **Perintah `{{command}}` dinyahdayakan**.
+
+  Sila hubungi pentadbir anda.
+
+  Hantar **help** untuk mendapatkan senarai perintah yang tersedia.
+
+cli.cmd.root.description: |-
+  Urus **Integrasi WhatsApp** anda!
+
+cli.cmd.root.sub.session: |-
+  🖥️ **Sesi**:
+
+cli.cmd.root.sub.queue: |-
+  🧩 **Baris Gilir**:
+
+cli.cmd.root.sub.server: |-
+  🔧 **Pelayan**:
+
+cli.cmd.root.sub.sync: |-
+  🔄️ **Penyegerakan**:
+
+cli.cmd.session.status.description: |-
+  Dapatkan status semasa sesi.
+
+cli.cmd.session.restart.description: |-
+  Mulakan semula sesi.
+
+cli.cmd.session.start.description: |-
+  Mulakan sesi.
+
+cli.cmd.session.stop.description: |-
+  Hentikan sesi.
+
+cli.cmd.session.logout.description: |-
+  Log keluar daripada sesi untuk mengimbas kod QR baharu dan memulihkan sambungan.
+
+cli.cmd.session.qr.description: |-
+  Tunjukkan kod QR sesi.
+
+cli.cmd.session.screenshot.description: |-
+  Ambil tangkapan skrin sesi (hanya tersedia dengan enjin **WEBJS**).
+
+cli.cmd.messages.summary: |-
+  Tarik mesej WhatsApp.
+
+cli.cmd.messages.description: |-
+  💬 Jalankan `messages pull` untuk meminta penyegerakan mesej atau `messages status` untuk menyemak kemajuan.
+
+cli.cmd.messages.action.description: |-
+  `pull` untuk memulakan penarikan mesej atau `status` untuk memeriksa tugas yang aktif.
+
+cli.cmd.messages.pull.option.chat: |-
+  Hadkan penarikan kepada ID Sembang WhatsApp tertentu.
+
+cli.cmd.messages.pull.option.force: |-
+  Paksa peti masuk mencipta mesej walaupun mesej WhatsApp sudah wujud dalam pemetaan perbualan.
+
+cli.cmd.messages.pull.option.batch: |-
+  Bilangan mesej yang ditarik dalam setiap kelompok.
+
+cli.cmd.messages.pull.option.progress: |-
+  Laporkan kemajuan setiap N mesej. Tetapkan kepada 0 untuk menyahdayakan laporan kemajuan.
+
+cli.cmd.messages.pull.option.no-dm: |-
+  Langkau mesej langsung semasa menarik sejarah.
+
+cli.cmd.messages.pull.option.groups: |-
+  Sertakan sembang kumpulan WhatsApp semasa menarik sejarah.
+
+cli.cmd.messages.pull.option.channels: |-
+  Sertakan Saluran WhatsApp semasa menarik sejarah.
+
+cli.cmd.messages.pull.option.status: |-
+  Sertakan kemas kini status WhatsApp semasa menarik sejarah.
+
+cli.cmd.messages.pull.option.broadcast: |-
+  Sertakan senarai siaran semasa menarik sejarah.
+
+cli.cmd.messages.pull.option.media: |-
+  Ambil lampiran media (imej, video, fail) semasa menarik sejarah.
+
+cli.cmd.messages.pull.option.pause: |-
+  Jeda baris gilir peti masuk dan WhatsApp semasa penarikan berjalan, supaya tiada mesej baharu diproses sehingga ia selesai.
+
+cli.cmd.messages.pull.option.resolve-conversations: |-
+  Tandakan perbualan sebagai selesai selepas semua mesej sejarah diproses.
+
+cli.cmd.messages.pull.error.pause-no-queue: |-
+  ⛔ Tidak boleh menggunakan `--pause` kerana perintah **queue** dinyahdayakan dalam konfigurasi aplikasi ini.
+
+cli.cmd.queue.description: |-
+  Urus baris gilir.
+
+cli.cmd.queue.summary: |-
+  Lakukan tindakan baris gilir.
+
+cli.cmd.queue.action.description: |-
+  `status` untuk menunjukkan keadaan baris gilir, `start` untuk menyambung semula atau `stop` untuk menjeda baris gilir.
+
+cli.cmd.queue.status.description: |-
+  Tunjukkan status baris gilir.
+
+cli.cmd.queue.argument.name: |-
+  Kumpulan baris gilir (`inbox` atau `whatsapp`) atau nama baris gilir tertentu. Lalai kepada semua baris gilir.
+
+cli.cmd.queue.start.description: |-
+  Mulakan baris gilir mengikut nama.
+
+cli.cmd.queue.stop.description: |-
+  Hentikan baris gilir mengikut nama.
+
+cli.cmd.queue.paused: |-
+  ⚪🧩 Baris gilir telah dijeda. Hantar `queue status` untuk menyemak status.
+
+cli.cmd.queue.resumed: |-
+  🟢🧩 Baris gilir telah disambung semula. Hantar `queue status` untuk menyemak status.
+
+cli.cmd.queue.status.result: |-
+  📊 Status Baris Gilir:
+  {{#queues}}
+  - **{{name}}**: {{#locked}}🔒{{/locked}}{{#paused}}⚪ Dijeda{{/paused}}{{^paused}}🟢 Berjalan{{/paused}}
+  {{/queues}}
+
+cli.cmd.messages.pull.option.timeout-media: |-
+  Tetapkan berapa lama untuk cuba memuat turun media bagi setiap mesej.
+
+cli.cmd.messages.pull.argument.end: |-
+  Tetapkan sejauh mana tetingkap penarikan berakhir ke belakang, cth., `2d` berhenti pada dua hari yang lalu.
+
+cli.cmd.messages.pull.argument.start: |-
+  Tetapkan di mana tetingkap penarikan bermula, cth., `1d` bermula satu hari yang lalu (lalai `0d`, iaitu sekarang).
+
+cli.cmd.messages.pull.already-running: |-
+  ⏳ Tugas **Tarik Mesej** sudah berjalan untuk **{{{chat}}}**. Tunggu sehingga ia selesai atau hentikannya sebelum memulakan yang baharu.
+
+  Hantar `messages status` untuk butiran.
+
+cli.cmd.messages.status.not-found: |-
+  ℹ️ Tiada tugas **Tarik Mesej** yang aktif ditemui. Mulakan satu dengan `messages pull`.
+
+cli.cmd.messages.pull.no-chats-found: |-
+  Tiada sembang WhatsApp ditemui untuk menarik mesej bagi tempoh tersebut.
+
+cli.cmd.contacts.summary: |-
+  Tarik kenalan WhatsApp.
+
+cli.cmd.contacts.description: |-
+  👤 Jalankan `contacts pull` untuk memulakan penyegerakan atau `contacts status` untuk memeriksa kemajuan.
+
+cli.cmd.contacts.action.description: |-
+  `pull` untuk memulakan penarikan kenalan atau `status` untuk memeriksa tugas yang aktif.
+
+cli.cmd.contacts.pull.description: |-
+  Mula menarik kenalan WhatsApp ke dalam peti masuk.
+
+cli.cmd.contacts.pull.option.batch: |-
+  Bilangan kenalan yang ditarik dalam setiap kelompok.
+
+cli.cmd.contacts.pull.option.progress: |-
+  Laporkan kemajuan setiap N kenalan. Tetapkan kepada 0 untuk menyahdayakan laporan kemajuan.
+
+cli.cmd.contacts.pull.option.delay-contact: |-
+  Jeda antara penyegerakan setiap kenalan untuk mengelakkan had kadar semasa menarik avatar.
+
+cli.cmd.contacts.pull.option.delay-batch: |-
+  Jeda antara kelompok kenalan.
+
+cli.cmd.contacts.pull.option.avatar: |-
+  Cara menarik avatar: `if-missing` - hanya untuk kenalan yang tiada avatar, `update` - muat semula untuk setiap kenalan. Avatar tidak ditarik melainkan pilihan ini ditetapkan.
+
+cli.cmd.contacts.pull.option.update-names: |-
+  Cara mengemas kini nama kenalan sedia ada: `no` - jangan ubah nama, hanya kenalan baharu mendapat nama (buku telefon, nama push atau nombor telefon). `if-raw` - kekalkan nama yang ditetapkan secara manual, gantikan nama mentah (nombor telefon, nama push) daripada buku telefon. `always` - buku telefon ialah sumber kebenaran, gantikan sebarang nama.
+
+cli.cmd.contacts.pull.option.groups: |-
+  Sertakan kenalan kumpulan WhatsApp dalam penyegerakan.
+
+cli.cmd.contacts.pull.option.lids: |-
+  Sertakan kenalan LID WhatsApp (kenalan tanpa nama) dalam penyegerakan.
+
+cli.cmd.contacts.pull.option.no-attributes: |-
+  Jangan tarik atribut kenalan jika kenalan sudah wujud (ia mempercepatkan proses).
+
+cli.cmd.contacts.pull.already-running: |-
+  ⏳ Tugas **Tarik Kenalan** sudah berjalan. Tunggu sehingga ia selesai atau hentikannya sebelum memulakan yang baharu.
+
+  Hantar `contacts status` untuk butiran.
+
+cli.cmd.options.job.attempts: |-
+  Bilangan kali untuk mencuba semula tugas sebelum menandakannya sebagai gagal.
+
+cli.cmd.options.job.timeout: |-
+  Masa maksimum tugas dibenarkan berjalan sebelum ia dicuba semula (menyokong nilai seperti `30s`, `5m`, `1h`).
+
+cli.cmd.contacts.status.description: |-
+  Tunjukkan status tugas penarikan semasa.
+
+cli.cmd.contacts.status.not-found: |-
+  ℹ️ Tiada tugas **Tarik Kenalan** yang aktif ditemui. Mulakan satu dengan `contacts pull`.
+
+cli.cmd.server.description: |-
+  Urus pelayan.
+
+cli.cmd.server.status.description: |-
+  Tunjukkan versi dan status pelayan.
+
+cli.cmd.server.reboot.description: |-
+  But semula pelayan.
+
+cli.cmd.server.reboot.option.force: |-
+  Paksa but semula serta-merta.
+
+cli.help.usage.title: |-
+  Hantar perintah ke perbualan dalam format:
+
+cli.help.commands.defaultGroup: |-
+  **Perintah:**
+
+cli.help.arguments.title: |-
+  **Argumen:**
+
+cli.help.options.defaultGroup: |-
+  **Pilihan:**
+
+cli.help.globalOptions.title: |-
+  **Pilihan Global:**
+
+task.contacts.started: |-
+  👤⏳ Menarik kenalan... Hantar "contacts status" untuk butiran lanjut.
+
+task.contacts.progress: |-
+  👤⏳ Kenalan: 🆕 {{progress.created}}, 🔄 {{progress.updated}}, 🏷️ {{progress.renamed}}, ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
+
+task.contacts.completed: |-
+  👤✅ Kenalan Selesai → 🆕 {{progress.created}}, 🔄 {{progress.updated}}, 🏷️ {{progress.renamed}}, ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
+
+task.contacts.status: |-
+  👤 Kenalan: **{{state}}**
+  - 🆕 Dicipta: {{{progress.created}}} kenalan
+  - 🔄 Dikemas kini: {{{progress.updated}}} kenalan
+  - 🏷️ Dinamakan semula: {{{progress.renamed}}} kenalan
+  - ⚪ Dilangkau: {{{progress.skipped}}} kenalan
+  - 🔴 Ralat: {{{progress.errors}}} kenalan
+  - 🖼️ Avatar Dikemas kini: {{{progress.avatar.updated}}} kenalan
+
+  Butiran: 
+  [{{{details.text}}}]({{{details.url}}})
+
+task.messages.started: |-
+  ⏳ Menarik mesej 💬 {{{chat}}} ⏱️ {{{period}}}...
+
+task.messages.details: |-
+  Hantar "{{{prefix}}}messages status" untuk melihat butiran lanjut.
+
+task.messages.progress: |-
+  ⏳ Mesej {{{chat}}}: 🆕 {{progress.ok}}, 🟢 {{progress.exists}}, ⚪ {{progress.ignored}}, 🔴 {{progress.errors}}{{#messages.last}} | 📅 {{{messages.last}}}{{/messages.last}}
+
+task.messages.completed: |-
+  ✅ Mesej {{{chat}}} dalam {{{period}}} → 🆕 {{progress.ok}}, 🟢 {{progress.exists}}, ⚪ {{progress.ignored}}, 🔴 {{progress.errors}}
+
+task.messages.status: |-
+  Mesej **{{{chat}}}** dalam tempoh ⏱️ **{{{period}}}**. ⚙️ Keadaan Tugas: **{{state}}**.
+
+  🗨️ Mesej:
+  - 🆕 Dicipta: **{{{progress.ok}}}**
+  - 🟢 Sudah wujud: {{{progress.exists}}}
+  - ⚪ Diabaikan: {{{progress.ignored}}}
+  - 🔴 Ralat: {{{progress.errors}}}
+  {{#messages.first}}
+  - 🗓️ Terawal: **{{{messages.first}}}**
+  {{/messages.first}}
+  {{#messages.last}}
+  - 🗓️ Terkini: **{{{messages.last}}}**
+  {{/messages.last}}
+
+  💬 Sembang WhatsApp:
+  - 🆕 Mesej baharu dalam **{{{chats}}}** sembang
+  {{#options.resolveConversations}}
+
+  🗣️ Perbualan:
+  - 🟢 Diselesaikan: **{{{progress.conversationResolve.success}}}**
+  {{#progress.conversationResolve.error}}
+  - 🔴 Ralat: **{{{progress.conversationResolve.error}}}**
+  {{/progress.conversationResolve.error}}
+  {{/options.resolveConversations}}
+
+  Butiran: 
+  [{{{details.text}}}]({{{details.url}}})
+
+app.help.reminder: |-
+  Hantar **help** untuk mendapatkan senarai perintah yang tersedia.
+
+app.session.status.change: |-
+  {{{emoji}}} Sesi "{{{session}}}" bertukar kepada status {{{status}}}
+
+app.session.current.status: |-
+  {{{emoji}}} Status sesi **{{{session}}}** ialah **{{{status}}}**
+  **Akaun WhatsApp:**
+
+  📱 **{{{name}}} ({{{id}}})**
+
+app.session.status.working: |-
+  ✅ Peti masuk ini dipautkan ke **Akaun WhatsApp** anda dan sedia untuk menghantar dan menerima mesej!
+
+  📱 **{{{name}}} ({{{id}}})**
+
+app.session.status.error: |-
+  ⚠️ **Peti masuk ini dipautkan ke Akaun WhatsApp anda tetapi TIDAK sedia untuk menghantar dan menerima mesej!**
+
+  Sila semak status sesi dan cuba mulakan semula, atau log keluar dan imbas kod QR sekali lagi.
+
+app.session.scan.qr.code: |-
+  ⚠️ **Imbas kod QR pada telefon anda untuk memautkan Akaun WhatsApp anda dengan peti masuk ini!**
+
+app.server.version.and.status: |-
+  **Versi:**
+  ```
+  {{{version}}}
+  ```
+
+  **Status:**
+  ```
+  {{{status}}}
+  ```
+
+app.server.reboot: |-
+  Pelayan sedang dibut semula dengan teratur...
+
+app.server.reboot.force: |-
+  Pelayan sedang dibut semula secara paksa...
+
+app.logout.success: |-
+  ✅ Akaun berjaya dinyahbenarkan!
+
+waha.new.version.available: |-
+  🔄 **Versi Baharu Tersedia!**
+
+  Versi semasa: **{{{currentVersion}}}**
+  Versi baharu: **{{{newVersion}}}**
+
+  👉 Lihat apa yang baharu dalam [**🆕 Log Perubahan**]({{{changelogUrl}}})
+
+  _Untuk menyahdayakan pemberitahuan ini, hantar_ `queue stop check.version`
+
+waha.core.version.used: |-
+  ❤️ **Sokong WAHA!**
+
+  Anda menggunakan versi percuma **WAHA Core**. Jika anda mendapati projek ini berguna, sila pertimbangkan untuk menyokong pembangunannya.
+
+  Sokongan anda adalah satu-satunya cara kami boleh terus mengusahakan kemas kini, pembaikan dan ciri baharu.
+
+  [**🎁 Sokong Kami**]({{{supportUrl}}})
