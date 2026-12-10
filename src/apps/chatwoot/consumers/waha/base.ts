@@ -31,7 +31,12 @@ import { Job } from 'bullmq';
 import { PinoLogger } from 'nestjs-pino';
 
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
-import { isJidBroadcast, isJidGroup, toCusFormat } from '@waha/core/utils/jids';
+import {
+  isJidBroadcast,
+  isJidGroup,
+  isLidUser,
+  toCusFormat,
+} from '@waha/core/utils/jids';
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { EnsureSeconds } from '@waha/utils/timehelper';
 import { CHATWOOT_MESSAGE_CALENDAR_THRESHOLD_SECONDS } from '@waha/apps/chatwoot/env';
@@ -418,21 +423,31 @@ export abstract class MessageBaseHandler<
     // Add participant name to group messages
     if (!payload.fromMe && manyParticipants) {
       const key = parseMessageIdSerialized(payload.id, true);
-      let participant = toCusFormat(
+      const participant = toCusFormat(
         key.participant || (payload as any)._data.participant,
       );
-      const contact: any = await this.session.getContact(participant);
-      const name = contact?.name || contact?.pushName || contact?.pushname;
+      let sender = participant;
+      if (isLidUser(participant)) {
+        // Look up the phone number
+        // Saved contact names are stored under it, not under @lid
+        const pn = await this.session
+          .findPNByLid(participant)
+          .catch(() => null);
+        sender = pn ? toCusFormat(pn) : participant;
+      }
+      const contact: any = await this.session
+        .getContact(sender)
+        .catch(() => null);
+      const name =
+        contact?.name || contact?.pushName || contact?.pushname || '-';
       // Do not block the message on member tag
       const memberTag: any = await this.session
         .getGroupParticipantTag(chatId, participant)
         .catch(() => null);
-      if (name) {
-        participant = `${name} (${participant})`;
-      }
+      const label = `${name} (${sender})`;
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
-        participant: participant,
+        participant: label,
         tag: memberTag?.tag || undefined,
       });
     }
