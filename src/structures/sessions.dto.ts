@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { App } from '@waha/apps/app_sdk/dto/app.dto';
 import { BooleanString } from '@waha/nestjs/validation/BooleanString';
 import { IsDynamicObject } from '@waha/nestjs/validation/IsDynamicObject';
@@ -15,6 +15,7 @@ import {
 
 import {
   ProxyScheme,
+  WAHAEngine,
   WAHAPresenceStatus,
   WAHASessionStatus,
 } from './enums.dto';
@@ -535,8 +536,15 @@ export class SessionInfo extends SessionDTO {
   apps?: App[];
 }
 
+export class SessionEngineInfo {
+  @ApiPropertyOptional({ enum: WAHAEngine })
+  engine?: WAHAEngine;
+
+  [key: string]: unknown;
+}
+
 export class SessionDetailedInfo extends SessionInfo {
-  engine?: any;
+  engine?: SessionEngineInfo;
 }
 
 export { SessionName };
