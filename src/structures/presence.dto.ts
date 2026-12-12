@@ -2,6 +2,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { WAHAPresenceStatus } from './enums.dto';
 
+const PresenceStatusProperty = ApiProperty({
+  enum: WAHAPresenceStatus,
+  enumName: 'WAHAPresenceStatus',
+});
+
 export class WAHAPresenceData {
   @ApiProperty({
     description: 'Chat ID - participant or contact id',
@@ -9,7 +14,9 @@ export class WAHAPresenceData {
   })
   participant: string;
 
+  @PresenceStatusProperty
   lastKnownPresence: WAHAPresenceStatus;
+
   @ApiProperty({
     example: 1686568773,
   })
@@ -26,6 +33,7 @@ export class WAHAChatPresences {
 }
 
 export class WAHASessionPresence {
+  @PresenceStatusProperty
   presence: WAHAPresenceStatus;
 
   @ApiPropertyOptional({
