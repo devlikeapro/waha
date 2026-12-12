@@ -86,12 +86,12 @@ export class VideoBinaryFile {
   @ApiProperty({
     description: 'MIME type of the attachment.',
   })
-  mimetype = 'video/mp4';
+  mimetype: string = 'video/mp4';
 
   @ApiProperty({
     description: 'Document file name. Optional',
   })
-  filename = 'video.mp4';
+  filename: string = 'video.mp4';
 
   @ApiProperty({
     description: 'Base64-encoded data of the file',
@@ -105,12 +105,12 @@ export class VideoRemoteFile {
   @ApiProperty({
     description: 'MIME type of the attachment.',
   })
-  mimetype = 'video/mp4';
+  mimetype: string = 'video/mp4';
 
   @ApiProperty({
     description: 'Document file name. Optional',
   })
-  filename = 'video.mp4';
+  filename: string = 'video.mp4';
 
   @ApiProperty({
     example:
