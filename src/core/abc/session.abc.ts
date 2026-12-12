@@ -984,7 +984,7 @@ export abstract class WhatsappSession {
     if (fields.exclude?.includes(GroupField.PARTICIPANTS)) {
       groups.forEach((group) => this.removeGroupsFieldParticipant(group));
     }
-    return data;
+    return groups;
   }
 
   protected removeGroupsFieldParticipant(group: any) {

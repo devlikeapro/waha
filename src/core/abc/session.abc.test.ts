@@ -187,3 +187,23 @@ describe('parseChannelInviteLink', () => {
     expect(parseChannelInviteLink(link)).toBe(code);
   });
 });
+describe('filterGroupsFields', () => {
+  it('normalizes an object keyed by group id into an array', () => {
+    const session: any = buildSession();
+    const data: any = {
+      '111@g.us': { id: '111@g.us' },
+      '222@g.us': { id: '222@g.us' },
+    };
+    const result = session.filterGroupsFields(data, { exclude: [] });
+    expect(Array.isArray(result)).toBe(true);
+    expect(result).toHaveLength(2);
+    expect(result[0].id).toBe('111@g.us');
+    expect(result[1].id).toBe('222@g.us');
+  });
+
+  it('returns an array input unchanged', () => {
+    const session: any = buildSession();
+    const data = [{ id: '1@g.us' }];
+    expect(session.filterGroupsFields(data, { exclude: [] })).toBe(data);
+  });
+});
