@@ -31,7 +31,12 @@ import { Job } from 'bullmq';
 import { PinoLogger } from 'nestjs-pino';
 
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
-import { isJidBroadcast, isJidGroup, toCusFormat } from '@waha/core/utils/jids';
+import {
+  isJidBroadcast,
+  isJidGroup,
+  isLidUser,
+  toCusFormat,
+} from '@waha/core/utils/jids';
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { EnsureSeconds } from '@waha/utils/timehelper';
 import { CHATWOOT_MESSAGE_CALENDAR_THRESHOLD_SECONDS } from '@waha/apps/chatwoot/env';
@@ -418,21 +423,41 @@ export abstract class MessageBaseHandler<
     // Add participant name to group messages
     if (!payload.fromMe && manyParticipants) {
       const key = parseMessageIdSerialized(payload.id, true);
-      let participant = toCusFormat(
-        key.participant || (payload as any)._data.participant,
+      const participant = toCusFormat(
+        key.participant || (payload as any)._data?.participant,
       );
-      const contact: any = await this.session.getContact(participant);
-      const name = contact?.name || contact?.pushName || contact?.pushname;
-      // Do not block the message on member tag
-      const memberTag: any = await this.session
-        .getGroupParticipantTag(chatId, participant)
-        .catch(() => null);
-      if (name) {
-        participant = `${name} (${participant})`;
+      let label = participant;
+      let memberTag: any;
+      if (participant) {
+        try {
+          const contactInfo = WhatsAppContactInfo(
+            this.session,
+            participant,
+            this.l,
+          );
+          let name =
+            (await contactInfo.SavedName().catch(() => null)) ||
+            (await contactInfo.PushName().catch(() => null));
+          const jid =
+            (await contactInfo.JidId().catch(() => null)) || participant;
+          if (!name && isLidUser(participant)) {
+            // The push name can exist only on the original LID contact.
+            const contact: any = await this.session
+              .getContact(participant)
+              .catch(() => null);
+            name = contact?.name || contact?.pushName || contact?.pushname;
+          }
+          label = name ? `${name} (${jid})` : jid;
+        } catch {
+          // fall back to the raw participant id
+        }
+        memberTag = await this.session
+          .getGroupParticipantTag(chatId, participant)
+          .catch(() => null);
       }
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
-        participant: participant,
+        participant: label,
         tag: memberTag?.tag || undefined,
       });
     }
