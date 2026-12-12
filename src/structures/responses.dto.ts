@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { WAMedia } from '@waha/structures/media.dto';
 import { ReplyToMessage } from '@waha/structures/message.dto';
 
@@ -81,14 +81,14 @@ export class WAMessage extends WAMessageBase {
   })
   media?: WAMedia;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description:
       'Use `media.url` instead! The URL for the media in the message if any',
     deprecated: true,
     example:
       'http://localhost:3000/api/files/false_111111111111111@lid_AAAAAAAAAAAAAAAAAAAA.oga',
   })
-  mediaUrl: string;
+  mediaUrl?: string;
 
   @ApiProperty({
     description: 'ACK status for the message',
