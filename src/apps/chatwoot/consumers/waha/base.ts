@@ -421,14 +421,34 @@ export abstract class MessageBaseHandler<
       let participant = toCusFormat(
         key.participant || (payload as any)._data.participant,
       );
-      const contact: any = await this.session.getContact(participant);
-      const name = contact?.name || contact?.pushName || contact?.pushname;
+      let name: string | null = null;
+      let participantJid = participant;
+      if (participant) {
+        try {
+          const contactInfo = WhatsAppContactInfo(
+            this.session,
+            participant,
+            this.l,
+          );
+          const resolvedName =
+            (await contactInfo.SavedName().catch(() => null)) ||
+            (await contactInfo.PushName().catch(() => null));
+          const jid =
+            (await contactInfo.JidId().catch(() => null)) || participant;
+          if (resolvedName) {
+            name = resolvedName;
+            participantJid = jid;
+          }
+        } catch {
+          // fall back to the raw participant id
+        }
+      }
       // Do not block the message on member tag
       const memberTag: any = await this.session
         .getGroupParticipantTag(chatId, participant)
         .catch(() => null);
       if (name) {
-        participant = `${name} (${participant})`;
+        participant = `${name} (${participantJid})`;
       }
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
