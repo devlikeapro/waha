@@ -79,6 +79,11 @@ describe('fetchFile guard', () => {
         res.writeHead(200, { 'content-type': 'text/plain' });
         return res.write('x');
       }
+      if (req.url === '/drip') {
+        res.writeHead(200, { 'content-type': 'text/plain' });
+        const timer = setInterval(() => res.write('x'), 50);
+        return res.on('close', () => clearInterval(timer));
+      }
       if (req.url === '/loop') {
         res.writeHead(302, { location: '/loop' });
         return res.end();
@@ -334,11 +339,30 @@ describe('fetchFile guard', () => {
       process.env.WAHA_FILE_URL_TIMEOUT = '300';
       await expect(
         fetchFile(`http://127.0.0.1:${port}/slow`, {}, onlyV4Loopback),
-      ).rejects.toThrow(/timeout/);
+      ).rejects.toThrow(/timeout|cancel|abort/i);
     });
 
-    it('ignores a broken limit and keeps the default', async () => {
-      process.env.WAHA_FILE_URL_MAX_SIZE = 'abc';
+    it('times out a download that keeps dripping bytes', async () => {
+      process.env.WAHA_FILE_URL_TIMEOUT = '300';
+      const started = Date.now();
+      await expect(
+        fetchFile(`http://127.0.0.1:${port}/drip`, {}, onlyV4Loopback),
+      ).rejects.toThrow();
+      expect(Date.now() - started).toBeLessThan(2000);
+    });
+
+    it('treats an unreadable ALLOW_PRIVATE value as false', async () => {
+      process.env.WAHA_FILE_URL_ALLOW_PRIVATE = 'yes';
+      await expect(fetchBuffer(`http://127.0.0.1:${port}/f`)).rejects.toThrow(
+        /public address/,
+      );
+      await expect(
+        fetchBuffer(`http://localtest.me:${port}/f`),
+      ).rejects.toThrow();
+    });
+
+    it('falls back to the default for a timeout beyond the timer limit', async () => {
+      process.env.WAHA_FILE_URL_TIMEOUT = '3000000000';
       const res = await fetchFile(
         `http://127.0.0.1:${port}/big`,
         {},

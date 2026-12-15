@@ -15,23 +15,28 @@ import * as UserAgent from 'user-agents';
  * Environment:
  * - WAHA_FILE_URL_ALLOW_PRIVATE=true  allow loopback, private and link-local
  *   addresses (files served from your own network)
- * - WAHA_FILE_URL_TIMEOUT             timeout of one request in ms (30000)
+ * - WAHA_FILE_URL_TIMEOUT             timeout of the whole download in ms (30000)
  * - WAHA_FILE_URL_MAX_SIZE            max size of a file in bytes (67108864)
  */
 const MAX_REDIRECTS = 10;
 const DEFAULT_TIMEOUT = 30_000;
 const DEFAULT_MAX_SIZE = 64 * 1024 * 1024;
+const MAX_TIMER = 2 ** 31 - 1;
 
 function readNumber(name: string, fallback: number): number {
   const value = Number(process.env[name]);
-  if (Number.isFinite(value) && value > 0) {
+  if (Number.isInteger(value) && value > 0 && value <= MAX_TIMER) {
     return value;
   }
   return fallback;
 }
 
 function allowPrivate(): boolean {
-  return parseBool(process.env.WAHA_FILE_URL_ALLOW_PRIVATE ?? 'false');
+  try {
+    return parseBool(process.env.WAHA_FILE_URL_ALLOW_PRIVATE);
+  } catch (error) {
+    return false;
+  }
 }
 
 function isAllowedAddress(address: string): boolean {
@@ -117,6 +122,8 @@ export async function fetchFile(
   const httpsAgent = new HttpsAgent({ lookup: lookup } as any);
   const userAgent = new UserAgent();
   const maxSize = readNumber('WAHA_FILE_URL_MAX_SIZE', DEFAULT_MAX_SIZE);
+  const timeout = readNumber('WAHA_FILE_URL_TIMEOUT', DEFAULT_TIMEOUT);
+  const signal = AbortSignal.timeout(timeout);
   let target = new URL(url);
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     checkUrl(target, allow);
@@ -126,7 +133,8 @@ export async function fetchFile(
       httpsAgent,
       proxy: false, // a proxy would resolve the name itself and skip the guard
       maxRedirects: 0, // followed by hand so every hop is checked
-      timeout: readNumber('WAHA_FILE_URL_TIMEOUT', DEFAULT_TIMEOUT),
+      timeout: timeout,
+      signal: signal, // axios timeout stops at the headers; this bounds the whole download
       maxContentLength: maxSize,
       maxBodyLength: maxSize,
       validateStatus: (status) => status >= 200 && status < 400,
