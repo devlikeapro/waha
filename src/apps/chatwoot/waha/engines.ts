@@ -12,7 +12,7 @@ import {
   toCusFormat,
 } from '@waha/core/utils/jids';
 import { parseMessageIdSerialized } from '@waha/core/utils/ids';
-import { WAMessage } from '@waha/structures/responses.dto';
+import { WAMessage, WAMessageReaction } from '@waha/structures/responses.dto';
 import { CallData } from '@waha/structures/calls.dto';
 import { getContextInfo } from '@waha/core/utils/pwa';
 
@@ -187,8 +187,10 @@ class GOWSHelper implements IEngineHelper {
 }
 
 class WEBJSHelper implements IEngineHelper {
-  ChatID(message: WAMessage): string {
-    return message._data?.id?.remote || message.from;
+  ChatID(message: WAMessage | WAMessageReaction): string {
+    // For WEBJS reactions, "from" is the participant and "to" is the chat.
+    const reactionChat = 'reaction' in message ? message.to : null;
+    return message._data?.id?.remote || reactionChat || message.from;
   }
 
   PhoneNumber(message: WAMessage | any): string | null {
