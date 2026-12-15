@@ -33,6 +33,7 @@ export class WAHASelf {
     const url = `http://localhost:${port}`;
     this.client = axios.create({
       baseURL: url,
+      allowAbsoluteUrls: false,
       headers: {
         'X-Api-Key': key,
         'Content-Type': 'application/json',
@@ -46,6 +47,7 @@ export class WAHASelf {
 
   async fetch(url: string, opts?: RequestOptions): Promise<Buffer> {
     const response = await this.client.get(url, {
+      allowAbsoluteUrls: true,
       responseType: 'arraybuffer',
       signal: opts?.signal,
     });
