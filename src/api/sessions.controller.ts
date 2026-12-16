@@ -37,6 +37,7 @@ import {
   MessageCappingData,
   ReachoutTimelockData,
   SessionCreateRequest,
+  SessionDetailedInfo,
   SessionDTO,
   SessionExpand,
   SessionInfo,
@@ -85,7 +86,7 @@ class SessionsController {
   async get(
     @Param('session') name: string,
     @Query() query: SessionInfoQuery,
-  ): Promise<SessionInfo> {
+  ): Promise<SessionDetailedInfo> {
     const session = await this.sessionService.getSession(name);
     if (query.expand?.includes(SessionExpand.apps)) {
       await this.sessionService.expandSessionApps([session]);

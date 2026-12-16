@@ -65,6 +65,7 @@ import {
   ProxyConfig,
   SessionConfig,
   SessionDetailedInfo,
+  SessionEngineInfo,
   SessionDTO,
   SessionInfo,
 } from '../structures/sessions.dto';
@@ -583,7 +584,7 @@ export class SessionManagerCore
   }
 
   async getSessionInfo(name: string): Promise<SessionDetailedInfo | null> {
-    let session: SessionDetailedInfo = null;
+    let session: SessionInfo = null;
 
     // Try to find session in runtime sessions
     const runtimeSessions = await this.getRuntimeSessions(name);
@@ -613,12 +614,14 @@ export class SessionManagerCore
     };
   }
 
-  private async fetchEngineInfo(sessionName: string) {
-    // Get engine info
-    if (!this.sessions[sessionName]) {
-      return {};
-    }
+  private async fetchEngineInfo(
+    sessionName: string,
+  ): Promise<SessionEngineInfo> {
+    const engine = this.engineConfigService.getDefaultEngineName();
     const session = this.sessions[sessionName];
+    if (!session) {
+      return { engine: engine };
+    }
     let engineInfo = {};
     try {
       engineInfo = await promiseTimeout(3_000, session.getEngineInfo());
@@ -630,8 +633,8 @@ export class SessionManagerCore
     }
 
     return {
-      engine: this.sessions[sessionName]?.engine,
       ...engineInfo,
+      engine: engine,
     };
   }
 

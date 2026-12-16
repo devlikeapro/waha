@@ -10,6 +10,7 @@ import { WhatsappSession } from '@waha/core/abc/session.abc';
 import {
   MeInfo,
   SessionCreateRequest,
+  SessionDetailedInfo,
   SessionDTO,
   SessionInfo,
   SessionLogoutRequest,
@@ -33,7 +34,7 @@ export class SessionService {
     }
   }
 
-  async getSession(name: string): Promise<SessionInfo> {
+  async getSession(name: string): Promise<SessionDetailedInfo> {
     const session = await this.manager.getSessionInfo(name);
     if (!session) {
       throw new NotFoundException('Session not found');

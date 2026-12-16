@@ -15,6 +15,7 @@ import {
 
 import {
   ProxyScheme,
+  WAHAEngine,
   WAHAPresenceStatus,
   WAHASessionStatus,
 } from './enums.dto';
@@ -535,8 +536,15 @@ export class SessionInfo extends SessionDTO {
   apps?: App[];
 }
 
+export class SessionEngineInfo {
+  @ApiProperty({ enum: WAHAEngine })
+  engine: WAHAEngine;
+
+  [key: string]: unknown;
+}
+
 export class SessionDetailedInfo extends SessionInfo {
-  engine?: any;
+  engine: SessionEngineInfo;
 }
 
 export { SessionName };
