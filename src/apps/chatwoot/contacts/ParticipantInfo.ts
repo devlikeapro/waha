@@ -44,6 +44,12 @@ export async function FetchParticipantInfo(
   }
   // Saved contact names are stored under the phone number, not under @lid
   const contact: any = await session.getContact(jid || lid).catch(() => null);
+  let pushName = contact?.pushName || contact?.pushname || null;
+  if (!pushName && jid && lid) {
+    // Push name may exist only on the @lid contact
+    const lidContact: any = await session.getContact(lid).catch(() => null);
+    pushName = lidContact?.pushName || lidContact?.pushname || null;
+  }
   const phoneNumberE164 = E164Parser.fromJid(jid);
   return {
     jid: jid,
@@ -51,6 +57,6 @@ export async function FetchParticipantInfo(
     phoneNumberE164: phoneNumberE164,
     phoneNumberFormatted: FormatPhoneNumber(phoneNumberE164),
     name: contact?.name || null,
-    pushName: contact?.pushName || contact?.pushname || null,
+    pushName: pushName,
   };
 }
