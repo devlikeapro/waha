@@ -420,7 +420,7 @@ export abstract class MessageBaseHandler<
     if (!payload.fromMe && manyParticipants) {
       const key = parseMessageIdSerialized(payload.id, true);
       const participant = toCusFormat(
-        key.participant || (payload as any)._data.participant,
+        key.participant || (payload as any)._data?.participant,
       );
       const info = await FetchParticipantInfo(this.session, participant);
       const label = this.l
