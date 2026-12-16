@@ -1,0 +1,775 @@
+# Traditional Chinese (Taiwan) translations for WhatsApp inbox integration
+locale.name: '🇹🇼 繁體中文 (Traditional Chinese)'
+
+# Base locale code - must be a valid BCP 47 locale
+# https://en.wikipedia.org/wiki/IETF_language_tag
+# WAHA uses it for number, currency and datetime representation
+locale.base: 'zh-TW'
+
+app.inbox.contact.name: 'WhatsApp 整合服務'
+app.inbox.contact.avatar.url: 'https://raw.githubusercontent.com/devlikeapro/waha/core/logo.png'
+
+# "options" from date.toLocaleString
+# https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options
+datetime:
+  locales: zh-TW
+  weekday: short
+  day: 2-digit
+  month: short
+  year: numeric
+  hour: 2-digit
+  minute: 2-digit
+  hour12: true
+  # https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#timezonename
+  timeZoneName: short
+  # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+  # timeZone: 'Asia/Taipei'
+
+Today: 今天
+Yesterday: 昨天
+
+job.report.error: |-
+  ⚠️ **{{{header}}}**
+  {{#attempts.nextDelay}}
+  🔄 將於 {{attempts.nextDelay}} 秒後重試…
+  {{/attempts.nextDelay}}
+  {{^attempts.nextDelay}}
+  ❌ 已達重試次數上限，請稍後再試。
+  {{/attempts.nextDelay}}
+  嘗試次數：{{{attempts.current}}} / {{{attempts.max}}}
+  詳細資料：[{{{details.text}}}]({{{details.url}}})
+  {{#error}}
+  ```
+
+  {{{error}}}
+  ```
+  {{/error}}
+
+job.report.succeeded: |-
+  ✅ **執行成功**
+  嘗試次數：{{{attempts.current}}} / {{{attempts.max}}}
+  詳細資料：[{{{details.text}}}]({{{details.url}}})
+
+whatsapp.message.sending.error: 無法透過 WhatsApp 傳送訊息。
+whatsapp.message.receiving.error: 無法接收 WhatsApp 訊息。
+whatsapp.message.removing.error: 無法刪除 WhatsApp 訊息。
+job.scheduled.error.header: 排程工作執行失敗
+
+message.from.whatsapp: |-
+  *📱 從 WhatsApp 傳送*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
+
+  {{{text}}}
+
+message.from.api: |-
+  *📱 透過 API 傳送*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
+
+  {{{text}}}
+
+message.removed.in.whatsapp: |-
+  ❌ *這則訊息已在 WhatsApp 中刪除*
+
+message.edited.in.whatsapp: |-
+  {{{text}}}
+
+  ✏️ *已在 WhatsApp 中編輯*
+
+whatsapp.group.message: |-
+  👥 *{{{participant}}}*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
+
+  {{{text}}}
+
+whatsapp.group.message.participant: |-
+  {{#name}}
+  {{{name}}}
+  {{/name}}
+  {{^name}}
+  {{#pushName}}
+  {{{pushName}}}
+  {{/pushName}}
+  {{^pushName}}
+  -
+  {{/pushName}}
+  {{/name}}
+   (
+  {{#jid}}
+  {{{jid}}}
+  {{/jid}}
+  {{^jid}}
+  {{{lid}}}
+  {{/jid}}
+  )
+
+whatsapp.group.message.from.me: |-
+  {{#tag}}
+  `{{{tag}}}`
+
+  {{/tag}}
+  {{{text}}}
+
+whatsapp.history.message.wrapper: |-
+  {{{content}}}
+  `{{#history}}📥{{/history}}🗓️ {{{timestamp}}}`
+
+# WhatsApp Messages Ack
+UNKNOWN: |-
+  未知
+
+ERROR: |-
+  錯誤
+
+PENDING: |-
+  傳送中
+
+SERVER: |-
+  已送達伺服器
+
+DEVICE: |-
+  已送達裝置
+
+READ: |-
+  已讀
+
+PLAYED: |-
+  已播放
+
+whatsapp.reaction.added: |-
+  *用表情符號回應* {{{emoji}}}
+
+whatsapp.reaction.removed: |-
+  *已移除表情回應*
+
+whatsapp.message.hd.note: |-
+  *✨ 高畫質*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
+
+whatsapp.contact.group.suffix: '群組'
+whatsapp.contact.channel.suffix: '頻道'
+whatsapp.contact.broadcast.suffix: '廣播清單'
+# Aka Stories
+whatsapp.contact.status.name: '動態'
+
+chatwoot.to.whatsapp.message.text: |-
+  {{{ content }}}
+
+chatwoot.to.whatsapp.message.media.caption: |-
+  {{#singleAttachment}}
+  {{#content}}
+  {{{ content }}}
+  {{/content}}
+  {{/singleAttachment}}
+
+whatsapp.to.chatwoot.message: |-
+  {{{payload.body}}}
+
+whatsapp.to.chatwoot.message.contacts: |-
+  👤 **分享的聯絡人**
+
+  {{#contacts}}
+  🪪 姓名：**{{fullName}}**
+  {{#phoneNumbers}}
+  - 📞 電話：**{{.}}**
+  {{/phoneNumbers}}
+
+  {{/contacts}}
+
+whatsapp.to.chatwoot.message.location: |-
+  {{#message}}
+  {{#locationMessage}}
+  📍 **分享的位置**
+
+  {{#name}}
+  **{{name}}**
+  {{/name}}
+
+  {{#address}}
+  📍 **地址：** {{address}}
+  {{/address}}
+
+  {{#url}}
+  🌐 **網站：** {{url}}
+  {{/url}}
+
+  🔗 **在地圖上查看：** https://www.google.com/maps?q={{degreesLatitude}},{{degreesLongitude}}
+  {{#caption}}{{caption}}{{/caption}}
+  {{/locationMessage}}
+
+  {{#liveLocationMessage}}
+  📍📡 **正在分享即時位置**
+  開啟 **WhatsApp** 即可查看最新位置。
+
+  {{#name}}
+  **{{name}}**
+  {{/name}}
+
+  {{#address}}
+  📍 **地址：** {{address}}
+  {{/address}}
+
+  {{#url}}
+  🌐 **網站：** {{url}}
+  {{/url}}
+
+  🔗 **在地圖上查看：** https://www.google.com/maps?q={{degreesLatitude}},{{degreesLongitude}}
+  {{#caption}}{{caption}}{{/caption}}
+  {{/liveLocationMessage}}
+  {{/message}}
+
+whatsapp.to.chatwoot.message.poll: |-
+  {{#poll}}
+  📊 **投票**
+
+  **{{name}}**
+  {{#options}}
+  - {{optionName}}
+  {{/options}}
+  {{/poll}}
+
+whatsapp.to.chatwoot.message.list: |-
+  {{#message.listMessage}}
+  {{#title}}
+  *{{{title}}}*
+  {{/title}}
+  {{#description}}
+  {{{description}}}
+  {{/description}}
+  {{#footerText}}
+  {{{footerText}}}
+  {{/footerText}}
+
+  {{#buttonText}}
+  {{{buttonText}}}
+  {{/buttonText}}
+  {{#sections}}
+  {{#title}}
+  {{{title}}}:
+  {{/title}}
+  {{#rows}}
+  {{#title}}
+  - {{{title}}}
+  {{/title}}
+  {{/rows}}
+
+  {{/sections}}
+  {{/message.listMessage}}
+
+whatsapp.to.chatwoot.message.event: |-
+  {{#message}}
+  {{#eventMessage}}
+  📅 **活動**
+
+  **{{name}}**
+  {{#description}}
+  {{description}}
+  {{/description}}
+
+  {{#location.name}}
+  📍 **地點：** {{location.name}}
+  {{/location.name}}
+  {{#startTime}}
+  🕐 **開始時間：** {{startTime}}
+  {{/startTime}}
+  {{#endTime}}
+  🕐 **結束時間：** {{endTime}}
+  {{/endTime}}
+  {{#joinLink}}
+  🔗 **參加連結：** [{{joinLink}}]({{joinLink}})
+  {{/joinLink}}
+  {{/eventMessage}}
+  {{/message}}
+
+whatsapp.to.chatwoot.message.pix: |-
+  💳 **PIX 付款碼（複製並貼上）**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#key}}
+  **PIX 金鑰：** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **類型：** {{keyType}}
+  {{/keyType}}
+  {{#totalAmount}}
+  **金額：** {{totalAmountFormatted}}
+  {{/totalAmount}}
+  {{#referenceId}}
+  **參考編號：** {{referenceId}}
+  {{/referenceId}}
+
+  💳 **已傳送可複製的 PIX 付款碼**
+  {{/pixData}}
+
+whatsapp.to.chatwoot.message.status.reply: |-
+  📣 **回覆 WhatsApp 動態**
+  🏷️ **類型：** {{type}}
+  {{#quotedText}}
+  📝 **動態文字：** {{quotedText}}
+  {{/quotedText}}
+
+  {{content}}
+
+whatsapp.to.chatwoot.message.has.media.no.media: |-
+  {{#content}}
+  {{{content}}}
+
+  {{/content}}
+  🖼️⚠️ **這則訊息含有媒體檔案，但無法下載。**
+  📱 請開啟 **WhatsApp** 查看。
+
+  {{^content}}
+  詳細資料：[{{{details.text}}}]({{{details.url}}})
+  {{/content}}
+
+whatsapp.to.chatwoot.message.unsupported: |-
+  ⚠️ **這個收件匣不支援此訊息類型。**
+  📱 請開啟 **WhatsApp** 查看。
+
+  詳細資料：[{{{details.text}}}]({{{details.url}}})
+
+whatsapp.to.chatwoot.message.album: |-
+  📷 **收到相簿訊息**
+
+  {{#totalCount}}
+  收到一個相簿，內有 **{{totalCount}}** 個媒體檔案。
+  {{#expectedImageCount}}
+  📸 圖片：**{{expectedImageCount}}** 張
+  {{/expectedImageCount}}
+  {{#expectedVideoCount}}
+  🎥 影片：**{{expectedVideoCount}}** 部
+  {{/expectedVideoCount}}
+
+  媒體檔案會在接下來的訊息中送達。
+  {{/totalCount}}
+
+whatsapp.to.chatwoot.message.facebook.ad: |-
+  📢 **Facebook 廣告**
+
+  **標題：** {{{adData.title}}}
+
+  **說明：**
+  {{{adData.body}}}
+
+  **廣告連結：** [在 Facebook 上查看]({{{adData.sourceUrl}}})
+  **廣告 ID：** {{{adData.sourceId}}}
+
+  ---
+  💬 **客戶訊息：**
+  {{{payload.body}}}
+
+whatsapp.to.chatwoot.call.received: |-
+  📞🔔 *收到{{#call.isVideo}}視訊{{/call.isVideo}}{{^call.isVideo}}語音{{/call.isVideo}}來電*
+  📱 請開啟 **WhatsApp** 接聽。
+
+whatsapp.to.chatwoot.call.accepted: |-
+  📞✅ *已接聽來電*
+  📱 你已在其他裝置上接聽這通來電。
+
+whatsapp.to.chatwoot.call.rejected: |-
+  📞❌ *通話已結束*
+
+app.connected.message: |-
+  🔗 **WhatsApp 工作階段已連上收件匣**
+
+  ✅ WhatsApp 工作階段 **{{{name}}}** 已連上這個收件匣。
+
+  這個收件匣已連結你的 **WhatsApp 帳號**。你可以直接在工作區收發訊息，就像使用 WhatsApp 一樣。
+
+  你也可以在這裡管理與收件匣連結的 WhatsApp 工作階段。在這個對話中傳送 **help** 即可查看可用操作。
+
+  📋 常用操作：
+  - 查看 WhatsApp 工作階段是否運作中
+  - 重新啟動或停止 WhatsApp 工作階段
+  - 登出後掃描新的 QR Code 以重新連線
+
+  連線正常時，就可以開始聊天。如果看到警告，可能需要重新連結 WhatsApp 帳號。
+
+  開始使用吧！🚀
+
+app.disconnected.message: |-
+  🔌 **WhatsApp 工作階段已與收件匣中斷連線**
+
+  ❌ WhatsApp 工作階段 **{{{name}}}** 已與這個收件匣中斷連線。
+
+  你將無法再透過這個收件匣收發 WhatsApp 訊息。
+
+  如要重新連線，請聯絡管理員。
+
+app.updated.message: |-
+  🔄 **WhatsApp 工作階段設定已更新**
+
+  ✅ 已更新 WhatsApp 工作階段 **{{{name}}}** 的設定。
+
+cli.usage.arguments: |-
+  [動作]
+
+cli.usage.command: |-
+  [指令]
+
+cli.usage.options: |-
+  [選項]
+
+cli.cmd.disabled: ⛔ **`{{command}}` 指令已停用**。
+
+  請聯絡管理員。
+
+  傳送 **help** 即可查看可用指令。
+
+cli.cmd.root.description: |-
+  管理你的 **WhatsApp 整合服務**！
+
+cli.cmd.root.sub.session: |-
+  🖥️ **工作階段**：
+
+cli.cmd.root.sub.queue: |-
+  🧩 **佇列**：
+
+cli.cmd.root.sub.server: |-
+  🔧 **伺服器**：
+
+cli.cmd.root.sub.sync: |-
+  🔄️ **同步**：
+
+cli.cmd.session.status.description: |-
+  查看目前的工作階段狀態。
+
+cli.cmd.session.restart.description: |-
+  重新啟動工作階段。
+
+cli.cmd.session.start.description: |-
+  啟動工作階段。
+
+cli.cmd.session.stop.description: |-
+  停止工作階段。
+
+cli.cmd.session.logout.description: |-
+  登出工作階段，再掃描新的 QR Code 以恢復連線。
+
+cli.cmd.session.qr.description: |-
+  顯示工作階段的 QR Code。
+
+cli.cmd.session.screenshot.description: |-
+  擷取工作階段的畫面（僅適用於 **WEBJS** 引擎）。
+
+cli.cmd.messages.summary: |-
+  匯入 WhatsApp 訊息。
+
+cli.cmd.messages.description: |-
+  💬 執行 `messages pull` 同步訊息，或執行 `messages status` 查看進度。
+
+cli.cmd.messages.action.description: |-
+  使用 `pull` 開始匯入訊息，或使用 `status` 查看執行中的工作。
+
+cli.cmd.messages.pull.option.chat: |-
+  只匯入指定 WhatsApp 聊天 ID 的訊息。
+
+cli.cmd.messages.pull.option.force: |-
+  即使對話中已有對應的 WhatsApp 訊息，也強制在收件匣建立訊息。
+
+cli.cmd.messages.pull.option.batch: |-
+  每批匯入的訊息數量。
+
+cli.cmd.messages.pull.option.progress: |-
+  每處理 N 則訊息就回報一次進度。設為 0 即可關閉進度回報。
+
+cli.cmd.messages.pull.option.no-dm: |-
+  匯入聊天記錄時略過私人訊息。
+
+cli.cmd.messages.pull.option.groups: |-
+  匯入聊天記錄時包含 WhatsApp 群組。
+
+cli.cmd.messages.pull.option.channels: |-
+  匯入聊天記錄時包含 WhatsApp 頻道。
+
+cli.cmd.messages.pull.option.status: |-
+  匯入聊天記錄時包含 WhatsApp 動態更新。
+
+cli.cmd.messages.pull.option.broadcast: |-
+  匯入聊天記錄時包含廣播清單。
+
+cli.cmd.messages.pull.option.media: |-
+  匯入聊天記錄時下載媒體附件（圖片、影片和檔案）。
+
+cli.cmd.messages.pull.option.pause: |-
+  匯入期間暫停收件匣與 WhatsApp 佇列，等匯入完成後再處理新訊息。
+
+cli.cmd.messages.pull.option.resolve-conversations: |-
+  處理完所有聊天記錄後，將對話標示為已解決。
+
+cli.cmd.messages.pull.error.pause-no-queue: |-
+  ⛔ 這個應用程式已停用 **queue** 指令，因此無法使用 `--pause`。
+
+cli.cmd.queue.description: |-
+  管理佇列。
+
+cli.cmd.queue.summary: |-
+  操作佇列。
+
+cli.cmd.queue.action.description: |-
+  使用 `status` 查看佇列狀態、`start` 繼續執行，或 `stop` 暫停。
+
+cli.cmd.queue.status.description: |-
+  顯示佇列的狀態。
+
+cli.cmd.queue.argument.name: |-
+  指定佇列群組（`inbox` 或 `whatsapp`）或單一佇列名稱。預設為所有佇列。
+
+cli.cmd.queue.start.description: |-
+  啟動指定名稱的佇列。
+
+cli.cmd.queue.stop.description: |-
+  停止指定名稱的佇列。
+
+cli.cmd.queue.paused: |-
+  ⚪🧩 已暫停佇列。傳送 `queue status` 可查看狀態。
+
+cli.cmd.queue.resumed: |-
+  🟢🧩 佇列已恢復執行。傳送 `queue status` 可查看狀態。
+
+cli.cmd.queue.status.result: |-
+  📊 佇列狀態：
+  {{#queues}}
+  - **{{name}}**：{{#locked}}🔒{{/locked}}{{#paused}}⚪ 已暫停{{/paused}}{{^paused}}🟢 執行中{{/paused}}
+  {{/queues}}
+
+cli.cmd.messages.pull.option.timeout-media: |-
+  設定每則訊息可用來嘗試下載媒體的時間。
+
+cli.cmd.messages.pull.argument.end: |-
+  設定匯入區間的結束時間。例如，`2d` 代表只匯入到兩天前為止。
+
+cli.cmd.messages.pull.argument.start: |-
+  設定匯入區間的起始時間。例如，`1d` 代表從一天前開始；預設為 `0d`，也就是現在。
+
+cli.cmd.messages.pull.already-running: |-
+  ⏳ 聊天 **{{{chat}}}** 的**匯入訊息**工作正在執行。請等候工作完成，或先停止工作再重新匯入。
+
+  傳送 `messages status` 可查看詳細資料。
+
+cli.cmd.messages.status.not-found: |-
+  ℹ️ 目前沒有執行中的**匯入訊息**工作。執行 `messages pull` 即可開始。
+
+cli.cmd.messages.pull.no-chats-found: |-
+  這段期間沒有可匯入訊息的 WhatsApp 聊天。
+
+cli.cmd.contacts.summary: |-
+  匯入 WhatsApp 聯絡人。
+
+cli.cmd.contacts.description: |-
+  👤 執行 `contacts pull` 同步聯絡人，或執行 `contacts status` 查看進度。
+
+cli.cmd.contacts.action.description: |-
+  使用 `pull` 開始匯入聯絡人，或使用 `status` 查看執行中的工作。
+
+cli.cmd.contacts.pull.description: |-
+  開始將 WhatsApp 聯絡人匯入收件匣。
+
+cli.cmd.contacts.pull.option.batch: |-
+  每批匯入的聯絡人數量。
+
+cli.cmd.contacts.pull.option.progress: |-
+  每處理 N 位聯絡人就回報一次進度。設為 0 即可關閉進度回報。
+
+cli.cmd.contacts.pull.option.delay-contact: |-
+  同步兩位聯絡人之間的等候時間，可避免因下載大頭貼過於頻繁而受到限制。
+
+cli.cmd.contacts.pull.option.delay-batch: |-
+  每批聯絡人之間的等候時間。
+
+cli.cmd.contacts.pull.option.avatar: |-
+  下載大頭貼的方式：`if-missing` 只下載尚未設定的大頭貼，`update` 則更新每位聯絡人的大頭貼。未設定此選項時不會下載大頭貼。
+
+cli.cmd.contacts.pull.option.update-names: |-
+  更新既有聯絡人姓名的方式：`no` 保留既有姓名，僅為新聯絡人設定姓名（使用通訊錄姓名、個人檔案名稱或電話號碼）。`if-raw` 保留手動設定的姓名，並以通訊錄姓名取代電話號碼或個人檔案名稱。`always` 一律以通訊錄姓名為準。
+
+cli.cmd.contacts.pull.option.groups: |-
+  同步時包含 WhatsApp 群組聯絡人。
+
+cli.cmd.contacts.pull.option.lids: |-
+  同步時包含 WhatsApp LID 聯絡人（匿名聯絡人）。
+
+cli.cmd.contacts.pull.option.no-attributes: |-
+  如果聯絡人已存在，就略過其屬性以加快匯入速度。
+
+cli.cmd.contacts.pull.already-running: |-
+  ⏳ **匯入聯絡人**工作正在執行。請等候工作完成，或先停止工作再重新匯入。
+
+  傳送 `contacts status` 可查看詳細資料。
+
+cli.cmd.options.job.attempts: |-
+  將工作標示為失敗前的重試次數。
+
+cli.cmd.options.job.timeout: |-
+  每次嘗試可執行的最長時間，逾時將重試（例如 `30s`、`5m`、`1h`）。
+
+cli.cmd.contacts.status.description: |-
+  查看目前匯入工作的狀態。
+
+cli.cmd.contacts.status.not-found: |-
+  ℹ️ 目前沒有執行中的**匯入聯絡人**工作。執行 `contacts pull` 即可開始。
+
+cli.cmd.server.description: |-
+  管理伺服器。
+
+cli.cmd.server.status.description: |-
+  顯示伺服器版本與狀態。
+
+cli.cmd.server.reboot.description: |-
+  重新啟動伺服器。
+
+cli.cmd.server.reboot.option.force: |-
+  強制立即重新啟動。
+
+cli.help.usage.title: |-
+  請在對話中使用以下格式傳送指令：
+
+cli.help.commands.defaultGroup: |-
+  **指令：**
+
+cli.help.arguments.title: |-
+  **引數：**
+
+cli.help.options.defaultGroup: |-
+  **選項：**
+
+cli.help.globalOptions.title: |-
+  **全域選項：**
+
+task.contacts.started: |-
+  👤⏳ 正在匯入聯絡人… 傳送 "contacts status" 可查看詳細資料。
+
+task.contacts.progress: |-
+  👤⏳ 聯絡人：🆕 {{progress.created}}、🔄 {{progress.updated}}、🏷️ {{progress.renamed}}、⚪ {{progress.skipped}}、🔴 {{progress.errors}}、🖼️ {{progress.avatar.updated}}
+
+task.contacts.completed: |-
+  👤✅ 聯絡人匯入完成 → 🆕 {{progress.created}}、🔄 {{progress.updated}}、🏷️ {{progress.renamed}}、⚪ {{progress.skipped}}、🔴 {{progress.errors}}、🖼️ {{progress.avatar.updated}}
+
+task.contacts.status: |-
+  👤 聯絡人：**{{state}}**
+  - 🆕 已建立：{{{progress.created}}} 位
+  - 🔄 已更新：{{{progress.updated}}} 位
+  - 🏷️ 已重新命名：{{{progress.renamed}}} 位
+  - ⚪ 已略過：{{{progress.skipped}}} 位
+  - 🔴 發生錯誤：{{{progress.errors}}} 位
+  - 🖼️ 已更新大頭貼：{{{progress.avatar.updated}}} 位
+
+  詳細資料：
+  [{{{details.text}}}]({{{details.url}}})
+
+task.messages.started: |-
+  ⏳ 正在匯入 💬 {{{chat}}} 在 ⏱️ {{{period}}} 內的訊息…
+
+task.messages.details: |-
+  傳送 "{{{prefix}}}messages status" 可查看詳細資料。
+
+task.messages.progress: |-
+  ⏳ {{{chat}}} 的訊息：🆕 {{progress.ok}}、🟢 {{progress.exists}}、⚪ {{progress.ignored}}、🔴 {{progress.errors}}{{#messages.last}} | 📅 {{{messages.last}}}{{/messages.last}}
+
+task.messages.completed: |-
+  ✅ 已完成 {{{chat}}} 在 {{{period}}} 內的訊息匯入 → 🆕 {{progress.ok}}、🟢 {{progress.exists}}、⚪ {{progress.ignored}}、🔴 {{progress.errors}}
+
+task.messages.status: |-
+  訊息 **{{{chat}}}**，期間 ⏱️ **{{{period}}}**。⚙️ 工作狀態：**{{state}}**。
+
+  🗨️ 訊息：
+  - 🆕 已建立：**{{{progress.ok}}}**
+  - 🟢 已存在：{{{progress.exists}}}
+  - ⚪ 已略過：{{{progress.ignored}}}
+  - 🔴 錯誤：{{{progress.errors}}}
+  {{#messages.first}}
+  - 🗓️ 最早：**{{{messages.first}}}**
+  {{/messages.first}}
+  {{#messages.last}}
+  - 🗓️ 最近：**{{{messages.last}}}**
+  {{/messages.last}}
+
+  💬 WhatsApp 聊天：
+  - 🆕 **{{{chats}}}** 個聊天有新訊息
+  {{#options.resolveConversations}}
+
+  🗣️ 對話：
+  - 🟢 已解決：**{{{progress.conversationResolve.success}}}**
+  {{#progress.conversationResolve.error}}
+  - 🔴 錯誤：**{{{progress.conversationResolve.error}}}**
+  {{/progress.conversationResolve.error}}
+  {{/options.resolveConversations}}
+
+  詳細資料：
+  [{{{details.text}}}]({{{details.url}}})
+
+app.help.reminder: |-
+  傳送 **help** 即可查看可用指令。
+
+app.session.status.change: |-
+  {{{emoji}}} 工作階段「{{{session}}}」的狀態已變更為 {{{status}}}
+
+app.session.current.status: |-
+  {{{emoji}}} 工作階段 **{{{session}}}** 目前的狀態為 **{{{status}}}**
+  **WhatsApp 帳號：**
+
+  📱 **{{{name}}} ({{{id}}})**
+
+app.session.status.working: |-
+  ✅ 這個收件匣已連結你的 **WhatsApp 帳號**，可以開始收發訊息了！
+
+  📱 **{{{name}}} ({{{id}}})**
+
+app.session.status.error: |-
+  ⚠️ **這個收件匣已連結你的 WhatsApp 帳號，但目前無法收發訊息！**
+
+  請檢查工作階段狀態並嘗試重新啟動。你也可以登出後再次掃描 QR Code。
+
+app.session.scan.qr.code: |-
+  ⚠️ **請用手機掃描 QR Code，將你的 WhatsApp 帳號連結到這個收件匣！**
+
+app.server.version.and.status: |-
+  **版本：**
+  ```
+  {{{version}}}
+  ```
+
+  **狀態：**
+  ```
+  {{{status}}}
+  ```
+
+app.server.reboot: |-
+  伺服器正在等候工作結束後重新啟動…
+
+app.server.reboot.force: |-
+  正在強制重新啟動伺服器…
+
+app.logout.success: |-
+  ✅ 已登出帳號！
+
+waha.new.version.available: |-
+  🔄 **有新版本可用！**
+
+  目前版本：**{{{currentVersion}}}**
+  新版本：**{{{newVersion}}}**
+
+  👉 在[**🆕 更新記錄**]({{{changelogUrl}}})查看最新變更
+
+  _如要關閉這類通知，請傳送_ `queue stop check.version`
+
+waha.core.version.used: |-
+  ❤️ **支持 WAHA！**
+
+  你目前使用免費的 **WAHA Core** 版本。如果這個專案對你有幫助，歡迎支持開發工作。
+
+  有了你的支持，我們才能持續更新、修正問題並開發新功能。
+
+  [**🎁 支持我們**]({{{supportUrl}}})
