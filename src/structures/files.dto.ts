@@ -53,12 +53,12 @@ export class VoiceBinaryFile {
   @ApiProperty({
     description: 'MIME type of the attachment.',
   })
-  mimetype = 'audio/ogg; codecs=opus';
+  mimetype: string = 'audio/ogg; codecs=opus';
 
   @ApiProperty({
     description: 'Document file name. Optional',
   })
-  filename = 'voice-message.mp3';
+  filename: string = 'voice-message.mp3';
 
   @ApiProperty({
     description: 'Base64-encoded data of the file',
@@ -72,7 +72,7 @@ export class VoiceRemoteFile {
   @ApiProperty({
     description: 'MIME type of the attachment.',
   })
-  mimetype = 'audio/ogg; codecs=opus';
+  mimetype: string = 'audio/ogg; codecs=opus';
 
   @ApiProperty({
     example:
@@ -86,12 +86,12 @@ export class VideoBinaryFile {
   @ApiProperty({
     description: 'MIME type of the attachment.',
   })
-  mimetype = 'video/mp4';
+  mimetype: string = 'video/mp4';
 
   @ApiProperty({
     description: 'Document file name. Optional',
   })
-  filename = 'video.mp4';
+  filename: string = 'video.mp4';
 
   @ApiProperty({
     description: 'Base64-encoded data of the file',
@@ -105,12 +105,12 @@ export class VideoRemoteFile {
   @ApiProperty({
     description: 'MIME type of the attachment.',
   })
-  mimetype = 'video/mp4';
+  mimetype: string = 'video/mp4';
 
   @ApiProperty({
     description: 'Document file name. Optional',
   })
-  filename = 'video.mp4';
+  filename: string = 'video.mp4';
 
   @ApiProperty({
     example:
