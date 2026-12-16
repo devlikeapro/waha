@@ -12,8 +12,13 @@ This guide summarizes how to explore, modify, and validate the WhatsApp HTTP API
   media handling, and external storage integrations
 - Core code must remain free from Plus-only references (pre-commit hook rejects
   "plus" in core files)
-- Commit subjects: changes that touch `src/plus` require `[PLUS] …` prefix;
-  everything else uses `[core] …`
+- Commit subjects follow Conventional Commits: `type(scope): subject`
+  - types: `feat`, `fix`, `refactor`, `chore`, `docs`, `up` (dependency bumps)
+  - scope is a short area name, optional: `fix(NOWEB): …`, `feat(ChatWoot): …`,
+    `fix(psql): …`, `fix(swagger): …`
+  - reference issues and PRs at the end: `… - fix #2402`,
+    `… closes #2428 fix #402`
+  - no `[core]` / `[PLUS]` prefixes
 
 ## Tech Stack
 
