@@ -79,6 +79,19 @@ describe('PhoneNumbers - rules', () => {
     });
   });
 
+  it.each(['sendPixKey', 'sendPixCharge'])(
+    '%s checks the number like any other send',
+    async (method) => {
+      const { session } = buildPlugin();
+      stubLookup(session, { numberExists: true, pn: '12132132130@c.us' });
+
+      const resolved = await resolveChat(session, '+12132132130', method);
+
+      expect(resolved).toBe('12132132130@c.us');
+      expect(session.checkNumberStatus).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('groups, lids and other non-phone chats are never touched', async () => {
     const { session } = buildPlugin();
     stubLookup(session, { numberExists: false });

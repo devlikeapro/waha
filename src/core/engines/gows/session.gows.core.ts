@@ -64,6 +64,7 @@ import {
   isJidGroup,
   isJidNewsletter,
   isJidStatusBroadcast,
+  isLidUser,
   isPnUser,
   toCusFormat,
   toJID,
@@ -120,6 +121,10 @@ import {
   WANumberExistResult,
 } from '@waha/structures/chatting.dto';
 import { SendListRequest } from '@waha/structures/chatting.list.dto';
+import {
+  PixChargeRequest,
+  PixKeyRequest,
+} from '@waha/structures/chatting.pix.dto';
 import { ContactQuery, ContactUpdateBody } from '@waha/structures/contacts.dto';
 import {
   ACK_UNKNOWN,
@@ -1297,6 +1302,88 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       list: list,
     });
     const response = await promisify(this.client.SendMessage)(message);
+    const data = response.toObject();
+    return this.messageResponse(jid, data);
+  }
+
+  @Activity()
+  async sendPixKey(request: PixKeyRequest): Promise<any> {
+    const jid = await this.hooks.wid.chat.promise(request.chatId, 'sendPixKey');
+    if (!isLidUser(jid) && !isPnUser(jid)) {
+      throw new UnprocessableEntityException(
+        `PIX message can only be sent to a direct message chat.`,
+      );
+    }
+    const pixKey = new messages.PixKeyMessage({
+      merchantName: request.merchantName,
+      key: request.key,
+      keyType: request.keyType,
+      referenceId: request.referenceId,
+    });
+    const message = new messages.MessageRequest({
+      jid: jid,
+      session: this.session,
+      replyTo: getMessageIdFromSerialized(request.reply_to),
+      pixKey: pixKey,
+    });
+    let response: messages.MessageResponse;
+    try {
+      response = await promisify(this.client.SendMessage)(message);
+    } catch (error) {
+      // The engine validates the PIX fields - a refusal is the caller's mistake
+      if (error?.code === grpc.status.INVALID_ARGUMENT) {
+        throw new UnprocessableEntityException(error.details ?? error.message);
+      }
+      throw error;
+    }
+    const data = response.toObject();
+    return this.messageResponse(jid, data);
+  }
+
+  @Activity()
+  async sendPixCharge(request: PixChargeRequest): Promise<any> {
+    const jid = await this.hooks.wid.chat.promise(
+      request.chatId,
+      'sendPixCharge',
+    );
+    if (!isLidUser(jid) && !isPnUser(jid)) {
+      throw new UnprocessableEntityException(
+        `PIX message can only be sent to a direct message chat.`,
+      );
+    }
+    const pixCharge = new messages.PixChargeMessage({
+      merchantName: request.merchantName,
+      key: request.key,
+      keyType: request.keyType,
+      referenceId: request.referenceId,
+      amount: request.amount,
+      code: request.code,
+      description: request.description,
+      items: request.items?.map(
+        (item) =>
+          new messages.PixChargeItem({
+            name: item.name,
+            amount: item.amount,
+            quantity: item.quantity,
+          }),
+      ),
+    });
+    const message = new messages.MessageRequest({
+      jid: jid,
+      session: this.session,
+      replyTo: getMessageIdFromSerialized(request.reply_to),
+      pixCharge: pixCharge,
+    });
+    let response: messages.MessageResponse;
+    try {
+      response = await promisify(this.client.SendMessage)(message);
+    } catch (error) {
+      // The engine validates the PIX fields - a refusal is the caller's mistake
+      if (error?.code === grpc.status.INVALID_ARGUMENT) {
+        throw new UnprocessableEntityException(error.details ?? error.message);
+      }
+      throw error;
+    }
     const data = response.toObject();
     return this.messageResponse(jid, data);
   }
