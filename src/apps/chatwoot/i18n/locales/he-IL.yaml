@@ -526,6 +526,37 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX העתק והדבק נשלח**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - בקשת תשלום**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **סה״כ:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **מפתח PIX:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **סוג:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **אסמכתא:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX העתק והדבק:** {{code}}
+  {{/code}}
+  {{/pixData}}
+
 whatsapp.to.chatwoot.message.status.reply: |-
   📣 **תגובה לסטטוס ב-WhatsApp**
   🏷️ **סוג:** {{type}}

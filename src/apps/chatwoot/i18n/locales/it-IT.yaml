@@ -312,6 +312,37 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX Copia e Incolla inviato**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - Richiesta di pagamento**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **Totale:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **Chiave PIX:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **Tipo:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **Riferimento:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX Copia e Incolla:** {{code}}
+  {{/code}}
+  {{/pixData}}
+
 whatsapp.to.chatwoot.message.status.reply: |-
   📣 **Risposta allo stato di WhatsApp**
   🏷️ **Tipo:** {{type}}

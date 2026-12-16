@@ -526,6 +526,37 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX কপি এবং পেস্ট পাঠানো হয়েছে**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - পেমেন্ট অনুরোধ**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **মোট:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **PIX কী:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **ধরন:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **রেফারেন্স:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX কপি এবং পেস্ট:** {{code}}
+  {{/code}}
+  {{/pixData}}
+
 whatsapp.to.chatwoot.message.status.reply: |-
   📣 **WhatsApp স্ট্যাটাসের জবাব**
   🏷️ **ধরন:** {{type}}

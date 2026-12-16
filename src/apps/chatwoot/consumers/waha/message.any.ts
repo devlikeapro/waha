@@ -20,7 +20,8 @@ import { PinoLogger } from 'nestjs-pino';
 import {
   FacebookAdMessage,
   EventMessage,
-  PixMessage,
+  PixChargeMessage,
+  PixKeyMessage,
   LocationMessage,
   MessageToChatWootConverter,
   PollMessage,
@@ -199,7 +200,13 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
       return msg;
     }
 
-    converter = new PixMessage(this.l, this.logger);
+    converter = new PixKeyMessage(this.l, this.logger);
+    msg = await converter.convert(payload, protoMessage);
+    if (msg) {
+      return msg;
+    }
+
+    converter = new PixChargeMessage(this.l, this.logger);
     msg = await converter.convert(payload, protoMessage);
     if (msg) {
       return msg;

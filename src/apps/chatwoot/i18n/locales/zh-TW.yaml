@@ -313,6 +313,37 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **已傳送可複製的 PIX 付款碼**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX 付款請求**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **總計：** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **PIX 金鑰：** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **類型：** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **參考編號：** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX 付款碼：** {{code}}
+  {{/code}}
+  {{/pixData}}
+
 whatsapp.to.chatwoot.message.status.reply: |-
   📣 **回覆 WhatsApp 動態**
   🏷️ **類型：** {{type}}

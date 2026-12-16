@@ -313,6 +313,37 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX Salin dan Tampal dihantar**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - Bil**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **Jumlah:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **Kunci PIX:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **Jenis:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **Rujukan:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX Salin dan Tampal:** {{code}}
+  {{/code}}
+  {{/pixData}}
+
 whatsapp.to.chatwoot.message.status.reply: |-
   📣 **Balasan kepada Status WhatsApp**
   🏷️ **Jenis:** {{type}}

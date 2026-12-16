@@ -5,11 +5,18 @@ import { PixTemplatePayload, TKey } from '@waha/apps/chatwoot/i18n/templates';
 import { MessageToChatWootConverter } from '@waha/apps/chatwoot/messages/to/chatwoot';
 import { isEmptyString } from '@waha/apps/chatwoot/messages/to/chatwoot/utils/text';
 import { WhatsappToMarkdown } from '@waha/apps/chatwoot/messages/to/chatwoot/utils/markdown';
+import {
+  nativeFlowButtonParams,
+  resolveInteractiveMessage,
+} from '@waha/apps/chatwoot/messages/to/chatwoot/utils/nativeflow';
 import * as lodash from 'lodash';
 import type { proto } from '@adiwajshing/baileys';
 import { WAMessage } from '@waha/structures/responses.dto';
 
-export class PixMessage implements MessageToChatWootConverter {
+/**
+ * PIX key card - "payment_info" native flow button with a static PIX key
+ */
+export class PixKeyMessage implements MessageToChatWootConverter {
   constructor(
     private readonly l: Locale,
     private readonly logger: ILogger,
@@ -22,7 +29,13 @@ export class PixMessage implements MessageToChatWootConverter {
     if (!protoMessage) {
       return null;
     }
-    const pixData = this.extractPixData(protoMessage);
+    const interactive = resolveInteractiveMessage(protoMessage);
+    const params = nativeFlowButtonParams(
+      interactive,
+      'payment_info',
+      this.logger,
+    );
+    const pixData = this.extractPixData(params);
     if (!pixData) {
       return null;
     }
@@ -44,30 +57,7 @@ export class PixMessage implements MessageToChatWootConverter {
     };
   }
 
-  private extractPixData(
-    protoMessage: proto.Message,
-  ): PixTemplatePayload | null {
-    const buttons = this.resolveNativeFlowButtons(protoMessage);
-    if (!buttons || buttons.length === 0) {
-      return null;
-    }
-
-    const paymentButton = buttons.find(
-      (button) => button?.name === 'payment_info' && button?.buttonParamsJson,
-    );
-
-    if (!paymentButton?.buttonParamsJson) {
-      return null;
-    }
-
-    let params: any;
-    try {
-      params = JSON.parse(paymentButton.buttonParamsJson);
-    } catch (error) {
-      this.logger.warn(`Failed to parse PIX button params: ${error}`);
-      return null;
-    }
-
+  private extractPixData(params: any): PixTemplatePayload | null {
     const pixSettings = params?.payment_settings?.find(
       (setting: any) => setting?.type === 'pix_static_code',
     );
@@ -95,30 +85,5 @@ export class PixMessage implements MessageToChatWootConverter {
       return null;
     }
     return data;
-  }
-
-  private resolveNativeFlowButtons(
-    protoMessage: proto.Message,
-  ):
-    | proto.Message.InteractiveMessage.NativeFlowMessage.INativeFlowButton[]
-    | null {
-    let interactiveMessage: proto.Message.IInteractiveMessage =
-      protoMessage?.interactiveMessage;
-    if (lodash.isEmpty(interactiveMessage)) {
-      return null;
-    }
-    // GOWS has weird oneOf protobuf behaviour,
-    // so we need to double interactiveMessage
-    if (
-      !lodash.isEmpty(
-        (interactiveMessage as proto.Message.InteractiveMessage)
-          .interactiveMessage,
-      )
-    ) {
-      interactiveMessage = (
-        interactiveMessage as proto.Message.InteractiveMessage
-      ).interactiveMessage as proto.Message.IInteractiveMessage;
-    }
-    return interactiveMessage?.nativeFlowMessage?.buttons;
   }
 }
