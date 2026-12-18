@@ -34,8 +34,66 @@ export interface SimpleVCardInfo {
   whatsappId: string | null;
 }
 
+const VCARD_ENCODINGS = ['BASE64', 'B', 'QUOTED-PRINTABLE', '8BIT', '7BIT'];
+
+// Index of the first ':' outside double quotes, or -1
+function findValueSeparator(line: string): number {
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (char === '"') {
+      quoted = !quoted;
+    } else if (char === ':' && !quoted) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function normalizeParameter(param: string): string {
+  if (param.includes('=')) {
+    return param;
+  }
+  const upper = param.toUpperCase();
+  if (VCARD_ENCODINGS.includes(upper)) {
+    return `ENCODING=${param}`;
+  }
+  return `TYPE=${param}`;
+}
+
+/**
+ * vCard 2.1 allows parameters without a name (e.g. "PHOTO;BASE64:..." or
+ * "TEL;CELL:..."), and WhatsApp still sends them inside 3.0 cards.
+ * ical.js rejects such parameters, so give them their implied names:
+ * encodings become ENCODING=..., everything else TYPE=...
+ */
+export function normalizeVCardParameters(vcardText: string): string {
+  return vcardText
+    .split(/\r?\n/)
+    .map((line) => {
+      // Folded continuation lines belong to the previous property
+      if (line.startsWith(' ') || line.startsWith('\t')) {
+        return line;
+      }
+      const separator = findValueSeparator(line);
+      if (separator === -1) {
+        return line;
+      }
+      const head = line.slice(0, separator);
+      if (!head.includes(';')) {
+        return line;
+      }
+      const [name, ...params] = head.split(';');
+      const normalized = params
+        .filter((param) => param.length > 0)
+        .map(normalizeParameter);
+      return [name, ...normalized].join(';') + line.slice(separator);
+    })
+    .join('\n');
+}
+
 export function parseVCardV3(vcardText: string): SimpleVCardInfo {
-  const parsed = (ICAL as any).parse(vcardText);
+  const parsed = (ICAL as any).parse(normalizeVCardParameters(vcardText));
   const comp = new (ICAL as any).Component(parsed);
 
   // FN preferred, fallback to N
