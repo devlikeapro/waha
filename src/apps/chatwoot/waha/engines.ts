@@ -188,6 +188,10 @@ class GOWSHelper implements IEngineHelper {
 
 class WEBJSHelper implements IEngineHelper {
   ChatID(message: WAMessage): string {
+    // Reaction payloads have no _data; the chat is in "to", "from" is the reactor
+    if ((message as any).reaction) {
+      return message.to;
+    }
     return message._data?.id?.remote || message.from;
   }
 
