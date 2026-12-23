@@ -132,6 +132,7 @@ import {
 import {
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -1288,6 +1289,10 @@ export abstract class WhatsappSession {
   }
 
   public deleteStatus(request: DeleteStatusRequest) {
+    throw new NotImplementedByEngineError();
+  }
+
+  public getStatusPrivacy(): Promise<StatusPrivacy> {
     throw new NotImplementedByEngineError();
   }
 
