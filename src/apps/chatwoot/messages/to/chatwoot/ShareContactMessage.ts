@@ -3,7 +3,7 @@ import { SendAttachment } from '@waha/apps/chatwoot/client/types';
 import { ChatWootMessagePartial } from '@waha/apps/chatwoot/consumers/waha/base';
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
-import { parseVCardV3, SimpleVCardInfo } from '@waha/core/vcard';
+import { parseVCardV3, SimpleVCardInfo } from '@waha/core/vcard.wa';
 import * as lodash from 'lodash';
 import type { proto } from '@adiwajshing/baileys';
 import { WAMessage } from '@waha/structures/responses.dto';

@@ -1,6 +1,6 @@
 import type { proto } from '@adiwajshing/baileys';
 import { WAMessage } from '@waha/structures/responses.dto';
-import { SimpleVCardInfo } from '@waha/core/vcard';
+import { SimpleVCardInfo } from '@waha/core/vcard.wa';
 import { CallData } from '@waha/structures/calls.dto';
 import { ParticipantInfo } from '@waha/apps/chatwoot/contacts/ParticipantInfo';
 

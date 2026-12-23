@@ -167,7 +167,7 @@ import {
   parseMessageIdSerialized,
   SerializeMsgKey,
 } from '@waha/core/utils/ids';
-import { normalizePN, parseVCardV3 } from '@waha/core/vcard';
+import { normalizePN, parseVCardV3 } from '@waha/core/vcard.wa';
 import { BinaryFile, RemoteFile } from '@waha/structures/files.dto';
 import {
   CreateGroupRequest,

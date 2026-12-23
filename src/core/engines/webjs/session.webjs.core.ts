@@ -96,7 +96,7 @@ import {
   SendSeenType,
   WANumberExistResult,
 } from '@waha/structures/chatting.dto';
-import { toVcardV3 } from '@waha/core/vcard';
+import { toVcardV3 } from '@waha/core/vcard.wa';
 import {
   ContactQuery,
   ContactRequest,

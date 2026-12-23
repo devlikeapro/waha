@@ -8680,13 +8680,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ical.js@npm:^2.2.1":
-  version: 2.2.1
-  resolution: "ical.js@npm:2.2.1"
-  checksum: 10/73e130cc1839029d72811a7b8798ea287bb7260702fa0a1fec35e46d62e50b8ebecadfc4526667c6913ac51478d3aab4d6539ef693016729d9a2ed817bce60de
-  languageName: node
-  linkType: hard
-
 "iconv-lite@npm:0.6.3, iconv-lite@npm:^0.6.2, iconv-lite@npm:^0.6.3":
   version: 0.6.3
   resolution: "iconv-lite@npm:0.6.3"
@@ -14238,7 +14231,6 @@ __metadata:
     google-protobuf: "npm:^3.21.4"
     grpc-tools: "npm:^1.13.0"
     https-proxy-agent: "npm:^7.0.0"
-    ical.js: "npm:^2.2.1"
     ioredis: "npm:^5"
     jest: "npm:^29.7.0"
     joi: "npm:^17.13.3"

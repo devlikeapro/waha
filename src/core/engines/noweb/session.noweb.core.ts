@@ -72,7 +72,7 @@ import { NowebAuthFactoryCore } from '@waha/core/engines/noweb/NowebAuthFactoryC
 import { NowebInMemoryStore } from '@waha/core/engines/noweb/store/NowebInMemoryStore';
 import { NoLastMessageInChatException } from '@waha/core/engines/noweb/noweb.exceptions';
 import { NotImplementedByEngineError } from '@waha/core/exceptions';
-import { toVcardV3 } from '@waha/core/vcard';
+import { toVcardV3 } from '@waha/core/vcard.wa';
 import { createAgentProxy } from '@waha/core/proxy/proxy.helpers';
 import type { Agent } from 'https';
 import {
