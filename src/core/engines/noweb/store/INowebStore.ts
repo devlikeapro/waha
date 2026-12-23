@@ -7,6 +7,7 @@ import type {
 import type { GroupMetadata } from '@adiwajshing/baileys/lib/Types/GroupMetadata';
 import type { Label } from '@adiwajshing/baileys/lib/Types/Label';
 import {
+  ChatAddressing,
   GetChatMessagesFilter,
   OverviewFilter,
 } from '@waha/structures/chats.dto';
@@ -46,6 +47,7 @@ export interface INowebStore {
     broadcast: boolean,
     filter?: OverviewFilter,
     merge?: boolean,
+    addressing?: ChatAddressing,
   ): Promise<Chat[]>;
 
   getChat(jid: string): Promise<Chat | null>;

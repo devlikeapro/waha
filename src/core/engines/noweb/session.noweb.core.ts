@@ -1820,8 +1820,14 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
    */
 
   async getChats(pagination: PaginationParams) {
-    const merge = (pagination as GetChatsParams).merge ?? true;
-    const chats = await this.store.getChats(pagination, true, undefined, merge);
+    const { merge = true, addressing } = pagination as GetChatsParams;
+    const chats = await this.store.getChats(
+      pagination,
+      true,
+      undefined,
+      merge,
+      addressing,
+    );
     // Remove unreadCount, it's not ready yet
     chats.forEach((chat) => delete chat.unreadCount);
     return chats;
@@ -1831,7 +1837,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     pagination: PaginationParams,
     filter?: OverviewFilter,
   ): Promise<ChatSummary[]> {
-    const merge = (pagination as GetChatsOverviewParams).merge ?? true;
+    const { merge = true, addressing } = pagination as GetChatsOverviewParams;
     // Convert customer format IDs to JID format if filter is provided
     let jidFilter;
     if (filter?.ids && filter.ids.length > 0) {
@@ -1850,6 +1856,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       false,
       jidFilter,
       merge,
+      addressing,
     );
     // Remove unreadCount, it's not ready yet
     chats.forEach((chat) => delete chat.unreadCount);
@@ -1873,6 +1880,12 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       const jid = toJID(chat.id);
       const contact = await this.store.getContactById(jid);
       name = contact?.name || contact?.notify;
+      if (!name && isLidUser(jid)) {
+        // The contact can be saved under the phone number
+        const pn = await this.store.findPNByLid(jid);
+        const pnContact = pn ? await this.store.getContactById(pn) : null;
+        name = pnContact?.name || pnContact?.notify;
+      }
     }
     const picture = await this.getContactProfilePicture(chat.id, false);
     const lastMessageQuery: GetChatMessagesQuery = {

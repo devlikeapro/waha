@@ -5,6 +5,7 @@ import { BadRequestException } from '@nestjs/common';
 import { GroupMemberTag } from '@waha/core/engines/noweb/store/INowebGroupMemberTagsRepository';
 import { AckToStatus } from '@waha/core/utils/acks';
 import {
+  ChatAddressing,
   GetChatMessagesFilter,
   OverviewFilter,
 } from '@waha/structures/chats.dto';
@@ -118,6 +119,7 @@ export class NowebInMemoryStore implements INowebStore {
     broadcast: boolean,
     filter?: OverviewFilter,
     merge?: boolean,
+    addressing?: ChatAddressing,
   ): Promise<Chat[]> {
     throw new BadRequestException(this.errorMessage);
   }

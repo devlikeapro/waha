@@ -85,6 +85,7 @@ import {
   PreviewChannelMessages,
 } from '@waha/structures/channels.dto';
 import {
+  ChatAddressing,
   ChatSortField,
   ChatSummary,
   GetChatMessageQuery,
@@ -2905,8 +2906,9 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     pagination: PaginationParams,
     filter: OverviewFilter | null = null,
   ) {
-    const merge =
-      (pagination as GetChatsParams | GetChatsOverviewParams).merge ?? true;
+    const { merge = true, addressing } = pagination as
+      | GetChatsParams
+      | GetChatsOverviewParams;
     if (pagination.sortBy === ChatSortField.CONVERSATION_TIMESTAMP) {
       pagination.sortBy = 'timestamp';
     }
@@ -2933,6 +2935,10 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
         jids: jids,
       }),
       merge: optional(merge, messages.OptionalBool),
+      addressing:
+        addressing === ChatAddressing.LID
+          ? messages.GetChatsRequest.Addressing.LID
+          : messages.GetChatsRequest.Addressing.PN,
     });
     const response = await promisify(this.client.GetChats)(request);
     const data = parseJsonList(response);

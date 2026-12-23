@@ -10912,6 +10912,7 @@ export namespace messages {
             pagination?: Pagination;
             filter?: ChatFilter;
             merge?: OptionalBool;
+            addressing?: GetChatsRequest.Addressing;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
@@ -10930,6 +10931,9 @@ export namespace messages {
                 }
                 if ("merge" in data && data.merge != undefined) {
                     this.merge = data.merge;
+                }
+                if ("addressing" in data && data.addressing != undefined) {
+                    this.addressing = data.addressing;
                 }
             }
         }
@@ -10978,12 +10982,19 @@ export namespace messages {
         get has_merge() {
             return pb_1.Message.getField(this, 5) != null;
         }
+        get addressing() {
+            return pb_1.Message.getFieldWithDefault(this, 6, GetChatsRequest.Addressing.PN) as GetChatsRequest.Addressing;
+        }
+        set addressing(value: GetChatsRequest.Addressing) {
+            pb_1.Message.setField(this, 6, value);
+        }
         static fromObject(data: {
             session?: ReturnType<typeof Session.prototype.toObject>;
             sortBy?: ReturnType<typeof SortBy.prototype.toObject>;
             pagination?: ReturnType<typeof Pagination.prototype.toObject>;
             filter?: ReturnType<typeof ChatFilter.prototype.toObject>;
             merge?: ReturnType<typeof OptionalBool.prototype.toObject>;
+            addressing?: GetChatsRequest.Addressing;
         }): GetChatsRequest {
             const message = new GetChatsRequest({});
             if (data.session != null) {
@@ -11001,6 +11012,9 @@ export namespace messages {
             if (data.merge != null) {
                 message.merge = OptionalBool.fromObject(data.merge);
             }
+            if (data.addressing != null) {
+                message.addressing = data.addressing;
+            }
             return message;
         }
         toObject() {
@@ -11010,6 +11024,7 @@ export namespace messages {
                 pagination?: ReturnType<typeof Pagination.prototype.toObject>;
                 filter?: ReturnType<typeof ChatFilter.prototype.toObject>;
                 merge?: ReturnType<typeof OptionalBool.prototype.toObject>;
+                addressing?: GetChatsRequest.Addressing;
             } = {};
             if (this.session != null) {
                 data.session = this.session.toObject();
@@ -11025,6 +11040,9 @@ export namespace messages {
             }
             if (this.merge != null) {
                 data.merge = this.merge.toObject();
+            }
+            if (this.addressing != null) {
+                data.addressing = this.addressing;
             }
             return data;
         }
@@ -11042,6 +11060,8 @@ export namespace messages {
                 writer.writeMessage(4, this.filter, () => this.filter.serialize(writer));
             if (this.has_merge)
                 writer.writeMessage(5, this.merge, () => this.merge.serialize(writer));
+            if (this.addressing != GetChatsRequest.Addressing.PN)
+                writer.writeEnum(6, this.addressing);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -11066,6 +11086,9 @@ export namespace messages {
                     case 5:
                         reader.readMessage(message.merge, () => message.merge = OptionalBool.deserialize(reader));
                         break;
+                    case 6:
+                        message.addressing = reader.readEnum();
+                        break;
                     default: reader.skipField();
                 }
             }
@@ -11076,6 +11099,12 @@ export namespace messages {
         }
         static deserializeBinary(bytes: Uint8Array): GetChatsRequest {
             return GetChatsRequest.deserialize(bytes);
+        }
+    }
+    export namespace GetChatsRequest {
+        export enum Addressing {
+            PN = 0,
+            LID = 1
         }
     }
     export class GetLabelsRequest extends pb_1.Message {

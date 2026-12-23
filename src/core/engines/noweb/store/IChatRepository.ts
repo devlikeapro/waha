@@ -1,5 +1,5 @@
 import type { Chat } from '@adiwajshing/baileys';
-import { OverviewFilter } from '@waha/structures/chats.dto';
+import { ChatAddressing, OverviewFilter } from '@waha/structures/chats.dto';
 import { PaginationParams } from '@waha/structures/pagination.dto';
 
 export interface IChatRepository {
@@ -12,6 +12,7 @@ export interface IChatRepository {
     broadcast: boolean,
     filter?: OverviewFilter,
     merge?: boolean,
+    addressing?: ChatAddressing,
   ): Promise<Chat[]>;
 
   getById(id: string): Promise<Chat | null>;

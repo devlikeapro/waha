@@ -44,6 +44,7 @@ goog.exportSymbol('proto.messages.EventLocation', null, global);
 goog.exportSymbol('proto.messages.EventMessage', null, global);
 goog.exportSymbol('proto.messages.ForwardOptions', null, global);
 goog.exportSymbol('proto.messages.GetChatsRequest', null, global);
+goog.exportSymbol('proto.messages.GetChatsRequest.Addressing', null, global);
 goog.exportSymbol('proto.messages.GetContactsRequest', null, global);
 goog.exportSymbol('proto.messages.GetLabelsRequest', null, global);
 goog.exportSymbol('proto.messages.GetLidsRequest', null, global);
@@ -22311,7 +22312,8 @@ proto.messages.GetChatsRequest.toObject = function(includeInstance, msg) {
     sortby: (f = msg.getSortby()) && proto.messages.SortBy.toObject(includeInstance, f),
     pagination: (f = msg.getPagination()) && proto.messages.Pagination.toObject(includeInstance, f),
     filter: (f = msg.getFilter()) && proto.messages.ChatFilter.toObject(includeInstance, f),
-    merge: (f = msg.getMerge()) && proto.messages.OptionalBool.toObject(includeInstance, f)
+    merge: (f = msg.getMerge()) && proto.messages.OptionalBool.toObject(includeInstance, f),
+    addressing: jspb.Message.getFieldWithDefault(msg, 6, 0)
   };
 
   if (includeInstance) {
@@ -22372,6 +22374,10 @@ proto.messages.GetChatsRequest.deserializeBinaryFromReader = function(msg, reade
       var value = new proto.messages.OptionalBool;
       reader.readMessage(value,proto.messages.OptionalBool.deserializeBinaryFromReader);
       msg.setMerge(value);
+      break;
+    case 6:
+      var value = /** @type {!proto.messages.GetChatsRequest.Addressing} */ (reader.readEnum());
+      msg.setAddressing(value);
       break;
     default:
       reader.skipField();
@@ -22442,8 +22448,23 @@ proto.messages.GetChatsRequest.serializeBinaryToWriter = function(message, write
       proto.messages.OptionalBool.serializeBinaryToWriter
     );
   }
+  f = message.getAddressing();
+  if (f !== 0.0) {
+    writer.writeEnum(
+      6,
+      f
+    );
+  }
 };
 
+
+/**
+ * @enum {number}
+ */
+proto.messages.GetChatsRequest.Addressing = {
+  PN: 0,
+  LID: 1
+};
 
 /**
  * optional Session session = 1;
@@ -22627,6 +22648,24 @@ proto.messages.GetChatsRequest.prototype.clearMerge = function() {
  */
 proto.messages.GetChatsRequest.prototype.hasMerge = function() {
   return jspb.Message.getField(this, 5) != null;
+};
+
+
+/**
+ * optional Addressing addressing = 6;
+ * @return {!proto.messages.GetChatsRequest.Addressing}
+ */
+proto.messages.GetChatsRequest.prototype.getAddressing = function() {
+  return /** @type {!proto.messages.GetChatsRequest.Addressing} */ (jspb.Message.getFieldWithDefault(this, 6, 0));
+};
+
+
+/**
+ * @param {!proto.messages.GetChatsRequest.Addressing} value
+ * @return {!proto.messages.GetChatsRequest} returns this
+ */
+proto.messages.GetChatsRequest.prototype.setAddressing = function(value) {
+  return jspb.Message.setProto3EnumField(this, 6, value);
 };
 
 

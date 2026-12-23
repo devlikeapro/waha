@@ -26,6 +26,7 @@ import {
   jidsFromKey,
 } from '@waha/core/utils/jids';
 import {
+  ChatAddressing,
   GetChatMessagesFilter,
   OverviewFilter,
 } from '@waha/structures/chats.dto';
@@ -729,6 +730,7 @@ export class NowebPersistentStore implements INowebStore {
     broadcast: boolean,
     filter?: OverviewFilter,
     merge: boolean = true,
+    addressing: ChatAddressing = ChatAddressing.PN,
   ): Promise<Chat[]> {
     pagination.sortBy ||= 'conversationTimestamp';
     pagination.sortOrder ||= SortOrder.DESC;
@@ -737,6 +739,7 @@ export class NowebPersistentStore implements INowebStore {
       broadcast,
       filter,
       merge,
+      addressing,
     );
   }
 
