@@ -2988,11 +2988,15 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
     const quotedMessageId = request.reply_to || request.replyTo;
 
-    return {
+    const options: any = {
       mentions: mentions,
       quotedMessageId: quotedMessageId,
       linkPreview: request.linkPreview,
     };
+    if (request.mentionAll) {
+      options.extra = { nonJidMentions: 1 };
+    }
+    return options;
   }
 }
 

@@ -10590,7 +10590,8 @@ proto.messages.MessageRequest.toObject = function(includeInstance, msg) {
     forward: (f = msg.getForward()) && proto.messages.ForwardOptions.toObject(includeInstance, f),
     canbereshared: (f = msg.getCanbereshared()) && proto.messages.OptionalBool.toObject(includeInstance, f),
     pixkey: (f = msg.getPixkey()) && proto.messages.PixKeyMessage.toObject(includeInstance, f),
-    pixcharge: (f = msg.getPixcharge()) && proto.messages.PixChargeMessage.toObject(includeInstance, f)
+    pixcharge: (f = msg.getPixcharge()) && proto.messages.PixChargeMessage.toObject(includeInstance, f),
+    mentionall: jspb.Message.getBooleanFieldWithDefault(msg, 24, false)
   };
 
   if (includeInstance) {
@@ -10733,6 +10734,10 @@ proto.messages.MessageRequest.deserializeBinaryFromReader = function(msg, reader
       var value = new proto.messages.PixChargeMessage;
       reader.readMessage(value,proto.messages.PixChargeMessage.deserializeBinaryFromReader);
       msg.setPixcharge(value);
+      break;
+    case 24:
+      var value = /** @type {boolean} */ (reader.readBool());
+      msg.setMentionall(value);
       break;
     default:
       reader.skipField();
@@ -10937,6 +10942,13 @@ proto.messages.MessageRequest.serializeBinaryToWriter = function(message, writer
       23,
       f,
       proto.messages.PixChargeMessage.serializeBinaryToWriter
+    );
+  }
+  f = message.getMentionall();
+  if (f) {
+    writer.writeBool(
+      24,
+      f
     );
   }
 };
@@ -11677,6 +11689,24 @@ proto.messages.MessageRequest.prototype.clearPixcharge = function() {
  */
 proto.messages.MessageRequest.prototype.hasPixcharge = function() {
   return jspb.Message.getField(this, 23) != null;
+};
+
+
+/**
+ * optional bool mentionAll = 24;
+ * @return {boolean}
+ */
+proto.messages.MessageRequest.prototype.getMentionall = function() {
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 24, false));
+};
+
+
+/**
+ * @param {boolean} value
+ * @return {!proto.messages.MessageRequest} returns this
+ */
+proto.messages.MessageRequest.prototype.setMentionall = function(value) {
+  return jspb.Message.setProto3BooleanField(this, 24, value);
 };
 
 

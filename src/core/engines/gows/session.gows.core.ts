@@ -1189,6 +1189,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       linkPreviewHighQuality: request.linkPreviewHighQuality,
       replyTo: getMessageIdFromSerialized(request.reply_to),
       mentions: mentions,
+      mentionAll: request.mentionAll,
     });
     const response = await promisify(this.client.SendMessage)(message);
     const data = response.toObject();
@@ -1633,6 +1634,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       media: media,
       backgroundColor: backgroundColor,
       mentions: mentions,
+      mentionAll: request.mentionAll,
       participants: participants,
       canBeReshared: new messages.OptionalBool({
         value: request.canBeReshared ?? true,

@@ -54,6 +54,7 @@ import {
 } from '../structures/chatting.dto';
 import { WAMessage } from '../structures/responses.dto';
 import {
+  hasMentionAllText,
   mentionsAll,
   validateRequestMentions,
 } from '@waha/core/utils/mentions.all';
@@ -88,6 +89,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.text);
     }
     return whatsapp.sendText(request);
   }
@@ -104,6 +106,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.caption);
     }
     return whatsapp.sendImage(request);
   }
@@ -120,6 +123,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.caption);
     }
     return whatsapp.sendFile(request);
   }
@@ -148,6 +152,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.caption);
     }
     return whatsapp.sendVideo(request);
   }

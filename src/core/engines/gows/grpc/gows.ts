@@ -4563,6 +4563,7 @@ export namespace messages {
             canBeReshared?: OptionalBool;
             pixKey?: PixKeyMessage;
             pixCharge?: PixChargeMessage;
+            mentionAll?: boolean;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [11, 13, 19], this.#one_of_decls);
@@ -4635,6 +4636,9 @@ export namespace messages {
                 }
                 if ("pixCharge" in data && data.pixCharge != undefined) {
                     this.pixCharge = data.pixCharge;
+                }
+                if ("mentionAll" in data && data.mentionAll != undefined) {
+                    this.mentionAll = data.mentionAll;
                 }
             }
         }
@@ -4818,6 +4822,12 @@ export namespace messages {
         get has_pixCharge() {
             return pb_1.Message.getField(this, 23) != null;
         }
+        get mentionAll() {
+            return pb_1.Message.getFieldWithDefault(this, 24, false) as boolean;
+        }
+        set mentionAll(value: boolean) {
+            pb_1.Message.setField(this, 24, value);
+        }
         static fromObject(data: {
             session?: ReturnType<typeof Session.prototype.toObject>;
             jid?: string;
@@ -4842,6 +4852,7 @@ export namespace messages {
             canBeReshared?: ReturnType<typeof OptionalBool.prototype.toObject>;
             pixKey?: ReturnType<typeof PixKeyMessage.prototype.toObject>;
             pixCharge?: ReturnType<typeof PixChargeMessage.prototype.toObject>;
+            mentionAll?: boolean;
         }): MessageRequest {
             const message = new MessageRequest({});
             if (data.session != null) {
@@ -4913,6 +4924,9 @@ export namespace messages {
             if (data.pixCharge != null) {
                 message.pixCharge = PixChargeMessage.fromObject(data.pixCharge);
             }
+            if (data.mentionAll != null) {
+                message.mentionAll = data.mentionAll;
+            }
             return message;
         }
         toObject() {
@@ -4940,6 +4954,7 @@ export namespace messages {
                 canBeReshared?: ReturnType<typeof OptionalBool.prototype.toObject>;
                 pixKey?: ReturnType<typeof PixKeyMessage.prototype.toObject>;
                 pixCharge?: ReturnType<typeof PixChargeMessage.prototype.toObject>;
+                mentionAll?: boolean;
             } = {};
             if (this.session != null) {
                 data.session = this.session.toObject();
@@ -5010,6 +5025,9 @@ export namespace messages {
             if (this.pixCharge != null) {
                 data.pixCharge = this.pixCharge.toObject();
             }
+            if (this.mentionAll != null) {
+                data.mentionAll = this.mentionAll;
+            }
             return data;
         }
         serialize(): Uint8Array;
@@ -5062,6 +5080,8 @@ export namespace messages {
                 writer.writeMessage(22, this.pixKey, () => this.pixKey.serialize(writer));
             if (this.has_pixCharge)
                 writer.writeMessage(23, this.pixCharge, () => this.pixCharge.serialize(writer));
+            if (this.mentionAll != false)
+                writer.writeBool(24, this.mentionAll);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -5139,6 +5159,9 @@ export namespace messages {
                         break;
                     case 23:
                         reader.readMessage(message.pixCharge, () => message.pixCharge = PixChargeMessage.deserialize(reader));
+                        break;
+                    case 24:
+                        message.mentionAll = reader.readBool();
                         break;
                     default: reader.skipField();
                 }

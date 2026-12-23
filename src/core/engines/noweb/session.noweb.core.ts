@@ -1154,6 +1154,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     const message = {
       text: request.text,
       mentions: mentions,
+      mentionAll: request.mentionAll,
       linkPreview: this.getLinkPreview(request),
     };
     const options: any = await this.getMessageOptions(request);
@@ -1328,6 +1329,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         ),
       );
     }
+    message.mentionAll = request.mentionAll;
     const options = await this.getMessageOptions(request);
     return this.sock.sendMessage(chatId, message, options);
   }
@@ -1349,6 +1351,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         ),
       );
     }
+    message.mentionAll = request.mentionAll;
     const chatId = await this.hooks.wid.chat.promise(
       request.chatId,
       'sendFile',
@@ -1392,6 +1395,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         ),
       );
     }
+    message.mentionAll = request.mentionAll;
     const duration = await esm.b
       .getAudioDuration(message['video'])
       .catch((err) => {
