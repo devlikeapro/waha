@@ -5077,7 +5077,7 @@ __metadata:
 
 "@wppconnect-team/wppconnect@github:wppconnect-team/wppconnect#master":
   version: 2.4.8
-  resolution: "@wppconnect-team/wppconnect@https://github.com/wppconnect-team/wppconnect.git#commit=35025d8e23691d254bcc71ff8869661caaf56d6c"
+  resolution: "@wppconnect-team/wppconnect@https://github.com/wppconnect-team/wppconnect.git#commit=0291f919267c61882cbb6f2f84a47f1833b49c84"
   dependencies:
     "@img/sharp-win32-x64": "npm:^0.35.6"
     "@wppconnect/wa-js": "npm:^4.8.6"
@@ -5103,7 +5103,7 @@ __metadata:
     reflect-metadata: "npm:^0.2.1"
     rimraf: "npm:^3.0.2"
     sanitize-filename: "npm:^1.6.5"
-    sharp: "npm:0.35.5"
+    sharp: "npm:0.35.6"
     tmp: "npm:^0.2.7"
     tree-kill: "npm:^1.2.2"
     winston: "npm:^3.19.0"
@@ -5113,14 +5113,14 @@ __metadata:
       optional: true
     fsevents:
       optional: true
-  checksum: 10/46ad4ee33a76686ddf4c05ff308c2084c79467dd20ef956971458cf3ba8610ba67e0de839e5f90ac20fa483557d2c7bd179a643fc3180912be1e23f93e9be62a
+  checksum: 10/99d1d853b424e62b152f8498f8ed6eea14f5d9805b89c59ef589b68476d54b41297f869fd6e52ed888aaab0dadbd11633d8de1e056f8fdbd39cb7489e9b5e673
   languageName: node
   linkType: hard
 
 "@wppconnect/wa-js@github:wppconnect-team/wa-js#main":
   version: 4.8.6
-  resolution: "@wppconnect/wa-js@https://github.com/wppconnect-team/wa-js.git#commit=a7507d98666378221e41dd10cebff99fbab754e8"
-  checksum: 10/1c884fb523d1beb644e8c3f6a1c5391239b299de6a408b7f2a74084bb2665f0a5d9724903010d7c281a658812e1fb18ad7c56dfeab1732a4ac7f275ea125f306
+  resolution: "@wppconnect/wa-js@https://github.com/wppconnect-team/wa-js.git#commit=e870296ad9d3184e2070aed8b30d66ed5f53fca2"
+  checksum: 10/c781fb84e62c5bf1345ebbbc5d63cf015e6bea02835e184a86ae2c90c33264a05c03addc468c9b3306ea7d4a0e353582bd75b6fa8998870c826cfdcad0de7997
   languageName: node
   linkType: hard
 
