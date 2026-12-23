@@ -20,23 +20,27 @@ export class ShareContactMessage implements MessageToChatWootConverter {
     protoMessage: proto.Message | null,
   ): ChatWootMessagePartial | null {
     void payload;
-    const vcards = collectVcards(protoMessage);
-    if (vcards.length === 0) {
+    const messages = collectContactMessages(protoMessage);
+    if (messages.length === 0) {
       return null;
     }
 
-    const attachments: SendAttachment[] = vcards.map((vcard, index) => ({
-      content: Buffer.from(vcard, 'utf8').toString('base64'),
+    const attachments: SendAttachment[] = messages.map((message, index) => ({
+      content: Buffer.from(message.vcard, 'utf8').toString('base64'),
       encoding: 'base64',
       filename: `vcard-${index + 1}.vcf`,
     }));
 
     const contacts: SimpleVCardInfo[] = [];
-    for (const vcard of vcards) {
+    for (const message of messages) {
       try {
-        contacts.push(parseVCardV3(vcard));
+        const contact = parseVCardV3(message.vcard);
+        contact.fullName = contact.fullName || message.displayName || '';
+        contacts.push(contact);
       } catch (err) {
-        this.logger.error(`Error parsing vcard: vcard=${vcard}, err=${err}`);
+        this.logger.error(
+          `Error parsing vcard: vcard=${message.vcard}, err=${err}`,
+        );
       }
     }
 
@@ -56,15 +60,15 @@ export class ShareContactMessage implements MessageToChatWootConverter {
   }
 }
 
-function collectVcards(message: proto.Message | null): string[] {
+function collectContactMessages(
+  message: proto.Message | null,
+): proto.Message.IContactMessage[] {
   if (lodash.isEmpty(message?.contactsArrayMessage?.contacts)) {
     if (!lodash.isEmpty(message?.contactMessage?.vcard)) {
-      return [message!.contactMessage!.vcard];
+      return [message!.contactMessage!];
     }
     return [];
   }
 
-  return message!.contactsArrayMessage!.contacts.map(
-    (contact) => contact.vcard,
-  );
+  return message!.contactsArrayMessage!.contacts;
 }
