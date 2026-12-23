@@ -441,6 +441,10 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     });
 
     events.on(WhatsMeowEvent.DISCONNECTED, () => {
+      if (this.status === WAHASessionStatus.FAILED) {
+        // Can arrive after the QR timeout
+        return;
+      }
       if (this.status != WAHASessionStatus.STARTING) {
         this.presence = null;
         this.status = WAHASessionStatus.STARTING;
