@@ -1,8 +1,7 @@
 import {
   McpServer,
   ResourceTemplate as SdkResourceTemplate,
-} from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
+} from '@modelcontextprotocol/server';
 import { VERSION } from '@waha/version';
 import { McpController } from '@waha/apps/mcp/decorators/controller';
 import { getTools } from '@waha/apps/mcp/decorators/tool';
@@ -12,7 +11,7 @@ import {
 } from '@waha/apps/mcp/decorators/resource';
 
 export class WMcpServer {
-  private readonly mcp: McpServer;
+  readonly mcp: McpServer;
 
   constructor(controllers: McpController[]) {
     this.mcp = new McpServer({
@@ -52,13 +51,5 @@ export class WMcpServer {
         );
       }
     }
-  }
-
-  connect(transport: Transport) {
-    return this.mcp.connect(transport);
-  }
-
-  close() {
-    return this.mcp.close();
   }
 }
