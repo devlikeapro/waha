@@ -164,6 +164,12 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
       return msg;
     }
 
+    converter = new ShareContactMessage(this.l, this.logger);
+    msg = await converter.convert(payload, protoMessage);
+    if (msg) {
+      return msg;
+    }
+
     converter = new TextMessage(this.l, this.logger, this.waha, this.job);
     msg = await converter.convert(payload, null);
     if (msg) {
@@ -171,12 +177,6 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
     }
 
     converter = new LocationMessage(this.l);
-    msg = await converter.convert(payload, protoMessage);
-    if (msg) {
-      return msg;
-    }
-
-    converter = new ShareContactMessage(this.l, this.logger);
     msg = await converter.convert(payload, protoMessage);
     if (msg) {
       return msg;

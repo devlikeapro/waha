@@ -8,6 +8,8 @@ import * as lodash from 'lodash';
 import type { proto } from '@adiwajshing/baileys';
 import { WAMessage } from '@waha/structures/responses.dto';
 import { MessageToChatWootConverter } from '@waha/apps/chatwoot/messages/to/chatwoot';
+import { getEngineName } from '@waha/config';
+import { WAHAEngine } from '@waha/structures/enums.dto';
 
 export class ShareContactMessage implements MessageToChatWootConverter {
   constructor(
@@ -19,8 +21,12 @@ export class ShareContactMessage implements MessageToChatWootConverter {
     payload: WAMessage,
     protoMessage: proto.Message | null,
   ): ChatWootMessagePartial | null {
-    void payload;
-    const messages = collectContactMessages(protoMessage);
+    let messages: proto.Message.IContactMessage[];
+    if (getEngineName() === WAHAEngine.WEBJS) {
+      messages = collectWebjsContactMessages(payload._data);
+    } else {
+      messages = collectContactMessages(protoMessage);
+    }
     if (messages.length === 0) {
       return null;
     }
@@ -71,4 +77,20 @@ function collectContactMessages(
   }
 
   return message!.contactsArrayMessage!.contacts;
+}
+
+function collectWebjsContactMessages(
+  data: any,
+): proto.Message.IContactMessage[] {
+  let messages: proto.Message.IContactMessage[] = [];
+  if (data?.type === 'vcard') {
+    messages = [{ vcard: data.body, displayName: data.vcardFormattedName }];
+  }
+  if (data?.type === 'multi_vcard') {
+    messages = (data.vcardList ?? []).map((contact) => ({
+      vcard: contact.vcard,
+      displayName: contact.displayName,
+    }));
+  }
+  return messages.filter((message) => !lodash.isEmpty(message.vcard));
 }
