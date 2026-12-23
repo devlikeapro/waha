@@ -772,10 +772,17 @@ export class WebjsClientCore extends Client {
       const WAWebApiContact = window.require('WAWebApiContact');
       const WAWebWidFactory = window.require('WAWebWidFactory');
 
-      const wid = WAWebWidFactory.createWid(lid);
-      const result = WAWebApiContact.getPhoneNumber(wid);
-      // @ts-ignore
-      return window.WWebJS.GetSerialized(result);
+      try {
+        // Same warm-up as getAllLids/getLidsCount - the cache may be empty
+        await WAWebApiContact.warmUpAllLidPnMappings();
+        const wid = WAWebWidFactory.createWid(lid);
+        const result = WAWebApiContact.getPhoneNumber(wid);
+        // @ts-ignore
+        return window.WWebJS.GetSerialized(result);
+      } catch (err) {
+        // Unavailable mapping - report it as unknown instead of failing the API call
+        return null;
+      }
     }, lid);
     return pn;
   }
