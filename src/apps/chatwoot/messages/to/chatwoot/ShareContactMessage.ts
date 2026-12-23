@@ -31,13 +31,13 @@ export class ShareContactMessage implements MessageToChatWootConverter {
       filename: `vcard-${index + 1}.vcf`,
     }));
 
-    let contacts: SimpleVCardInfo[] = [];
-    try {
-      contacts = vcards.map(parseVCardV3);
-    } catch (err) {
-      this.logger.error(
-        `Error parsing some vcards: vcards=${vcards}, err=${err}`,
-      );
+    const contacts: SimpleVCardInfo[] = [];
+    for (const vcard of vcards) {
+      try {
+        contacts.push(parseVCardV3(vcard));
+      } catch (err) {
+        this.logger.error(`Error parsing vcard: vcard=${vcard}, err=${err}`);
+      }
     }
 
     if (contacts.length === 0 && attachments.length === 0) {
