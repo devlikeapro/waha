@@ -11,6 +11,7 @@ import { WhatsappSession } from '../core/abc/session.abc';
 import {
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -81,6 +82,22 @@ class StatusController {
     @Body() status: DeleteStatusRequest,
   ) {
     return session.deleteStatus(status);
+  }
+
+  @Get('privacy')
+  @SessionApiParam
+  @CheckPolicies(CanSession(Action.Read, FromParam('session')))
+  @ApiOperation({
+    summary: 'Get status privacy',
+    description:
+      'Who receives your status by default: all contacts, all contacts ' +
+      'except a list, or only a list - the audience you pick in the app ' +
+      'when you post a status. Available for GOWS only.',
+  })
+  getStatusPrivacy(
+    @WorkingSessionParam session: WhatsappSession,
+  ): Promise<StatusPrivacy> {
+    return session.getStatusPrivacy();
   }
 
   @Get('new-message-id')

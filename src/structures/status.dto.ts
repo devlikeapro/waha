@@ -114,3 +114,39 @@ export class DeleteStatusRequest extends StatusRequest {
   @ContactsProperty
   contacts?: string[];
 }
+
+export enum StatusPrivacyType {
+  CONTACTS = 'contacts',
+  BLACKLIST = 'blacklist',
+  WHITELIST = 'whitelist',
+}
+
+export class StatusPrivacy {
+  @ApiProperty({
+    enum: StatusPrivacyType,
+    example: StatusPrivacyType.BLACKLIST,
+    description:
+      'Who receives your status by default. ' +
+      '"contacts" - all your contacts. ' +
+      '"blacklist" - all your contacts except the ones in `contacts` ("My contacts except..."). ' +
+      '"whitelist" - only the ones in `contacts` ("Only share with..."). ' +
+      'WhatsApp may introduce new values, so treat it as an open set.',
+  })
+  type: StatusPrivacyType;
+
+  @ApiProperty({
+    example: ['5511999999999@c.us', '123123123123@lid'],
+    description:
+      'Excluded contacts for "blacklist", included contacts for "whitelist". ' +
+      'Empty for "contacts".',
+  })
+  contacts: string[];
+
+  @ApiProperty({
+    example: true,
+    description:
+      'The list is the default one - the audience pre-selected when you ' +
+      'post a status in the app.',
+  })
+  isDefault: boolean;
+}

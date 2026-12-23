@@ -38,6 +38,7 @@ import {
 } from '@waha/core/engines/gows/helpers';
 import { parseMessageCapping } from '@waha/core/abc/capping';
 import { parseGowsReachoutTimelock } from '@waha/core/engines/gows/reachouttimelock';
+import { parseGowsStatusPrivacy } from '@waha/core/engines/gows/statusprivacy';
 import { GowsAuthFactoryCore } from '@waha/core/engines/gows/store/GowsAuthFactoryCore';
 import {
   extractBody,
@@ -172,6 +173,7 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -1351,6 +1353,14 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     const response = await promisify(this.client.SendMessage)(message);
     const data = response.toObject();
     return this.messageResponse(Jid.BROADCAST, data);
+  }
+
+  @Activity()
+  public async getStatusPrivacy(): Promise<StatusPrivacy> {
+    const response = await promisify(this.client.GetStatusPrivacy)(
+      this.session,
+    );
+    return parseGowsStatusPrivacy(parseJsonList(response));
   }
 
   @Activity()
