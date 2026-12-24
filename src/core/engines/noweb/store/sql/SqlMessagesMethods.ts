@@ -49,11 +49,13 @@ export class SqlMessagesMethods {
     }
     const dataColumn = `${this.repository.table}.data`;
     if (filter['filter.fromMe'] != null) {
-      // filter by data json inside
+      // History sync messages omit key.fromMe when it is false
+      const fromMe = filter['filter.fromMe'];
       const [sql, value] = this.repository.filterJson(
         dataColumn,
         'key.fromMe',
-        filter['filter.fromMe'],
+        fromMe,
+        fromMe === false ? false : undefined,
       );
       query = query.whereRaw(sql, [value]);
     }

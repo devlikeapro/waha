@@ -83,7 +83,7 @@ export class NowebInMemoryStore implements INowebStore {
       if (gte != null && timestamp < gte) {
         return false;
       }
-      if (fromMe != null && msg.key.fromMe !== fromMe) {
+      if (fromMe != null && Boolean(msg.key.fromMe) !== fromMe) {
         return false;
       }
       if (ack != null && msg.status !== AckToStatus(ack)) {
