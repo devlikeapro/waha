@@ -1,14 +1,23 @@
 import { IJsonQuery } from '@waha/core/storage/sql/IJsonQuery';
 
 export class PsqlJsonQuery implements IJsonQuery {
-  filter(field: string, key: string, value: any): [string, string] {
+  filter(
+    field: string,
+    key: string,
+    value: any,
+    defaultValue?: any,
+  ): [string, string] {
     const paths = key.split('.');
     key = paths.pop();
     const jsonPath = paths.map((k) => `'${k}'`).join('->');
-    if (jsonPath) {
-      return [`${field}::json->${jsonPath}->>'${key}' = ? `, value];
+    let expression = jsonPath
+      ? `${field}::json->${jsonPath}->>'${key}'`
+      : `${field}::json->>'${key}'`;
+    if (defaultValue !== undefined) {
+      const fallback = JSON.stringify(defaultValue).replace(/'/g, "''");
+      expression = `COALESCE(${expression}, '${fallback}')`;
     }
-    return [`${field}::json->>'${key}' = ? `, value];
+    return [`${expression} = ? `, value];
   }
 
   sortBy(field: string, sortBy: string, direction: string): string {
