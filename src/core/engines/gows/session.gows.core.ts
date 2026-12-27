@@ -3134,6 +3134,29 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
   }
 
   @Activity()
+  protected async chatsPutArchive(
+    chatId: string,
+    archive: boolean,
+  ): Promise<any> {
+    const jid = await this.hooks.wid.chat.promise(chatId, 'chatsPutArchive');
+    const request = new messages.ChatArchiveRequest({
+      session: this.session,
+      jid: jid,
+      archive: archive,
+    });
+    await promisify(this.client.ArchiveChat)(request);
+    return { success: true };
+  }
+
+  public chatsArchiveChat(chatId: string): Promise<any> {
+    return this.chatsPutArchive(chatId, true);
+  }
+
+  public chatsUnarchiveChat(chatId: string): Promise<any> {
+    return this.chatsPutArchive(chatId, false);
+  }
+
+  @Activity()
   public async chatsUnreadChat(chatId: string): Promise<any> {
     const jid = await this.hooks.wid.chat.promise(chatId, 'chatsUnreadChat');
     const request = new messages.ChatUnreadRequest({
