@@ -142,6 +142,7 @@
     "puppeteer": "^25.10.0",
     "whatwg-url": "13.0.0",
     "axios": "^1.19.0",
+    "protobufjs@npm:6.8.8": "6.11.6",
     "whatsapp-rust-bridge": "npm:@devlikeapro/whatsapp-rust-bridge@0.5.2",
     "sharp": "^0.35.5"
   },
