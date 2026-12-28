@@ -1221,31 +1221,56 @@ export class WhatsappSessionWPPCore extends WhatsappSession {
 
     const offset = query?.offset || 0;
     const limit = query?.limit || 10;
-    const fetchCount = offset + limit;
-    const rawMessages = await this.wpp!.getMessages(id, {
-      count: fetchCount,
-      direction: 'before',
-    });
-
-    const messagesById = new Map<string, any>();
-    for (const rawMessage of rawMessages) {
-      const rawMessageId = Deserialized(rawMessage?.id);
-      if (!rawMessageId) {
-        continue;
+    const needed = offset + limit;
+    const filtered = Object.values(filter ?? {}).some((value) => value != null);
+    const count = filtered ? 100 : needed;
+    const ascending = query?.sortOrder === SortOrder.ASC;
+    let matches: WAMessage[] = [];
+    const cursors = new Set<string>();
+    let cursor: string | undefined;
+    while (true) {
+      const raw = await this.wpp!.getMessages(id, {
+        count: count,
+        direction: 'before',
+        id: cursor,
+      });
+      if (!raw.length) {
+        break;
       }
-      messagesById.set(rawMessageId, rawMessage);
+      const batch = await Promise.all(raw.map((msg) => this.toWAMessage(msg)));
+      if (!filtered) {
+        matches = batch;
+        break;
+      }
+      matches = lodash.uniqBy(
+        matches.concat(this.filterMessages(batch, filter)),
+        (message) => message.id ?? message,
+      );
+      if (ascending) {
+        // We walk backwards, so keep only the oldest candidates seen so far.
+        matches = lodash.sortBy(matches, 'timestamp').slice(0, needed);
+      } else if (matches.length >= needed) {
+        break;
+      }
+      // WPP can append the newest message at the end of the first batch.
+      const oldest = lodash.minBy(batch, 'timestamp');
+      if (!oldest?.id || cursors.has(oldest.id)) {
+        break;
+      }
+      const since = filter['filter.timestamp.gte'];
+      if (since != null && oldest.timestamp < since) {
+        break;
+      }
+      cursor = oldest.id;
+      cursors.add(cursor);
     }
 
-    let messages = await Promise.all(
-      rawMessages.map((message) => this.toWAMessage(message)),
-    );
-    messages = this.filterMessages(messages, filter);
-    messages = new PaginatorInMemory({
+    const messages = new PaginatorInMemory({
       limit: limit,
       offset: offset,
       sortBy: query?.sortBy || 'timestamp',
       sortOrder: query?.sortOrder || SortOrder.DESC,
-    }).apply(messages);
+    }).apply(matches);
 
     const params = {
       download: query.downloadMedia,
@@ -1254,7 +1279,7 @@ export class WhatsappSessionWPPCore extends WhatsappSession {
     const options = lodash.defaults({}, params, this.media.api);
     const promises = [];
     for (const message of messages) {
-      const rawMessage = messagesById.get(message.id);
+      const rawMessage = message._data;
       if (!rawMessage) {
         promises.push(Promise.resolve(message));
         continue;
