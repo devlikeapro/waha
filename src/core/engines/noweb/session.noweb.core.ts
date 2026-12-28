@@ -637,8 +637,17 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         return;
       } else if (connection === 'close') {
         this.qr.save('');
-        const error = lastDisconnect.error as any;
+        const error = lastDisconnect?.error as any;
         const statusCode = error?.output?.statusCode;
+        const rawReason = error?.data?.reason;
+        const reason =
+          typeof rawReason === 'string' && /^\d{3}$/.test(rawReason)
+            ? rawReason
+            : undefined;
+        const disconnectDetails = {
+          statusCode: Number.isInteger(statusCode) ? statusCode : undefined,
+          reason: reason,
+        };
 
         // Restart required from the server
         const restartRequired = statusCode === DisconnectReason.restartRequired;
@@ -650,6 +659,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         // Stuck in STARTING status
         if (this.statusTracker.isStuckInStarting()) {
           this.logger.error(
+            disconnectDetails,
             'Session stuck in STARTING status, force stopping the session.',
           );
           await this.failed();
@@ -659,6 +669,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         // Do not reconnect if the QR code has not been scanned yet
         if (this.status == WAHASessionStatus.SCAN_QR_CODE) {
           this.logger.warn(
+            disconnectDetails,
             'QR code has not been scanned yet, force stopping the session.',
           );
           await this.failed();
@@ -668,9 +679,10 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         // Reconnect if not logged out
         const shouldReconnect = statusCode !== DisconnectReason.loggedOut;
         if (shouldReconnect) {
-          if (lastDisconnect.error) {
+          if (error) {
             this.logger.info(
-              `Connection closed due to '${lastDisconnect.error}', reconnecting...`,
+              disconnectDetails,
+              `Connection closed due to '${error}', reconnecting...`,
             );
           }
           this.restartClient();
@@ -679,7 +691,8 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
 
         // Unknown error or logged out
         this.logger.error(
-          `Connection closed due to '${lastDisconnect.error}', do not reconnect the session.`,
+          disconnectDetails,
+          `Connection closed due to '${error}', do not reconnect the session.`,
         );
         await this.failed();
       }
