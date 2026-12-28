@@ -14211,6 +14211,7 @@ __metadata:
     "@wppconnect/wa-js": "github:wppconnect-team/wa-js#main"
     adm-zip: "npm:0.5.10"
     agentkeepalive: "npm:^4.5.0"
+    ajv: "npm:^8.17.1"
     async-lock: "npm:^1.4.1"
     audio-decode: "npm:^2.2.2"
     axios: "npm:^1.19.0"

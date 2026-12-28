@@ -123,7 +123,7 @@ export enum StatusPrivacyType {
 
 export class StatusPrivacy {
   @ApiProperty({
-    enum: StatusPrivacyType,
+    type: String,
     example: StatusPrivacyType.BLACKLIST,
     description:
       'Who receives your status by default. ' +
@@ -132,7 +132,7 @@ export class StatusPrivacy {
       '"whitelist" - only the ones in `contacts` ("Only share with..."). ' +
       'WhatsApp may introduce new values, so treat it as an open set.',
   })
-  type: StatusPrivacyType;
+  type: StatusPrivacyType | string;
 
   @ApiProperty({
     example: ['5511999999999@c.us', '123123123123@lid'],
