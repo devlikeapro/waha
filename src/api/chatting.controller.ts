@@ -208,12 +208,12 @@ export class ChattingController {
   async sendLinkCustomPreview(
     @Body() request: MessageLinkCustomPreviewRequest,
   ): Promise<any> {
-    const whatsapp = await this.manager.getWorkingSession(request.session);
     if (!request.text.includes(request.preview.url)) {
-      throw new Error(
+      throw new BadRequestException(
         '"text" must include the URL provided in the "preview.url"',
       );
     }
+    const whatsapp = await this.manager.getWorkingSession(request.session);
     return whatsapp.sendLinkCustomPreview(request);
   }
 
