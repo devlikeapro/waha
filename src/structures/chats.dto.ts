@@ -54,6 +54,16 @@ export class GetChatMessagesFilter {
 
   @ApiProperty({
     required: false,
+    description:
+      'Exclude system notifications such as encryption notices before pagination (WEBJS only, off by default).',
+  })
+  @Transform(BooleanString)
+  @IsBoolean()
+  @IsOptional()
+  'filter.excludeSystemMessages'?: boolean;
+
+  @ApiProperty({
+    required: false,
     description: 'Filter messages by acknowledgment status',
     enum: WAMessageAckName,
   })

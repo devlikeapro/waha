@@ -199,7 +199,6 @@ import {
   PollVote as WebjsPollVote,
   Message,
   MessageMedia,
-  MessageTypes,
   Reaction,
   WAState,
 } from 'whatsapp-web.js';
@@ -2697,22 +2696,12 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
       .switch(this.callRejected$.asObservable());
   }
 
-  // System messages WhatsApp Web synthesizes on chat creation
-  // - encryption notice, contact info card, disappearing mode.
-  private static readonly SYSTEM_NOTIFICATION_TYPES = new Set<string>([
-    MessageTypes.E2E_NOTIFICATION,
-    MessageTypes.NOTIFICATION,
-    MessageTypes.NOTIFICATION_TEMPLATE,
-    MessageTypes.BROADCAST_NOTIFICATION,
-  ]);
-
   protected shouldProcessIncomingMessage(message: Message): boolean {
     if (!message) {
       return false;
     }
     // Ignore system notification messages
-    const type = message.type as string;
-    return !WhatsappSessionWebJSCore.SYSTEM_NOTIFICATION_TYPES.has(type);
+    return !WebjsClientCore.SYSTEM_NOTIFICATION_TYPES.includes(message.type);
   }
 
   protected async processIncomingMessage(
