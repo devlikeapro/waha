@@ -2014,7 +2014,12 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
   public async getChatLabels(chatId: string): Promise<Label[]> {
     const jid = await this.hooks.wid.chat.promise(chatId, 'getChatLabels');
     const labels = await this.store.getChatLabels(jid);
-    return labels.map(this.toLabel);
+    const altJid = await this.getAlternateChatJid(jid);
+    if (!altJid) {
+      return labels.map(this.toLabel);
+    }
+    const other = await this.store.getChatLabels(altJid);
+    return lodash.unionBy(labels, other, 'id').map(this.toLabel);
   }
 
   @Activity()
@@ -3867,6 +3872,19 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     };
   }
 
+  private async getAlternateChatJid(jid: string): Promise<string | null> {
+    if (this.store instanceof NowebInMemoryStore) {
+      return null;
+    }
+    if (isPnUser(jid)) {
+      return this.store.findLidByPN(jid);
+    }
+    if (isLidUser(jid)) {
+      return this.store.findPNByLid(jid);
+    }
+    return null;
+  }
+
   private async getEphemeralExpiration(
     jid: string,
   ): Promise<number | undefined> {
@@ -3875,17 +3893,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       return chat.ephemeralExpiration;
     }
 
-    // Nothing found for the chat, check by alt
-    if (this.store instanceof NowebInMemoryStore) {
-      return undefined;
-    }
-    let altJid: string | null = null;
-    if (isPnUser(jid)) {
-      altJid = await this.store.findLidByPN(jid);
-    } else if (isLidUser(jid)) {
-      altJid = await this.store.findPNByLid(jid);
-    }
-
+    const altJid = await this.getAlternateChatJid(jid);
     if (!altJid) {
       return undefined;
     }
