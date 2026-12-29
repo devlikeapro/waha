@@ -23,6 +23,9 @@ export function GoToJSWAProto(data: any): proto.Message | null {
 }
 
 export function resolveProtoMessage(data: any): proto.Message | null {
+  if (!data) {
+    return null;
+  }
   // GOWS
   if (data.Message) {
     const protoMessage = data.Message;
