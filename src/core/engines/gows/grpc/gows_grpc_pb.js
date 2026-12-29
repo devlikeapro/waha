@@ -26,6 +26,17 @@ function deserialize_messages_CancelEventMessageRequest(buffer_arg) {
   return gows_pb.CancelEventMessageRequest.deserializeBinary(new Uint8Array(buffer_arg));
 }
 
+function serialize_messages_ChatArchiveRequest(arg) {
+  if (!(arg instanceof gows_pb.ChatArchiveRequest)) {
+    throw new Error('Expected argument of type messages.ChatArchiveRequest');
+  }
+  return Buffer.from(arg.serializeBinary());
+}
+
+function deserialize_messages_ChatArchiveRequest(buffer_arg) {
+  return gows_pb.ChatArchiveRequest.deserializeBinary(new Uint8Array(buffer_arg));
+}
+
 function serialize_messages_ChatLabelRequest(arg) {
   if (!(arg instanceof gows_pb.ChatLabelRequest)) {
     throw new Error('Expected argument of type messages.ChatLabelRequest');
@@ -1242,6 +1253,17 @@ getProfilePicture: {
     responseType: gows_pb.Empty,
     requestSerialize: serialize_messages_ChatUnreadRequest,
     requestDeserialize: deserialize_messages_ChatUnreadRequest,
+    responseSerialize: serialize_messages_Empty,
+    responseDeserialize: deserialize_messages_Empty,
+  },
+  archiveChat: {
+    path: '/messages.MessageService/ArchiveChat',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.ChatArchiveRequest,
+    responseType: gows_pb.Empty,
+    requestSerialize: serialize_messages_ChatArchiveRequest,
+    requestDeserialize: deserialize_messages_ChatArchiveRequest,
     responseSerialize: serialize_messages_Empty,
     responseDeserialize: deserialize_messages_Empty,
   },
