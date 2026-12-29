@@ -35,7 +35,11 @@ import {
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { HasMediaWithNoMediaMessage } from '@waha/apps/chatwoot/messages/to/chatwoot/HasMediaWithNoMediaMessage';
 import { Conversation } from '@waha/apps/chatwoot/client/Conversation';
-import { ShouldMarkAsReadOnPhoneReply } from '@waha/apps/chatwoot/consumers/waha/message.any.utils';
+import { toCusFormat } from '@waha/core/utils/jids';
+import {
+  GetHDImageParentId,
+  ShouldMarkAsReadOnPhoneReply,
+} from '@waha/apps/chatwoot/consumers/waha/message.any.utils';
 
 @Processor(QueueName.WAHA_MESSAGE_ANY, { concurrency: JOB_CONCURRENCY })
 export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
@@ -78,6 +82,23 @@ export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
 export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   public shouldLogUnsupported: boolean = false;
   public markAsReadOnPhoneReply: boolean = false;
+
+  async ShouldProcessMessage(payload: WAMessage): Promise<boolean> {
+    if (!(await super.ShouldProcessMessage(payload))) {
+      return false;
+    }
+    // WhatsApp sends the HD upload under a second message ID.
+    const parentId = GetHDImageParentId(payload._data);
+    if (!parentId) {
+      return true;
+    }
+    const key = parseMessageIdSerialized(payload.id);
+    const parent = await this.mappingService.getChatWootMessage(
+      { chat_id: toCusFormat(key.remoteJid), message_id: parentId },
+      { matchChatId: true },
+    );
+    return !parent;
+  }
 
   protected async afterMessageCreated(
     payload: WAMessage,
