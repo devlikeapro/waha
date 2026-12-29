@@ -1,3 +1,4 @@
+.samples
 openapi.json
 tmp/*
 src/core/engines/gows/proto
