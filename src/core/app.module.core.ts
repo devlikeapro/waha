@@ -70,6 +70,7 @@ import { ChatsController } from '../api/chats.controller';
 import { ChattingController } from '../api/chatting.controller';
 import { ContactsController } from '../api/contacts.controller';
 import { EventsController } from '../api/events.controller';
+import { CommunitiesController } from '../api/communities.controller';
 import { GroupsController } from '../api/groups.controller';
 import { HealthController } from '../api/health.controller';
 import { LabelsController } from '../api/labels.controller';
@@ -208,6 +209,7 @@ export const CONTROLLERS = [
   ContactsSessionController,
   LidsController,
   GroupsController,
+  CommunitiesController,
   PresenceController,
   ScreenshotController,
   EventsController,

@@ -84,6 +84,7 @@ import {
   ListChannelsQuery,
   PreviewChannelMessages,
 } from '@waha/structures/channels.dto';
+import { CreateCommunityRequest } from '@waha/structures/communities.dto';
 import {
   ChatAddressing,
   ChatSortField,
@@ -1856,6 +1857,18 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
    */
   @Activity()
   public async createGroup(request: CreateGroupRequest) {
+    return this.createGroupIn(request);
+  }
+
+  @Activity()
+  public async createCommunityGroup(id: string, request: CreateGroupRequest) {
+    return this.createGroupIn(request, id);
+  }
+
+  private async createGroupIn(
+    request: CreateGroupRequest,
+    communityId?: string,
+  ) {
     const participants = await Promise.all(
       request.participants.map((p) =>
         this.hooks.wid.chat.promise(p.id, 'createGroup'),
@@ -1865,10 +1878,51 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       session: this.session,
       name: request.name,
       participants: participants,
+      communityJid: communityId,
     });
     const response = await promisify(this.client.CreateGroup)(req);
     const data = parseJson(response);
     return data;
+  }
+
+  @Activity()
+  public async createCommunity(request: CreateCommunityRequest) {
+    const req = new messages.CreateCommunityRequest({
+      session: this.session,
+      name: request.name,
+    });
+    const response = await promisify(this.client.CreateCommunity)(req);
+    return parseJson(response);
+  }
+
+  @Activity()
+  public async getCommunityGroups(id: string) {
+    const req = new messages.JidRequest({
+      session: this.session,
+      jid: id,
+    });
+    const response = await promisify(this.client.GetCommunityGroups)(req);
+    return parseJsonList(response);
+  }
+
+  @Activity()
+  public async linkCommunityGroup(id: string, groupId: string) {
+    const req = new messages.CommunityGroupRequest({
+      session: this.session,
+      communityJid: id,
+      groupJid: groupId,
+    });
+    await promisify(this.client.LinkCommunityGroup)(req);
+  }
+
+  @Activity()
+  public async unlinkCommunityGroup(id: string, groupId: string) {
+    const req = new messages.CommunityGroupRequest({
+      session: this.session,
+      communityJid: id,
+      groupJid: groupId,
+    });
+    await promisify(this.client.UnlinkCommunityGroup)(req);
   }
 
   @Activity()
