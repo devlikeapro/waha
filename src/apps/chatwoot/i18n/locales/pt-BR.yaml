@@ -450,6 +450,27 @@ whatsapp.to.chatwoot.message.list: |-
   {{/sections}}
   {{/message.listMessage}}
 
+whatsapp.to.chatwoot.message.interactive: |-
+  🔘 **Mensagem interativa**
+  {{#title}}
+
+  **{{{title}}}**
+  {{/title}}
+  {{#subtitle}}
+  {{{subtitle}}}
+  {{/subtitle}}
+  {{#body}}
+
+  {{{body}}}
+  {{/body}}
+  {{#options}}
+  - {{{text}}}{{#description}} — {{{description}}}{{/description}}{{#url}} ({{{url}}}){{/url}}
+  {{/options}}
+  {{#footer}}
+
+  {{{footer}}}
+  {{/footer}}
+
 whatsapp.to.chatwoot.message.event: |-
   {{#message}}
   {{#eventMessage}}

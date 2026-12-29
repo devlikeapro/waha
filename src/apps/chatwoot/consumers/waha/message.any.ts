@@ -25,6 +25,7 @@ import {
   MessageToChatWootConverter,
   PollMessage,
   ListMessage,
+  InteractiveMessage,
   ShareContactMessage,
   StatusReplyMessage,
   TextMessage,
@@ -116,6 +117,12 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
       this.job,
       this.session,
     );
+    msg = await converter.convert(payload, protoMessage);
+    if (msg) {
+      return msg;
+    }
+
+    converter = new InteractiveMessage(this.l);
     msg = await converter.convert(payload, protoMessage);
     if (msg) {
       return msg;

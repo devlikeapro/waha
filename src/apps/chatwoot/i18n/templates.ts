@@ -59,6 +59,7 @@ export enum TKey {
   WA_TO_CW_MESSAGE_UNSUPPORTED = 'whatsapp.to.chatwoot.message.unsupported',
   WA_TO_CW_MESSAGE_FACEBOOK_AD = 'whatsapp.to.chatwoot.message.facebook.ad',
   WA_TO_CW_MESSAGE_LIST = 'whatsapp.to.chatwoot.message.list',
+  WA_TO_CW_MESSAGE_INTERACTIVE = 'whatsapp.to.chatwoot.message.interactive',
   WA_TO_CW_MESSAGE_ALBUM = 'whatsapp.to.chatwoot.message.album',
   WA_TO_CW_CALL_RECEIVED = 'whatsapp.to.chatwoot.call.received',
   WA_TO_CW_CALL_ACCEPTED = 'whatsapp.to.chatwoot.call.accepted',
@@ -129,6 +130,20 @@ export interface PollCreationMessage {
   options?: Array<PollOption>;
 }
 
+export interface InteractiveMessageOption {
+  text: string;
+  description?: string;
+  url?: string;
+}
+
+export interface InteractiveTemplatePayload {
+  title?: string;
+  subtitle?: string;
+  body?: string;
+  footer?: string;
+  options: InteractiveMessageOption[];
+}
+
 export interface PixTemplatePayload {
   merchantName?: string;
   key?: string;
@@ -191,6 +206,7 @@ export type TemplatePayloads = {
     payload: WAMessage;
     message: proto.Message;
   };
+  [TKey.WA_TO_CW_MESSAGE_INTERACTIVE]: InteractiveTemplatePayload;
   [TKey.WA_TO_CW_MESSAGE_PIX]: {
     payload: WAMessage;
     message: proto.Message | null;
