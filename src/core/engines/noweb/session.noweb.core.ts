@@ -649,6 +649,15 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
           reason: reason,
         };
 
+        if (statusCode === DisconnectReason.forbidden) {
+          this.logger.warn(
+            disconnectDetails,
+            'WhatsApp refused the NOWEB session, stopping automatic reconnect.',
+          );
+          await this.failed();
+          return;
+        }
+
         // Restart required from the server
         const restartRequired = statusCode === DisconnectReason.restartRequired;
         if (restartRequired) {
