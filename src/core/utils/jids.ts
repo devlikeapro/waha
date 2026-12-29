@@ -25,6 +25,10 @@ export function isJidMetaAI(jid: string) {
   return typeof jid === 'string' && jid.endsWith('@meta.ai');
 }
 
+export function isJidBot(jid: string) {
+  return typeof jid === 'string' && jid.endsWith('@bot');
+}
+
 export function isLidUser(jid: string) {
   return typeof jid === 'string' && jid.endsWith('@lid');
 }
@@ -71,6 +75,9 @@ export function toJID(chatId) {
     return chatId;
   }
   if (isJidMetaAI(chatId)) {
+    return chatId;
+  }
+  if (isJidBot(chatId)) {
     return chatId;
   }
   const number = chatId.split('@')[0];
@@ -161,6 +168,9 @@ export function toCusFormat(remoteJid) {
   }
   if (isJidNewsletter(remoteJid)) {
     return remoteJid;
+  }
+  if (isJidBot(remoteJid)) {
+    return normalizeJid(remoteJid);
   }
   if (remoteJid == 'me') {
     return remoteJid;
