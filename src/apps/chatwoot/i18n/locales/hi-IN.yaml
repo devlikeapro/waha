@@ -57,11 +57,17 @@ job.scheduled.error.header: निर्धारित कार्य नि�
 
 message.from.whatsapp: |-
   *📱 व्हाट्सएप से भेजा गया*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
 message.from.api: |-
   *📱 API के माध्यम से भेजा गया*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
@@ -75,7 +81,17 @@ message.edited.in.whatsapp: |-
 
 whatsapp.group.message: |-
   👥 *{{{participant}}}*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
+  {{{text}}}
+
+whatsapp.group.message.from.me: |-
+  {{#tag}}
+  `{{{tag}}}`
+
+  {{/tag}}
   {{{text}}}
 
 whatsapp.reaction.added: |-
@@ -177,7 +193,7 @@ cli.cmd.contacts.description: |-
   👤 सिंक शुरू करने के लिए `contacts pull` चलाएँ या प्रगति देखने के लिए `contacts status` चलाएँ।
 
 cli.cmd.contacts.action.description: |-
-  `start` से संपर्क खींचना शुरू करें या `status` से सक्रिय कार्य जांचें।
+  `pull` से संपर्क खींचना शुरू करें या `status` से सक्रिय कार्य जांचें।
 
 cli.cmd.contacts.pull.description: |-
   व्हाट्सएप संपर्कों को इस इनबॉक्स में लाना शुरू करें।
@@ -192,7 +208,10 @@ cli.cmd.contacts.pull.option.delay-batch: |-
   संपर्क बैचों के बीच देरी।
 
 cli.cmd.contacts.pull.option.avatar: |-
-  संपर्क अवतार कैसे खींचें चुनें: `skip`, `if-missing`, या `update`।
+  अवतार कैसे खींचें: `if-missing` - केवल उन संपर्कों के लिए जिनका अवतार नहीं है, `update` - हर संपर्क के लिए ताज़ा करें। यह विकल्प दिए बिना अवतार नहीं खींचे जाते।
+
+cli.cmd.contacts.pull.option.update-names: |-
+  मौजूदा संपर्कों के नाम कैसे अपडेट करें: `no` - नामों को न छुएँ, केवल नए संपर्कों को नाम मिलेगा (फ़ोन बुक, push name या फ़ोन नंबर)। `if-raw` - हाथ से रखे नाम रखें, प्लेसहोल्डर (फ़ोन नंबर, push name) फ़ोन बुक से हल करें। `always` - फ़ोन बुक ही सत्य का स्रोत है, कोई भी नाम बदल दें।
 
 cli.cmd.contacts.pull.option.groups: |-
   सिंक में WhatsApp समूह संपर्क शामिल करें।
@@ -245,32 +264,22 @@ cli.help.globalOptions.title: |-
   **ग्लोबल विकल्प:**
 
 task.contacts.status: |-
-  👤 संपर्क खींचना: **{{state}}**
-  - ✅ सफल: {{{progress.ok}}} संपर्क
+  👤 संपर्क: **{{state}}**
+  - 🆕 बनाए गए: {{{progress.created}}} संपर्क
+  - 🔄 अपडेट किए गए: {{{progress.updated}}} संपर्क
+  - 🏷️ नाम बदले गए: {{{progress.renamed}}} संपर्क
   - ⚪ छोड़े गए: {{{progress.skipped}}} संपर्क
-  - ⚠️ त्रुटियाँ: {{{progress.errors}}} संपर्क
+  - 🔴 त्रुटियाँ: {{{progress.errors}}} संपर्क
+  - 🖼️ अवतार अपडेट: {{{progress.avatar.updated}}} संपर्क
 
-  {{#job}}
-  ⌛ समयरेखा:
-  - कतार में: {{{timestamp}}}
-  {{#processedOn}}
-  - शुरू हुआ: {{{processedOn}}}
-  {{/processedOn}}
-  {{#finishedOn}}
-  - समाप्त: {{{finishedOn}}}
-  {{/finishedOn}}
-  {{/job}}
-
-  {{#error}}
   विवरण:
   [{{{details.text}}}]({{{details.url}}})
-  {{/error}}
 
 task.contacts.started: |-
   संपर्क खींचे जा रहे हैं...
 
 task.contacts.progress: |-
-  संपर्क खींचना: ✅ {{progress.ok}}, ⚪ {{progress.skipped}}, ⚠️ {{progress.errors}}
+  👤⏳ संपर्क: 🆕 {{progress.created}}, 🔄 {{progress.updated}}, 🏷️ {{progress.renamed}}, ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
 
 app.help.reminder: |-
   उपलब्ध कमांड की सूची प्राप्त करने के लिए **help** भेजें।
@@ -324,6 +333,8 @@ waha.new.version.available: |-
   नया संस्करण: **{{{newVersion}}}**
 
   👉 [**🆕 चेंजलॉग**]({{{changelogUrl}}}) में क्या नया है देखें
+
+  _इन सूचनाओं को अक्षम करने के लिए, भेजें_ `queue stop check.version`
 
 waha.core.version.used: |-
   ❤️ **WAHA का समर्थन करें!**
@@ -487,6 +498,15 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX कॉपी और पेस्ट भेजा गया**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.status.reply: |-
+  📣 **WhatsApp स्टेटस का जवाब**
+  🏷️ **प्रकार:** {{type}}
+  {{#quotedText}}
+  📝 **स्टेटस टेक्स्ट:** {{quotedText}}
+  {{/quotedText}}
+
+  {{content}}
+
 whatsapp.to.chatwoot.message.unsupported: |-
   ⚠️ **इस प्रकार का संदेश इस इनबॉक्स में समर्थित नहीं है।**
   📱 इसे देखने के लिए कृपया **WhatsApp** खोलें।
@@ -583,9 +603,8 @@ cli.cmd.messages.pull.option.broadcast:
   इतिहास खींचते समय प्रसारण सूचियाँ शामिल करें।
 cli.cmd.messages.pull.option.media:
   इतिहास खींचते समय मीडिया (छवियाँ, वीडियो, फाइलें) डाउनलोड करें।
-cli.cmd.messages.pull.option.pause:
-  संदेश खींचने के कार्य को रोके गए अवस्था में कतार में डालें और पूरा होने तक नए
-  WhatsApp संदेशों की प्रोसेसिंग रोकें।
+cli.cmd.messages.pull.option.pause: |-
+  खींचने के दौरान इनबॉक्स और WhatsApp क्यू को रोक देता है, ताकि पूरा होने तक कोई नया संदेश प्रोसेस न हो।
 cli.cmd.messages.pull.option.resolve-conversations:
   सभी इतिहास संदेश संसाधित होने के बाद बातचीत को हल किया हुआ चिह्नित करता है।
 cli.cmd.messages.pull.error.pause-no-queue:
@@ -593,9 +612,11 @@ cli.cmd.messages.pull.error.pause-no-queue:
   कमांड अक्षम है।
 cli.cmd.queue.description: क्यू प्रबंधित करें।
 cli.cmd.queue.summary: क्यू पर क्रियाएँ चलाएँ।
-cli.cmd.queue.action.description: एक क्रिया चुनें।
+cli.cmd.queue.action.description: |-
+  `status` से क्यू की स्थिति देखें, `start` से क्यू फिर से शुरू करें या `stop` से रोकें।
 cli.cmd.queue.status.description: किसी क्यू की स्थिति दिखाएँ।
-cli.cmd.queue.argument.name: 'क्यू का नाम: `inbox` या `whatsapp` (वैकल्पिक)।'
+cli.cmd.queue.argument.name: |-
+  क्यू समूह (`inbox` या `whatsapp`) या किसी विशेष क्यू का नाम। डिफ़ॉल्ट रूप से सभी क्यू।
 cli.cmd.queue.start.description: नाम से क्यू शुरू करें।
 cli.cmd.queue.stop.description: नाम से क्यू बंद करें।
 cli.cmd.queue.paused:
@@ -634,9 +655,8 @@ cli.cmd.contacts.pull.option.progress:
   हर N संपर्क पर प्रगति रिपोर्ट करें। रिपोर्ट बंद करने के लिए 0 सेट करें।
 cli.cmd.contacts.pull.option.lids:
   सिंक में WhatsApp LID (अनाम) संपर्क शामिल करें।
-task.contacts.completed:
-  👤✅ संपर्क पूरे → 🆕 {{progress.created}}, 🔄 {{progress.updated}}, ⚪
-  {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
+task.contacts.completed: |-
+  👤✅ संपर्क पूरे → 🆕 {{progress.created}}, 🔄 {{progress.updated}}, 🏷️ {{progress.renamed}}, ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
 task.messages.started:
   ⏳ संदेश खींचे जा रहे हैं 💬 {{{chat}}} ⏱️ {{{period}}}...
 task.messages.details: और जानकारी के लिए "{{{prefix}}}messages status" भेजें।

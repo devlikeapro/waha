@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 import { BooleanString } from '@waha/nestjs/validation/BooleanString';
+import { CommaSeparatedStrings } from '@waha/nestjs/validation/CommaSeparatedStrings';
 import { WAMessageAck, WAMessageAckName } from '@waha/structures/enums.dto';
 import {
   LimitOffsetParams,
@@ -11,6 +12,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   IsArray,
   IsBoolean,
+  IsDefined,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -112,14 +114,36 @@ export class GetChatMessagesQuery extends PaginationParams {
   sortBy?: string = MessageSortField.TIMESTAMP;
 
   @ApiProperty({
-    example: false,
     required: false,
     description: 'Download media for messages',
   })
   @Transform(BooleanString)
   @IsBoolean()
   @IsOptional()
-  downloadMedia: boolean = true;
+  downloadMedia?: boolean;
+
+  @ApiProperty({
+    type: String,
+    isArray: true,
+    required: false,
+    description: 'Download only media with these mimetypes (prefix match)',
+  })
+  @Transform(CommaSeparatedStrings)
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  downloadMediaMimetypes?: string[];
+
+  @ApiProperty({
+    example: true,
+    required: false,
+    description:
+      'Merge LID (@lid) and phone-number (@c.us) chats referencing the same contact',
+  })
+  @Transform(BooleanString)
+  @IsBoolean()
+  @IsOptional()
+  merge?: boolean = true;
 }
 
 export class ReadChatMessagesQuery {
@@ -153,14 +177,36 @@ export class ReadChatMessagesResponse {
 
 export class GetChatMessageQuery {
   @ApiProperty({
-    example: true,
     required: false,
     description: 'Download media for messages',
   })
   @Transform(BooleanString)
   @IsBoolean()
   @IsOptional()
-  downloadMedia: boolean = true;
+  downloadMedia?: boolean;
+
+  @ApiProperty({
+    type: String,
+    isArray: true,
+    required: false,
+    description: 'Download only media with these mimetypes (prefix match)',
+  })
+  @Transform(CommaSeparatedStrings)
+  @IsArray()
+  @IsString({ each: true })
+  @IsOptional()
+  downloadMediaMimetypes?: string[];
+
+  @ApiProperty({
+    example: true,
+    required: false,
+    description:
+      'Merge LID (@lid) and phone-number (@c.us) chats referencing the same contact',
+  })
+  @Transform(BooleanString)
+  @IsBoolean()
+  @IsOptional()
+  merge?: boolean = true;
 }
 
 export enum ChatSortField {
@@ -170,6 +216,11 @@ export enum ChatSortField {
 }
 
 export class ChatsPaginationParams extends PaginationParams {
+  @IsNumber()
+  @IsOptional()
+  @Type(() => Number)
+  limit?: number = 20;
+
   @ApiProperty({
     description: 'Sort by field',
     enum: ChatSortField,
@@ -177,6 +228,19 @@ export class ChatsPaginationParams extends PaginationParams {
   @IsOptional()
   @IsEnum(ChatSortField)
   sortBy?: string;
+}
+
+export class GetChatsParams extends ChatsPaginationParams {
+  @ApiProperty({
+    example: true,
+    required: false,
+    description:
+      'Merge LID (@lid) and phone-number (@c.us) chats referencing the same contact',
+  })
+  @Transform(BooleanString)
+  @IsBoolean()
+  @IsOptional()
+  merge?: boolean = true;
 }
 
 export enum PinDuration {
@@ -203,27 +267,42 @@ export class OverviewPaginationParams extends LimitOffsetParams {
   limit?: number = 20;
 }
 
+export class GetChatsOverviewParams extends OverviewPaginationParams {
+  @ApiProperty({
+    example: true,
+    required: false,
+    description:
+      'Merge LID (@lid) and phone-number (@c.us) chats referencing the same contact',
+  })
+  @Transform(BooleanString)
+  @IsBoolean()
+  @IsOptional()
+  merge?: boolean = true;
+}
+
 export class OverviewFilter {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  @Transform(CommaSeparatedStrings)
   @ApiProperty({
     description: 'Filter by chat ids',
     required: false,
-    example: ['111111111@c.us'],
+    example: ['111111111111111@lid'],
   })
   ids?: string[];
 }
 
 export class OverviewBodyRequest {
+  @IsDefined()
   @ValidateNested()
-  @Type(() => OverviewPaginationParams)
-  pagination: OverviewPaginationParams;
+  @Type(() => GetChatsOverviewParams)
+  pagination: GetChatsOverviewParams;
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => OverviewFilter)
-  filter: OverviewFilter;
+  filter?: OverviewFilter;
 }
 
 export class ChatSummary {

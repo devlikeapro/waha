@@ -1,6 +1,6 @@
-import { conversation_message_create } from '@figuro/chatwoot-sdk';
-import type { generic_id } from '@figuro/chatwoot-sdk/dist/models/generic_id';
-import type { message } from '@figuro/chatwoot-sdk/dist/models/message';
+import { conversation_message_create } from '@devlikeapro/chatwoot-sdk';
+import type { generic_id } from '@devlikeapro/chatwoot-sdk/dist/models/generic_id';
+import type { message } from '@devlikeapro/chatwoot-sdk/dist/models/message';
 import { AppConsumer } from '@waha/apps/app_sdk/AppConsumer';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import { JobLoggerWrapper } from '@waha/apps/app_sdk/JobLoggerWrapper';
@@ -36,9 +36,11 @@ import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { EnsureSeconds } from '@waha/utils/timehelper';
 import { CHATWOOT_MESSAGE_CALENDAR_THRESHOLD_SECONDS } from '@waha/apps/chatwoot/env';
 import {
-  ChatWootAppConfig,
   ChatWootConfig,
+  ChatWootOutgoingMode,
 } from '@waha/apps/chatwoot/dto/config.dto';
+import { clearContent } from '@waha/apps/chatwoot/consumers/utils';
+import { SetExternalEcho } from '@waha/apps/chatwoot/api/webhook.guards';
 
 export function ListenEventsForChatWoot(config: ChatWootConfig) {
   const events = [
@@ -51,7 +53,8 @@ export function ListenEventsForChatWoot(config: ChatWootConfig) {
     WAHAEvents.CALL_ACCEPTED,
     WAHAEvents.CALL_REJECTED,
   ];
-  if (config.conversations.markAsRead) {
+  const conversations = config.conversations;
+  if (conversations.markAsRead || conversations.syncMessageStatus) {
     events.push(WAHAEvents.MESSAGE_ACK);
   }
   return events;
@@ -234,6 +237,7 @@ export abstract class MessageBaseHandler<
     protected session: WAHASessionAPI,
     protected l: Locale,
     protected waha: WAHASelf,
+    protected outgoingMode: ChatWootOutgoingMode,
   ) {}
 
   protected abstract getMessage(
@@ -319,6 +323,7 @@ export abstract class MessageBaseHandler<
       this.session,
       EngineHelper.ChatID(payload as any),
       this.l,
+      EngineHelper.PhoneNumber(payload as any),
     );
     const conversation = await this.repo.ConversationByContact(contactInfo);
     this.info.onConversationId(conversation.conversationId);
@@ -329,8 +334,27 @@ export abstract class MessageBaseHandler<
       `Created message as '${message.message_type}' from WhatsApp: ${response.id}`,
     );
     await this.saveMapping(response, payload);
+
+    // Best effort: the message is already mapped, a retry would skip it and never run the hook again
+    await this.afterMessageCreated(payload, conversation).catch((err) => {
+      const reason = err instanceof Error ? err.message : String(err);
+      this.logger.warn(
+        `Error after creating message in conversation.id: ${conversation.conversationId}: ${reason}`,
+      );
+    });
+
+    // Clear attachments content to avoid saving it in the task result
+    message.attachments = clearContent(message.attachments);
     return message;
   }
+
+  /**
+   * Runs after the message is created in ChatWoot and mapped
+   */
+  protected async afterMessageCreated(
+    payload: Payload,
+    conversation: Conversation,
+  ): Promise<void> {}
 
   private async saveMapping(
     chatwootMessage: generic_id & message,
@@ -347,7 +371,7 @@ export abstract class MessageBaseHandler<
       chat_id: toCusFormat(key.remoteJid),
       message_id: key.id,
       from_me: key.fromMe,
-      participant: null,
+      participant: isJidGroup(key.remoteJid) ? key.participant : null,
     };
     await this.mappingService.map(chatwoot, whatsapp, 1);
     return;
@@ -359,21 +383,39 @@ export abstract class MessageBaseHandler<
     const message = await this.getMessage(payload);
     let content = message.content;
 
+    const chatId = EngineHelper.ChatID(payload);
+    const manyParticipants = isJidGroup(chatId) || isJidBroadcast(chatId);
+
+    let tag: string | undefined;
+    if (payload.fromMe && manyParticipants) {
+      // My member tag in that group (if any)
+      const myTag: any = await this.session
+        .getMyGroupParticipantTag(chatId)
+        .catch(() => null);
+      tag = myTag?.tag || undefined;
+    }
+
     // Format the content if the message from me
-    if (payload.fromMe && this.shouldAddFromTag) {
-      if (payload.source === MessageSource.APP) {
-        const key = TKey.MESSAGE_FROM_WHATSAPP;
-        content = this.l.key(key).render({ text: content });
-      } else if (payload.source === MessageSource.API) {
-        const key = TKey.MESSAGE_FROM_API;
-        content = this.l.key(key).render({ text: content });
+    if (payload.fromMe) {
+      if (this.shouldAddFromTag) {
+        // Live messages - "Sent from / my tag / text"
+        if (payload.source === MessageSource.APP) {
+          const key = TKey.MESSAGE_FROM_WHATSAPP;
+          content = this.l.key(key).render({ text: content, tag: tag });
+        } else if (payload.source === MessageSource.API) {
+          const key = TKey.MESSAGE_FROM_API;
+          content = this.l.key(key).render({ text: content, tag: tag });
+        }
+      } else if (manyParticipants) {
+        // History pull - just "my tag / text", no "Sent from" (we don't know where actually from)
+        content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE_FROM_ME).render({
+          text: content,
+          tag: tag,
+        });
       }
     }
 
-    const chatId = EngineHelper.ChatID(payload);
-
     // Add participant name to group messages
-    const manyParticipants = isJidGroup(chatId) || isJidBroadcast(chatId);
     if (!payload.fromMe && manyParticipants) {
       const key = parseMessageIdSerialized(payload.id, true);
       let participant = toCusFormat(
@@ -381,12 +423,17 @@ export abstract class MessageBaseHandler<
       );
       const contact: any = await this.session.getContact(participant);
       const name = contact?.name || contact?.pushName || contact?.pushname;
+      // Do not block the message on member tag
+      const memberTag: any = await this.session
+        .getGroupParticipantTag(chatId, participant)
+        .catch(() => null);
       if (name) {
         participant = `${name} (${participant})`;
       }
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
         participant: participant,
+        tag: memberTag?.tag || undefined,
       });
     }
     const replyTo = await this.getReplyToChatWootMessageID(payload).catch(
@@ -398,10 +445,35 @@ export abstract class MessageBaseHandler<
       },
     );
 
-    const private_ = message.private ?? payload.fromMe;
-    const type = private_ ? MessageType.OUTGOING : MessageType.INCOMING;
+    // Send the message as a private note or as a regular message?
+    let private_ = message.private;
+    if (private_ === undefined) {
+      switch (this.outgoingMode) {
+        case ChatWootOutgoingMode.MESSAGE:
+          // Regular outgoing message, not a note
+          private_ = false;
+          break;
+        case ChatWootOutgoingMode.PRIVATE_NOTE:
+        default: // no value - old config, treat it as PRIVATE_NOTE
+          // Mark my messages as private notes
+          private_ = Boolean(payload.fromMe);
+          break;
+      }
+    }
+
+    // Send the message as incoming or outgoing?
+    let type: MessageType = MessageType.INCOMING;
+    if (payload.fromMe) {
+      // Any message from me is outgoing, private or not
+      type = MessageType.OUTGOING;
+    }
+    if (private_) {
+      // Private notes can only be sent as outgoing messages
+      type = MessageType.OUTGOING;
+    }
+
     content = this.finalizeContent(content, payload);
-    return {
+    const body: conversation_message_create = {
       content: content,
       message_type: type,
       private: private_,
@@ -410,6 +482,10 @@ export abstract class MessageBaseHandler<
         in_reply_to: replyTo,
       },
     };
+    if (payload.fromMe) {
+      SetExternalEcho(body);
+    }
+    return body;
   }
 
   async getReplyToChatWootMessageID(

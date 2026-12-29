@@ -20,6 +20,8 @@ export const promiseTimeout = function (
   ms: number,
   promise: Promise<any>,
 ): Promise<any> {
+  // the promise may reject after the timeout already won the race - do not treat it as unhandled
+  promise?.catch?.(() => undefined);
   let timer: NodeJS.Timeout;
   return Promise.race([
     promise,
@@ -52,4 +54,52 @@ export async function waitUntil(
     result = await condition();
   }
   return result;
+}
+
+/**
+ * Handle setTimeout 32-bit overflow
+ */
+export class LongTimeout {
+  private static readonly MAX_DELAY = 2_147_483_647; // ~24.8 days
+
+  private timeout?: ReturnType<typeof setTimeout>;
+  private unrefed: boolean = false;
+
+  constructor(
+    private callback: () => void,
+    delayMs: number,
+  ) {
+    this.schedule(delayMs);
+  }
+
+  private schedule(delayMs: number) {
+    if (delayMs > LongTimeout.MAX_DELAY) {
+      this.timeout = setTimeout(
+        () => this.schedule(delayMs - LongTimeout.MAX_DELAY),
+        LongTimeout.MAX_DELAY,
+      );
+    } else {
+      this.timeout = setTimeout(this.callback, delayMs);
+    }
+    if (this.unrefed) {
+      this.timeout.unref?.();
+    }
+  }
+
+  /**
+   * Do not keep the process alive just for this timer
+   */
+  unref(): LongTimeout {
+    this.unrefed = true;
+    this.timeout?.unref?.();
+    return this;
+  }
+
+  clear() {
+    clearTimeout(this.timeout);
+  }
+}
+
+export function setLongTimeout(callback: () => void, delayMs: number) {
+  return new LongTimeout(callback, delayMs);
 }

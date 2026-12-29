@@ -114,7 +114,14 @@ export class SqlKVRepository<Entity> {
   }
 
   async getCount(): Promise<number> {
-    const query = this.select().count({ count: 'id' });
+    // DO NOT `this.select().count(...)`
+    // It renders `select "table_name".*, count("id") as "count" from "table_name"`
+    // PostgreSQL rejects that with 42803 `column "table_name.id" must appear in the GROUP BY clause`
+    //
+    // DO `this.knex.count(...).from(...)`
+    // It renders `select count("id") as "count" from "table_name"`
+    // Works in PostgreSQL and SQLite
+    const query = this.knex.count({ count: 'id' }).from(this.table);
     const row = await query.first();
     if (!row) {
       return 0;
@@ -210,8 +217,12 @@ export class SqlKVRepository<Entity> {
   /**
    * SQL helpers
    */
+  public getKnex(): Knex {
+    return this.knex;
+  }
+
   public select() {
-    return this.knex.select().from(this.table);
+    return this.knex.select(`${this.table}.*`).from(this.table);
   }
 
   protected delete() {
@@ -219,7 +230,11 @@ export class SqlKVRepository<Entity> {
   }
 
   public pagination(query: any, pagination?: PaginationParams) {
-    const paginator = new this.Paginator(pagination, this.jsonQuery);
+    const paginator = new this.Paginator(
+      pagination,
+      this.jsonQuery,
+      this.table,
+    );
     return paginator.apply(query);
   }
 
@@ -234,7 +249,7 @@ export class SqlKVRepository<Entity> {
     return JSON.stringify(data);
   }
 
-  protected parse(row: any) {
+  public parse(row: any) {
     return JSON.parse(row.data);
   }
 

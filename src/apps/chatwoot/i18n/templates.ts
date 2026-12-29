@@ -28,6 +28,7 @@ export enum TKey {
   MESSAGE_REMOVED_IN_WHATSAPP = 'message.removed.in.whatsapp',
   MESSAGE_EDITED_IN_WHATSAPP = 'message.edited.in.whatsapp',
   WHATSAPP_GROUP_MESSAGE = 'whatsapp.group.message',
+  WHATSAPP_GROUP_MESSAGE_FROM_ME = 'whatsapp.group.message.from.me',
   WHATSAPP_REACTION_ADDED = 'whatsapp.reaction.added',
   WHATSAPP_REACTION_REMOVED = 'whatsapp.reaction.removed',
 
@@ -54,6 +55,7 @@ export enum TKey {
   WA_TO_CW_MESSAGE_POLL = 'whatsapp.to.chatwoot.message.poll',
   WA_TO_CW_MESSAGE_EVENT = 'whatsapp.to.chatwoot.message.event',
   WA_TO_CW_MESSAGE_PIX = 'whatsapp.to.chatwoot.message.pix',
+  WA_TO_CW_MESSAGE_STATUS_REPLY = 'whatsapp.to.chatwoot.message.status.reply',
   WA_TO_CW_MESSAGE_UNSUPPORTED = 'whatsapp.to.chatwoot.message.unsupported',
   WA_TO_CW_MESSAGE_FACEBOOK_AD = 'whatsapp.to.chatwoot.message.facebook.ad',
   WA_TO_CW_MESSAGE_LIST = 'whatsapp.to.chatwoot.message.list',
@@ -141,11 +143,16 @@ export type TemplatePayloads = {
   [TKey.LOCALE_NAME]: void;
   [TKey.APP_INBOX_CONTACT_NAME]: void;
   [TKey.APP_INBOX_CONTACT_AVATAR_URL]: void;
-  [TKey.MESSAGE_FROM_WHATSAPP]: { text: string };
-  [TKey.MESSAGE_FROM_API]: { text: string };
+  [TKey.MESSAGE_FROM_WHATSAPP]: { text: string; tag?: string };
+  [TKey.MESSAGE_FROM_API]: { text: string; tag?: string };
   [TKey.MESSAGE_REMOVED_IN_WHATSAPP]: void;
   [TKey.MESSAGE_EDITED_IN_WHATSAPP]: { text: string };
-  [TKey.WHATSAPP_GROUP_MESSAGE]: { text: string; participant: string };
+  [TKey.WHATSAPP_GROUP_MESSAGE]: {
+    text: string;
+    participant: string;
+    tag?: string;
+  };
+  [TKey.WHATSAPP_GROUP_MESSAGE_FROM_ME]: { text: string; tag?: string };
   [TKey.WHATSAPP_REACTION_ADDED]: { emoji: string };
   [TKey.WHATSAPP_REACTION_REMOVED]: void;
   [TKey.WHATSAPP_MESSAGE_SENDING_ERROR]: void;
@@ -188,6 +195,11 @@ export type TemplatePayloads = {
     payload: WAMessage;
     message: proto.Message | null;
     pixData: PixTemplatePayload;
+  };
+  [TKey.WA_TO_CW_MESSAGE_STATUS_REPLY]: {
+    type: string;
+    quotedText?: string;
+    content: string;
   };
   [TKey.WA_TO_CW_MESSAGE_UNSUPPORTED]: { details: Link };
   [TKey.WA_TO_CW_MESSAGE_FACEBOOK_AD]: {

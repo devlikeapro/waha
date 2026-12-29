@@ -1,12 +1,12 @@
 {
   "waha": {
     "gows": {
-      "repo": "devlikeapro/gows",
-      "ref": "v1.0.32"
+      "repo": "devlikeapro/gows-plus",
+      "ref": "v1.0.50"
     },
     "dashboard": {
       "repo": "devlikeapro/dashboard",
-      "ref": "0cf1cb04fcfc878aade2b3c4f85f25f10ed0384f"
+      "ref": "32e0fe93dced3675ad01ccf7f0abe3e3bda44ef6"
     }
   }
 }

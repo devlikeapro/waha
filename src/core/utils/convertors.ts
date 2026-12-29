@@ -9,6 +9,17 @@ import {
 import { SendSeenRequest } from '@waha/structures/chatting.dto';
 import { WAMessageAck } from '@waha/structures/enums.dto';
 
+/**
+ * All message ids from the request - messageIds and the deprecated messageId
+ */
+export function SendSeenMessageIds(request: SendSeenRequest): string[] {
+  const ids = [...(request.messageIds || [])];
+  if (request.messageId) {
+    ids.push(request.messageId);
+  }
+  return ids;
+}
+
 export function ExtractMessageKeysForRead(
   request: SendSeenRequest,
 ): WAMessageKey[] {
@@ -17,12 +28,8 @@ export function ExtractMessageKeysForRead(
     remoteJid: jid,
     participant: request.participant,
   };
-  const ids = request.messageIds || [];
-  if (request.messageId) {
-    ids.push(request.messageId);
-  }
   const keys: WAMessageKey[] = [];
-  for (const messageId of ids) {
+  for (const messageId of SendSeenMessageIds(request)) {
     const parsed = parseMessageIdSerialized(messageId, false);
     if (parsed.fromMe) {
       continue;
@@ -52,11 +59,12 @@ export function MessagesForRead(
   query: GetChatMessagesQuery;
   filter: GetChatMessagesFilter;
 } {
-  const limit = request.messages || isJidGroup(chatId) ? 100 : 30;
+  const limit = request.messages ?? (isJidGroup(chatId) ? 100 : 30);
   const query: GetChatMessagesQuery = {
     offset: 0,
     limit: limit,
     downloadMedia: false,
+    merge: true,
   };
   const afterMs = Date.now() - daysToMs(request.days);
   const after = Math.floor(afterMs / 1000);

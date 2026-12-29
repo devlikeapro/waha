@@ -57,11 +57,17 @@ job.scheduled.error.header: شیڈول کردہ کام انجام دینے می�
 
 message.from.whatsapp: |-
   *📱 واٹس ایپ سے بھیجا گیا*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
 message.from.api: |-
   *📱 API کے ذریعے بھیجا گیا*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
@@ -75,7 +81,17 @@ message.edited.in.whatsapp: |-
 
 whatsapp.group.message: |-
   👥 *{{{participant}}}*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
+  {{{text}}}
+
+whatsapp.group.message.from.me: |-
+  {{#tag}}
+  `{{{tag}}}`
+
+  {{/tag}}
   {{{text}}}
 
 whatsapp.reaction.added: |-
@@ -177,7 +193,7 @@ cli.cmd.contacts.description: |-
   👤 ہم وقت سازی شروع کرنے کے لیے `contacts pull` چلائیں یا پیش رفت دیکھنے کے لیے `contacts status` چلائیں۔
 
 cli.cmd.contacts.action.description: |-
-  `start` سے روابط نکالنا شروع کریں یا `status` سے فعال کام چیک کریں۔
+  `pull` سے روابط نکالنا شروع کریں یا `status` سے فعال کام چیک کریں۔
 
 cli.cmd.contacts.pull.description: |-
   واٹس ایپ روابط کو اس انبکس میں لانا شروع کریں۔
@@ -192,7 +208,10 @@ cli.cmd.contacts.pull.option.delay-batch: |-
   رابطوں کے بیچوں کے درمیان وقفہ۔
 
 cli.cmd.contacts.pull.option.avatar: |-
-  یہ منتخب کریں کہ رابطوں کے اوتار کس طرح نکالے جائیں: `skip`, `if-missing`, یا `update`.
+  اوتار کیسے نکالے جائیں: `if-missing` - صرف ان رابطوں کے لیے جن کا اوتار نہیں، `update` - ہر رابطے کے لیے تازہ کریں۔ یہ آپشن دیے بغیر اوتار نہیں نکالے جاتے۔
+
+cli.cmd.contacts.pull.option.update-names: |-
+  موجودہ رابطوں کے نام کیسے اپ ڈیٹ کیے جائیں: `no` - ناموں کو نہ چھیڑیں، صرف نئے رابطوں کو نام ملتا ہے (فون بک، push name یا فون نمبر)۔ `if-raw` - ہاتھ سے رکھے نام برقرار رکھیں، عارضی نام (فون نمبر، push name) فون بک سے حل کریں۔ `always` - فون بک ہی معتبر ذریعہ ہے، کوئی بھی نام بدل دیں۔
 
 cli.cmd.contacts.pull.option.groups: |-
   واٹس ایپ گروپ روابط کو ہم وقت سازی میں شامل کریں۔
@@ -245,32 +264,22 @@ cli.help.globalOptions.title: |-
   **عالمی اختیارات:**
 
 task.contacts.status: |-
-  👤 رابطے نکالنا: **{{state}}**
-  - ✅ کامیابی: {{{progress.ok}}} روابط
-  - ⚪ چھوڑے گئے: {{{progress.skipped}}} روابط
-  - ⚠️ غلطیاں: {{{progress.errors}}} روابط
+  👤 رابطے: **{{state}}**
+  - 🆕 بنائے گئے: {{{progress.created}}} رابطے
+  - 🔄 اپ ڈیٹ: {{{progress.updated}}} رابطے
+  - 🏷️ نام تبدیل: {{{progress.renamed}}} رابطے
+  - ⚪ چھوڑے گئے: {{{progress.skipped}}} رابطے
+  - 🔴 خرابیاں: {{{progress.errors}}} رابطے
+  - 🖼️ اوتار اپ ڈیٹ: {{{progress.avatar.updated}}} رابطے
 
-  {{#job}}
-  ⌛ ٹائم لائن:
-  - قطار میں: {{{timestamp}}}
-  {{#processedOn}}
-  - آغاز: {{{processedOn}}}
-  {{/processedOn}}
-  {{#finishedOn}}
-  - اختتام: {{{finishedOn}}}
-  {{/finishedOn}}
-  {{/job}}
-
-  {{#error}}
   تفصیلات:
   [{{{details.text}}}]({{{details.url}}})
-  {{/error}}
 
 task.contacts.started: |-
   روابط نکالے جا رہے ہیں...
 
 task.contacts.progress: |-
-  رابطے نکالنا: ✅ {{progress.ok}}، ⚪ {{progress.skipped}}، ⚠️ {{progress.errors}}
+  👤⏳ رابطے: 🆕 {{progress.created}}، 🔄 {{progress.updated}}، 🏷️ {{progress.renamed}}، ⚪ {{progress.skipped}}، 🔴 {{progress.errors}}، 🖼️ {{progress.avatar.updated}}
 
 app.help.reminder: |-
   دستیاب کمانڈز کی فہرست حاصل کرنے کے لیے **help** بھیجیں۔
@@ -324,6 +333,8 @@ waha.new.version.available: |-
   نیا ورژن: **{{{newVersion}}}**
 
   👉 [**🆕 تبدیلیوں کی فہرست**]({{{changelogUrl}}}) میں نیا کیا ہے دیکھیں
+
+  _ان اطلاعات کو بند کرنے کے لیے بھیجیں_ `queue stop check.version`
 
 waha.core.version.used: |-
   ❤️ **WAHA کی حمایت کریں!**
@@ -487,6 +498,15 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX کاپی اور پیسٹ بھیج دیا گیا**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.status.reply: |-
+  📣 **WhatsApp اسٹیٹس کا جواب**
+  🏷️ **قسم:** {{type}}
+  {{#quotedText}}
+  📝 **اسٹیٹس کا متن:** {{quotedText}}
+  {{/quotedText}}
+
+  {{content}}
+
 whatsapp.to.chatwoot.message.unsupported: |-
   ⚠️ **اس قسم کا پیغام اس انبکس میں معاونت یافتہ نہیں ہے۔**
   📱 اسے دیکھنے کے لیے براہ کرم **WhatsApp** کھولیں۔
@@ -582,9 +602,8 @@ cli.cmd.messages.pull.option.broadcast:
   تاریخ کھینچتے وقت نشریاتی فہرستیں شامل کریں۔
 cli.cmd.messages.pull.option.media:
   تاریخ کھینچتے وقت میڈیا (تصاویر، ویڈیوز، فائلیں) ڈاؤن لوڈ کریں۔
-cli.cmd.messages.pull.option.pause:
-  پیغامات کھینچنے کے کام کو معطل حالت میں قطار میں ڈالیں اور مکمل ہونے تک نئے
-  WhatsApp پیغامات کی پروسیسنگ روک دیں۔
+cli.cmd.messages.pull.option.pause: |-
+  کھینچنے کے دوران ان باکس اور WhatsApp کی قطاروں کو معطل کرتا ہے، تاکہ مکمل ہونے تک کوئی نیا پیغام پراسیس نہ ہو۔
 cli.cmd.messages.pull.option.resolve-conversations:
   تمام تاریخی پیغامات کے پراسیس ہونے کے بعد گفتگوؤں کو حل شدہ کے طور پر نشان زد
   کرتا ہے۔
@@ -593,9 +612,11 @@ cli.cmd.messages.pull.error.pause-no-queue:
   فعال ہے۔
 cli.cmd.queue.description: قطاروں کا انتظام کریں۔
 cli.cmd.queue.summary: قطاروں پر کارروائیاں انجام دیں۔
-cli.cmd.queue.action.description: کوئی کارروائی منتخب کریں۔
+cli.cmd.queue.action.description: |-
+  `status` سے قطاروں کی حالت دیکھیں، `start` سے دوبارہ شروع کریں یا `stop` سے معطل کریں۔
 cli.cmd.queue.status.description: قطار کی حالت دکھائیں۔
-cli.cmd.queue.argument.name: 'قطار کا نام: `inbox` یا `whatsapp` (اختیاری)।'
+cli.cmd.queue.argument.name: |-
+  قطار گروپ (`inbox` یا `whatsapp`) یا کسی مخصوص قطار کا نام۔ طے شدہ: تمام قطاریں۔
 cli.cmd.queue.start.description: نام کے ذریعے قطار شروع کریں۔
 cli.cmd.queue.stop.description: نام کے ذریعے قطار روکیں۔
 cli.cmd.queue.paused:
@@ -633,9 +654,8 @@ cli.cmd.contacts.pull.option.progress:
   ہر N رابطوں پر پیش رفت بتائیں۔ رپورٹ بند کرنے کے لیے 0 مقرر کریں۔
 cli.cmd.contacts.pull.option.lids:
   WhatsApp LID (گمنام) رابطوں کو ہم آہنگی میں شامل کریں۔
-task.contacts.completed:
-  👤✅ رابطے مکمل → 🆕 {{progress.created}}, 🔄 {{progress.updated}}, ⚪
-  {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
+task.contacts.completed: |-
+  👤✅ رابطے مکمل → 🆕 {{progress.created}}، 🔄 {{progress.updated}}، 🏷️ {{progress.renamed}}، ⚪ {{progress.skipped}}، 🔴 {{progress.errors}}، 🖼️ {{progress.avatar.updated}}
 task.messages.started:
   ⏳ پیغامات کھینچے جا رہے ہیں 💬 {{{chat}}} ⏱️ {{{period}}}...
 task.messages.details: مزید تفصیلات کے لیے "{{{prefix}}}messages status" بھیجیں۔

@@ -1,12 +1,13 @@
-import ChatwootClient, { contact_conversations } from '@figuro/chatwoot-sdk';
+import ChatwootClient, {
+  contact_conversations,
+} from '@devlikeapro/chatwoot-sdk';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';
 import {
   ChatWootAPIConfig,
   ChatWootInboxAPI,
 } from '@waha/apps/chatwoot/client/interfaces';
-import type { conversation } from '@figuro/chatwoot-sdk/dist/models/conversation';
+import type { conversation } from '@devlikeapro/chatwoot-sdk/dist/models/conversation';
 import { ConversationSelector } from '@waha/apps/chatwoot/services/ConversationSelector';
-import { ChatWootInboxNewAPI } from '@waha/apps/chatwoot/client/ChatWootInboxNewAPI';
 
 export type ConversationResult = Pick<conversation, 'id' | 'account_id'>;
 
@@ -61,11 +62,11 @@ export class ConversationService {
 
   async markAsRead(conversationId: number, sourceId: string): Promise<void> {
     try {
-      const inboxNewAPI = new ChatWootInboxNewAPI(
-        this.config.url,
-        this.config.inboxIdentifier,
-      );
-      await inboxNewAPI.updateLastSeen(sourceId, conversationId);
+      await this.inboxAPI.conversations.updateLastSeen({
+        inboxIdentifier: this.config.inboxIdentifier,
+        contactIdentifier: sourceId,
+        conversationId: conversationId,
+      });
       this.logger.info(
         `Marked conversation.id: ${conversationId} as read in inbox: ${this.config.inboxIdentifier} for contact: ${sourceId}`,
       );
@@ -76,6 +77,20 @@ export class ConversationService {
       );
       throw error;
     }
+  }
+
+  /**
+   * Marks the conversation as seen by the agent - clears its unread count.
+   * markAsRead only moves the contact's last seen.
+   */
+  async markAsSeenByAgent(conversationId: number): Promise<void> {
+    await this.accountAPI.conversations.updateLastSeen({
+      accountId: this.config.accountId,
+      conversationId: conversationId,
+    });
+    this.logger.info(
+      `Marked conversation.id: ${conversationId} as seen by the agent`,
+    );
   }
 
   async resolve(conversationId: number): Promise<any> {

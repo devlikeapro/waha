@@ -53,14 +53,8 @@ Assuming you have installed [Docker](https://docs.docker.com/get-docker/), let's
 docker pull devlikeapro/waha
 ```
 
-
-```bash
-docker login -u devlikeapro -p {KEY}
-docker pull devlikeapro/waha-plus
-docker logout
-```
-
-Read more about how to get `PASSWORD` for [**➕ WAHA Plus**](https://waha.devlike.pro/docs/how-to/waha-plus/)
+Looking for **WAHA Plus**? It's now part of the main `devlikeapro/waha` image - all Plus features are included.
+Read more: [WAHA 2026.6 - Plus is now Core](https://waha.devlike.pro/blog/waha-2026-6/)
 
 ### 2. Run WhatsApp HTTP API
 
@@ -98,7 +92,7 @@ The example payload:
 ```
 
 
-By using the request with `name` values you can start multiple session (WhatsApp accounts) inside the single docker container in Plus
+By using the request with different `name` values you can start multiple sessions (WhatsApp accounts) inside the single docker container.
 
 
 ### 4. Get and scan QR
@@ -147,7 +141,18 @@ curl -d "{\"chatId\": \"${PHONE}@c.us\", \"text\": \"Hello from WhatsApp HTTP AP
 ## Start the project
 1. Clone the repository
 2. Make sure you're using node>=22 (check [.nvmrc](/.nvmrc) to get the version)
-3. Run the following commands:
+3. Install the **whatsapp-rust-bridge prerequisites**:
+ ```bash
+# Bun runtime used by whatsapp-rust-bridge prepare scripts
+curl -fsSL https://bun.sh/install | bash -s -- bun-v1.3.9
+
+# Rust nightly toolchain used for whatsapp-rust-bridge
+curl -fsSL https://sh.rustup.rs | bash -s -- -y --default-toolchain nightly-2026-01-30
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack --vers 0.14.0 --locked
+```
+
+4. Run the following commands:
 ```bash
 # Install dependencies
 yarn install

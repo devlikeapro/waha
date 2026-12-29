@@ -1,4 +1,4 @@
-import { conversation_message_create } from '@figuro/chatwoot-sdk/dist/models/conversation_message_create';
+import { conversation_message_create } from '@devlikeapro/chatwoot-sdk/dist/models/conversation_message_create';
 import { SendAttachment } from '@waha/apps/chatwoot/client/types';
 
 export function AttachmentFromBuffer(

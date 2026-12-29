@@ -86,7 +86,7 @@ export class WAMessage extends WAMessageBase {
       'Use `media.url` instead! The URL for the media in the message if any',
     deprecated: true,
     example:
-      'http://localhost:3000/api/files/false_11111111111@c.us_AAAAAAAAAAAAAAAAAAAA.oga',
+      'http://localhost:3000/api/files/false_111111111111111@lid_AAAAAAAAAAAAAAAAAAAA.oga',
   })
   mediaUrl: string;
 
@@ -119,6 +119,13 @@ export class WAMessage extends WAMessageBase {
 
   replyTo?: ReplyToMessage;
 
+  @ApiProperty({
+    description:
+      'Status posted to a group (Group Status), not a regular group message',
+    example: false,
+  })
+  isGroupStatus?: boolean;
+
   /** Returns message in a raw format */
   @ApiProperty({
     description:
@@ -136,7 +143,7 @@ export class WAReaction {
 
   @ApiProperty({
     description: 'Message ID for the message to react to',
-    example: 'false_11111111111@c.us_AAAAAAAAAAAAAAAAAAAA',
+    example: 'false_111111111111111@lid_AAAAAAAAAAAAAAAAAAAA',
   })
   messageId: string;
 }
@@ -147,4 +154,11 @@ export class WAMessageReaction extends WAMessageBase {
       'Reaction to the message. Either the reaction (emoji) or empty string to remove the reaction',
   })
   reaction: WAReaction;
+
+  /** Returns reaction message in a raw format */
+  @ApiProperty({
+    description:
+      'Reaction message in a raw format that we get from WhatsApp. May be changed anytime, use it with caution! It depends a lot on the underlying backend.',
+  })
+  _data?: any;
 }

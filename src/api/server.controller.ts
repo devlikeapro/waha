@@ -42,7 +42,7 @@ export class ServerController {
 
   @Get('version')
   @ApiOperation({ summary: 'Get the version of the server' })
-  @CheckPolicies(CanServer(Action.Read))
+  @CheckPolicies(CanServer(Action.Retrieve))
   get(): WAHAEnvironment {
     return VERSION;
   }
@@ -76,7 +76,7 @@ export class ServerController {
 
   @Get('status')
   @ApiOperation({ summary: 'Get the server status' })
-  @CheckPolicies(CanServer(Action.Read))
+  @CheckPolicies(CanServer(Action.Retrieve))
   async status(): Promise<ServerStatusResponse> {
     const now = Date.now();
     const uptime = Math.floor(process.uptime() * 1000);
@@ -112,7 +112,12 @@ export class ServerController {
       this.logger.log(`Gracefully stopping the server in ${timeout}ms`);
       setTimeout(async () => {
         this.logger.log('Gracefully closing the application...');
-        process.kill(process.pid, 'SIGTERM');
+        if (process.platform === 'win32') {
+          // Windows has no real SIGTERM (process.kill kills at once), so emit the event to run shutdown hooks.
+          process.emit('SIGTERM', 'SIGTERM');
+        } else {
+          process.kill(process.pid, 'SIGTERM');
+        }
         await sleep(10_000);
         process.exit(0);
       }, timeout);

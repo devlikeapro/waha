@@ -1,4 +1,4 @@
-import { conversation_message_create } from '@figuro/chatwoot-sdk';
+import { conversation_message_create } from '@devlikeapro/chatwoot-sdk';
 import { Processor } from '@nestjs/bullmq';
 import { JOB_CONCURRENCY } from '@waha/apps/app_sdk/constants';
 import { ILogger } from '@waha/apps/app_sdk/ILogger';

@@ -39,8 +39,29 @@ export class MessageMappingService {
         );
       await trx.commit();
       return whatsapp + chatwoot;
-    } finally {
+    } catch (e) {
+      await trx.rollback();
+      throw e;
+    }
+  }
+
+  /**
+   * Deletes all stored messages and mappings for the app.
+   */
+  async purge(): Promise<number> {
+    const trx = await this.knex.transaction();
+    try {
+      const mappings =
+        await this.messageMappingRepository.deleteAllWithTrx(trx);
+      const chatwoot =
+        await this.chatwootMessageRepository.deleteAllWithTrx(trx);
+      const whatsapp =
+        await this.whatsAppMessageRepository.deleteAllWithTrx(trx);
       await trx.commit();
+      return mappings + chatwoot + whatsapp;
+    } catch (e) {
+      await trx.rollback();
+      throw e;
     }
   }
 
@@ -106,11 +127,11 @@ export class MessageMappingService {
     }
     const mappings = [];
     for (const message of messages) {
-      const mapping =
-        await this.messageMappingRepository.getByChatwootMessageId(message.id);
-      if (mapping) {
-        mappings.push(mapping);
-      }
+      const parts =
+        await this.messageMappingRepository.getAllByChatwootMessageId(
+          message.id,
+        );
+      mappings.push(...parts);
     }
     const whatsapp = [];
     for (const mapping of mappings) {

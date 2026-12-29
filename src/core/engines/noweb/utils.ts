@@ -1,5 +1,25 @@
-import type { proto } from '@adiwajshing/baileys';
+import type { proto, WAMessageKey } from '@adiwajshing/baileys';
+import { toCusFormat } from '@waha/core/utils/jids';
 import esm from '@waha/vendor/esm';
+
+/**
+ * Build WAHA message id from engine one
+ * {id: "AAA", remoteJid: "11111111111@s.whatsapp.net", "fromMe": false}
+ * false_11111111111@c.us_AA
+ */
+export function buildMessageId({
+  id,
+  remoteJid,
+  fromMe,
+  participant,
+}: WAMessageKey) {
+  const chatId = toCusFormat(remoteJid);
+  const parts = [fromMe || false, chatId, id];
+  if (participant) {
+    parts.push(toCusFormat(participant));
+  }
+  return parts.join('_');
+}
 
 export function extractMediaContent(
   content: any | proto.IMessage | null | undefined,
@@ -11,7 +31,15 @@ export function extractMediaContent(
     content?.videoMessage ||
     content?.audioMessage ||
     content?.ptvMessage ||
-    content?.stickerMessage;
+    content?.stickerMessage ||
+    content?.templateMessage?.hydratedTemplate?.imageMessage ||
+    content?.templateMessage?.hydratedTemplate?.videoMessage ||
+    content?.templateMessage?.interactiveMessageTemplate?.header
+      ?.imageMessage ||
+    content?.templateMessage?.interactiveMessageTemplate?.header
+      ?.videoMessage ||
+    content?.templateMessage?.interactiveMessageTemplate?.header
+      ?.documentMessage;
   if (mediaContent) {
     return mediaContent;
   }
@@ -19,6 +47,27 @@ export function extractMediaContent(
     return extractMediaContent(content.associatedChildMessage.message);
   }
   return null;
+}
+
+/**
+ * Status posted to a group - content comes wrapped in groupStatusMessage(V2)
+ */
+export function isGroupStatusMessage(
+  message: any | proto.IMessage | null | undefined,
+): boolean {
+  if (!message) {
+    return false;
+  }
+  if (message.groupStatusMessageV2?.message) {
+    return true;
+  }
+  if (message.groupStatusMessage?.message) {
+    return true;
+  }
+  if (message.ephemeralMessage?.message) {
+    return isGroupStatusMessage(message.ephemeralMessage.message);
+  }
+  return false;
 }
 
 interface Long {

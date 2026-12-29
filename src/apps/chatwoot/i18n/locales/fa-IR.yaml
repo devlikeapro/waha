@@ -57,11 +57,17 @@ job.scheduled.error.header: اجرای کار زمان‌بندی شده نام�
 
 message.from.whatsapp: |-
   *📱 ارسال شده از واتساپ*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
 message.from.api: |-
   *📱 ارسال شده از طریق API*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
@@ -75,7 +81,17 @@ message.edited.in.whatsapp: |-
 
 whatsapp.group.message: |-
   👥 *{{{participant}}}*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
+  {{{text}}}
+
+whatsapp.group.message.from.me: |-
+  {{#tag}}
+  `{{{tag}}}`
+
+  {{/tag}}
   {{{text}}}
 
 whatsapp.reaction.added: |-
@@ -177,7 +193,7 @@ cli.cmd.contacts.description: |-
   👤 `contacts pull` را اجرا کنید تا همگام‌سازی آغاز شود یا `contacts status` را برای بررسی پیشرفت اجرا کنید.
 
 cli.cmd.contacts.action.description: |-
-  از `start` برای آغاز دریافت مخاطبان یا از `status` برای بررسی کار فعال استفاده کنید.
+  از `pull` برای آغاز دریافت مخاطبان یا از `status` برای بررسی کار فعال استفاده کنید.
 
 cli.cmd.contacts.pull.description: |-
   دریافت مخاطبان واتساپ را به این صندوق ورودی آغاز کنید.
@@ -192,7 +208,10 @@ cli.cmd.contacts.pull.option.delay-batch: |-
   تأخیر بین دسته‌های مخاطبان.
 
 cli.cmd.contacts.pull.option.avatar: |-
-  نحوه دریافت آواتار مخاطبان را انتخاب کنید: `skip`، `if-missing` یا `update`.
+  نحوه دریافت آواتارها: `if-missing` - فقط برای مخاطبان بدون آواتار، `update` - به‌روزرسانی برای همه مخاطبان. بدون این گزینه آواتاری دریافت نمی‌شود.
+
+cli.cmd.contacts.pull.option.update-names: |-
+  نحوه به‌روزرسانی نام مخاطبان موجود: `no` - نام‌ها دست نخورده بمانند، فقط مخاطبان جدید نام می‌گیرند (دفترچه تلفن، push name یا شماره تلفن). `if-raw` - نام‌های دستی حفظ شوند، نام‌های جایگزین (شماره تلفن، push name) از دفترچه تلفن تعیین شوند. `always` - دفترچه تلفن منبع اصلی است، هر نامی جایگزین شود.
 
 cli.cmd.contacts.pull.option.groups: |-
   مخاطبان گروه‌های واتساپ را در همگام‌سازی قرار دهید.
@@ -245,32 +264,22 @@ cli.help.globalOptions.title: |-
   **گزینه‌های عمومی:**
 
 task.contacts.status: |-
-  👤 دریافت مخاطبان: **{{state}}**
-  - ✅ موفق: {{{progress.ok}}} مخاطب
-  - ⚪ نادیده‌گرفته‌شده: {{{progress.skipped}}} مخاطب
-  - ⚠️ خطا: {{{progress.errors}}} مخاطب
+  👤 مخاطبان: **{{state}}**
+  - 🆕 ایجاد شده: {{{progress.created}}} مخاطب
+  - 🔄 به‌روزرسانی شده: {{{progress.updated}}} مخاطب
+  - 🏷️ تغییر نام داده شده: {{{progress.renamed}}} مخاطب
+  - ⚪ رد شده: {{{progress.skipped}}} مخاطب
+  - 🔴 خطاها: {{{progress.errors}}} مخاطب
+  - 🖼️ آواتار به‌روزرسانی شده: {{{progress.avatar.updated}}} مخاطب
 
-  {{#job}}
-  ⌛ جدول زمانی:
-  - در صف: {{{timestamp}}}
-  {{#processedOn}}
-  - زمان شروع: {{{processedOn}}}
-  {{/processedOn}}
-  {{#finishedOn}}
-  - زمان پایان: {{{finishedOn}}}
-  {{/finishedOn}}
-  {{/job}}
-
-  {{#error}}
   جزئیات:
   [{{{details.text}}}]({{{details.url}}})
-  {{/error}}
 
 task.contacts.started: |-
   در حال دریافت مخاطبان...
 
 task.contacts.progress: |-
-  دریافت مخاطبان: ✅ {{progress.ok}}، ⚪ {{progress.skipped}}، ⚠️ {{progress.errors}}
+  👤⏳ مخاطبان: 🆕 {{progress.created}}، 🔄 {{progress.updated}}، 🏷️ {{progress.renamed}}، ⚪ {{progress.skipped}}، 🔴 {{progress.errors}}، 🖼️ {{progress.avatar.updated}}
 
 app.help.reminder: |-
   برای دریافت لیست دستورات موجود، **help** را ارسال کنید.
@@ -324,6 +333,8 @@ waha.new.version.available: |-
   نسخه جدید: **{{{newVersion}}}**
 
   👉 موارد جدید را در [**🆕 تغییرات**]({{{changelogUrl}}}) مشاهده کنید
+
+  _برای غیرفعال کردن این اعلان‌ها، ارسال کنید_ `queue stop check.version`
 
 waha.core.version.used: |-
   ❤️ **از WAHA پشتیبانی کنید!**
@@ -487,6 +498,15 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX کپی و چسباندن ارسال شد**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.status.reply: |-
+  📣 **پاسخ به وضعیت واتساپ**
+  🏷️ **نوع:** {{type}}
+  {{#quotedText}}
+  📝 **متن وضعیت:** {{quotedText}}
+  {{/quotedText}}
+
+  {{content}}
+
 whatsapp.to.chatwoot.message.unsupported: |-
   ⚠️ **این نوع پیام در این صندوق ورودی پشتیبانی نمی‌شود.**
   📱 لطفاً برای مشاهده آن **WhatsApp** را باز کنید.
@@ -585,9 +605,8 @@ cli.cmd.messages.pull.option.broadcast:
 cli.cmd.messages.pull.option.media:
   هنگام دریافت تاریخچه، پیوست‌های رسانه‌ای (تصویر، ویدیو، فایل) را دانلود
   می‌کند.
-cli.cmd.messages.pull.option.pause:
-  کار دریافت پیام‌ها را در حالت توقف در صف قرار می‌دهد و پردازش پیام‌های جدید
-  واتساپ را تا پایان متوقف می‌کند.
+cli.cmd.messages.pull.option.pause: |-
+  صف‌های صندوق ورودی و واتساپ را در حین اجرای دریافت متوقف می‌کند تا پیام جدیدی تا پایان کار پردازش نشود.
 cli.cmd.messages.pull.option.resolve-conversations:
   پس از پردازش تمام پیام‌های تاریخچه، مکالمه‌ها را به‌عنوان حل‌شده علامت‌گذاری
   می‌کند.
@@ -596,9 +615,11 @@ cli.cmd.messages.pull.error.pause-no-queue:
   غیرفعال است.
 cli.cmd.queue.description: مدیریت صف‌ها.
 cli.cmd.queue.summary: اعمال روی صف‌ها را انجام دهید.
-cli.cmd.queue.action.description: یک عمل را انتخاب کنید.
+cli.cmd.queue.action.description: |-
+  `status` برای نمایش وضعیت صف‌ها، `start` برای ادامه و `stop` برای توقف صف‌ها.
 cli.cmd.queue.status.description: وضعیت یک صف را نشان می‌دهد.
-cli.cmd.queue.argument.name: 'نام صف: `inbox` یا `whatsapp` (اختیاری).'
+cli.cmd.queue.argument.name: |-
+  گروه صف (`inbox` یا `whatsapp`) یا نام یک صف مشخص. به‌صورت پیش‌فرض همه صف‌ها.
 cli.cmd.queue.start.description: صف را بر اساس نام شروع کنید.
 cli.cmd.queue.stop.description: صف را بر اساس نام متوقف کنید.
 cli.cmd.queue.paused:
@@ -637,9 +658,8 @@ cli.cmd.contacts.pull.option.progress:
   پیشرفت را هر N مخاطب اعلام می‌کند. مقدار 0 گزارش‌ها را غیرفعال می‌کند.
 cli.cmd.contacts.pull.option.lids:
   مخاطبین ناشناس واتساپ (LID) را در همگام‌سازی وارد می‌کند.
-task.contacts.completed:
-  👤✅ مخاطبین تکمیل شدند → 🆕 {{progress.created}}، 🔄 {{progress.updated}}، ⚪
-  {{progress.skipped}}، 🔴 {{progress.errors}}، 🖼️ {{progress.avatar.updated}}
+task.contacts.completed: |-
+  👤✅ مخاطبین تکمیل شدند → 🆕 {{progress.created}}، 🔄 {{progress.updated}}، 🏷️ {{progress.renamed}}، ⚪ {{progress.skipped}}، 🔴 {{progress.errors}}، 🖼️ {{progress.avatar.updated}}
 task.messages.started: ⏳ در حال دریافت پیام‌ها 💬 {{{chat}}} ⏱️ {{{period}}}...
 task.messages.details:
   برای جزئیات بیشتر "{{{prefix}}}messages status" را ارسال کنید.

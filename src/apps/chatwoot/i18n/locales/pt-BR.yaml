@@ -58,11 +58,17 @@ job.scheduled.error.header: Falha ao executar tarefa agendada
 
 message.from.whatsapp: |-
   *📱 Enviado do WhatsApp*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
 message.from.api: |-
   *📱 Enviado via API*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
   {{{text}}}
 
@@ -76,7 +82,17 @@ message.edited.in.whatsapp: |-
 
 whatsapp.group.message: |-
   👥 *{{{participant}}}*
+  {{#tag}}
+  `{{{tag}}}`
+  {{/tag}}
 
+  {{{text}}}
+
+whatsapp.group.message.from.me: |-
+  {{#tag}}
+  `{{{tag}}}`
+
+  {{/tag}}
   {{{text}}}
 
 whatsapp.reaction.added: |-
@@ -178,7 +194,7 @@ cli.cmd.contacts.description: |-
   👤 Execute `contacts pull` para iniciar uma sincronização ou `contacts status` para acompanhar o progresso.
 
 cli.cmd.contacts.action.description: |-
-  Use `start` para iniciar a busca de contatos ou `status` para conferir o trabalho ativo.
+  Use `pull` para iniciar a busca de contatos ou `status` para conferir o trabalho ativo.
 
 cli.cmd.contacts.pull.description: |-
   Comece a importar contatos do WhatsApp para esta caixa de entrada.
@@ -193,7 +209,10 @@ cli.cmd.contacts.pull.option.delay-batch: |-
   Atraso entre os lotes de contatos.
 
 cli.cmd.contacts.pull.option.avatar: |-
-  Escolha como buscar os avatares dos contatos: `skip`, `if-missing` ou `update`.
+  Como buscar avatares: `if-missing` - apenas para contatos sem avatar, `update` - atualizar para todos os contatos. Sem esta opção, nenhum avatar é buscado.
+
+cli.cmd.contacts.pull.option.update-names: |-
+  Como atualizar os nomes de contatos existentes: `no` - não mexer nos nomes, só contatos novos recebem um (agenda, push name ou número de telefone). `if-raw` - manter nomes definidos manualmente, resolver os genéricos (número de telefone, push name) a partir da agenda. `always` - a agenda é a fonte da verdade, substituir qualquer nome.
 
 cli.cmd.contacts.pull.option.groups: |-
   Incluir contatos de grupo do WhatsApp na sincronização.
@@ -246,32 +265,22 @@ cli.help.globalOptions.title: |-
   **Opções globais:**
 
 task.contacts.status: |-
-  👤 Busca de contatos: **{{state}}**
-  - ✅ Sucesso: {{{progress.ok}}} contatos
+  👤 Contatos: **{{state}}**
+  - 🆕 Criados: {{{progress.created}}} contatos
+  - 🔄 Atualizados: {{{progress.updated}}} contatos
+  - 🏷️ Renomeados: {{{progress.renamed}}} contatos
   - ⚪ Ignorados: {{{progress.skipped}}} contatos
-  - ⚠️ Erros: {{{progress.errors}}} contatos
+  - 🔴 Erros: {{{progress.errors}}} contatos
+  - 🖼️ Avatar atualizado: {{{progress.avatar.updated}}} contatos
 
-  {{#job}}
-  ⌛ Linha do tempo:
-  - Na fila: {{{timestamp}}}
-  {{#processedOn}}
-  - Início: {{{processedOn}}}
-  {{/processedOn}}
-  {{#finishedOn}}
-  - Fim: {{{finishedOn}}}
-  {{/finishedOn}}
-  {{/job}}
-
-  {{#error}}
   Detalhes:
   [{{{details.text}}}]({{{details.url}}})
-  {{/error}}
 
 task.contacts.started: |-
   Buscando contatos...
 
 task.contacts.progress: |-
-  Busca de contatos: ✅ {{progress.ok}}, ⚪ {{progress.skipped}}, ⚠️ {{progress.errors}}
+  👤⏳ Contatos: 🆕 {{progress.created}}, 🔄 {{progress.updated}}, 🏷️ {{progress.renamed}}, ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
 
 app.help.reminder: |-
   Envie **help** para obter a lista de comandos disponíveis.
@@ -325,6 +334,8 @@ waha.new.version.available: |-
   Nova versão: **{{{newVersion}}}**
 
   👉 Confira o que há de novo no [**🆕 Registro de Alterações**]({{{changelogUrl}}})
+
+  _Para desativar essas notificações, envie_ `queue stop check.version`
 
 waha.core.version.used: |-
   ❤️ **Apoie o WAHA!**
@@ -492,6 +503,15 @@ whatsapp.to.chatwoot.message.pix: |-
   💳 **PIX Copia e Cola enviado**
   {{/pixData}}
 
+whatsapp.to.chatwoot.message.status.reply: |-
+  📣 **Resposta a Status do WhatsApp**
+  🏷️ **Tipo:** {{type}}
+  {{#quotedText}}
+  📝 **Texto do Status:** {{quotedText}}
+  {{/quotedText}}
+
+  {{content}}
+
 whatsapp.to.chatwoot.message.unsupported: |-
   ⚠️ **Esse tipo de mensagem não é suportado nesta caixa de entrada.**
   📱 Por favor, abra o **WhatsApp** para visualizá-la.
@@ -591,9 +611,8 @@ cli.cmd.messages.pull.option.broadcast:
   Inclui listas de transmissão ao buscar o histórico.
 cli.cmd.messages.pull.option.media:
   Baixa anexos de mídia (imagens, vídeos, arquivos) ao buscar o histórico.
-cli.cmd.messages.pull.option.pause:
-  Enfileira o trabalho de busca de mensagens em estado pausado, interrompendo o
-  processamento de novos WhatsApp até finalizar.
+cli.cmd.messages.pull.option.pause: |-
+  Pausa as filas da caixa de entrada e do WhatsApp enquanto a busca é executada, para que nenhuma mensagem nova seja processada até ela terminar.
 cli.cmd.messages.pull.option.resolve-conversations:
   Marca as conversas como resolvidas depois que todas as mensagens do histórico
   forem processadas.
@@ -602,9 +621,11 @@ cli.cmd.messages.pull.error.pause-no-queue:
   nesta configuração.
 cli.cmd.queue.description: Gerencie filas.
 cli.cmd.queue.summary: Execute ações nas filas.
-cli.cmd.queue.action.description: Escolha uma ação.
+cli.cmd.queue.action.description: |-
+  `status` para mostrar o estado das filas, `start` para retomá-las ou `stop` para pausá-las.
 cli.cmd.queue.status.description: Mostra o status de uma fila.
-cli.cmd.queue.argument.name: 'Nome da fila: `inbox` ou `whatsapp` (opcional).'
+cli.cmd.queue.argument.name: |-
+  Grupo de filas (`inbox` ou `whatsapp`) ou o nome de uma fila específica. Padrão: todas as filas.
 cli.cmd.queue.start.description: Inicia uma fila pelo nome.
 cli.cmd.queue.stop.description: Para uma fila pelo nome.
 cli.cmd.queue.paused:
@@ -644,10 +665,8 @@ cli.cmd.contacts.pull.option.progress:
   de progresso.
 cli.cmd.contacts.pull.option.lids:
   Inclui contatos LID do WhatsApp (contatos anônimos) na sincronização.
-task.contacts.completed:
-  👤✅ Contatos concluídos → 🆕 {{progress.created}}, 🔄 {{progress.updated}},
-  ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️
-  {{progress.avatar.updated}}
+task.contacts.completed: |-
+  👤✅ Contatos concluídos → 🆕 {{progress.created}}, 🔄 {{progress.updated}}, 🏷️ {{progress.renamed}}, ⚪ {{progress.skipped}}, 🔴 {{progress.errors}}, 🖼️ {{progress.avatar.updated}}
 task.messages.started: ⏳ Buscando mensagens 💬 {{{chat}}} ⏱️ {{{period}}}...
 task.messages.details:
   Envie "{{{prefix}}}messages status" para ver mais detalhes.

@@ -1,7 +1,7 @@
 import { ConversationStatus } from '@waha/apps/chatwoot/client/types';
-import { contact_conversations } from '@figuro/chatwoot-sdk/dist/models/contact_conversations';
+import { contact_conversations } from '@devlikeapro/chatwoot-sdk/dist/models/contact_conversations';
 import * as lodash from 'lodash';
-import type { conversation } from '@figuro/chatwoot-sdk/dist/models/conversation';
+import type { conversation } from '@devlikeapro/chatwoot-sdk/dist/models/conversation';
 
 export enum ConversationSort {
   activity_newest = 'activity_newest',

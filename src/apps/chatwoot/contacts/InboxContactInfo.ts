@@ -1,4 +1,4 @@
-import { public_contact_create_update_payload } from '@figuro/chatwoot-sdk';
+import { public_contact_create_update_payload } from '@devlikeapro/chatwoot-sdk';
 import { ContactInfo } from '@waha/apps/chatwoot/client/ContactConversationService';
 import { AttributeKey, INBOX_CONTACT_CHAT_ID } from '@waha/apps/chatwoot/const';
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
@@ -12,6 +12,30 @@ export class InboxContactInfo implements ContactInfo {
 
   ChatId(): string {
     return INBOX_CONTACT_CHAT_ID;
+  }
+
+  SetFetchedContact(): void {
+    return;
+  }
+
+  async LidId(): Promise<string | null> {
+    return null;
+  }
+
+  async JidId(): Promise<string | null> {
+    return null;
+  }
+
+  async PhoneNumberE164(): Promise<string | null> {
+    return null;
+  }
+
+  async SavedName(): Promise<string | null> {
+    return null;
+  }
+
+  async PushName(): Promise<string | null> {
+    return null;
   }
 
   async AvatarUrl() {
