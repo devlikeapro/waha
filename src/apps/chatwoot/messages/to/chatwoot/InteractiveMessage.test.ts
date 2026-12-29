@@ -216,6 +216,36 @@ describe('InteractiveMessage - pt-BR', () => {
     expect(result.content).toContain('- Terceira');
   });
 
+  it('renders plain AI rich-response text without the interactive header', () => {
+    const unified = {
+      sections: [
+        {
+          view_model: {
+            primitives: [
+              {
+                __typename: 'GenAIMarkdownTextPrimitive',
+                text: 'De nada, Bruno.',
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const result = converter.convert(
+      {} as WAMessage,
+      {
+        richResponseMessage: {
+          unifiedResponse: {
+            data: Buffer.from(JSON.stringify(unified)).toString('base64'),
+          },
+        },
+      } as any,
+    );
+
+    expect(result).not.toBeNull();
+    expect(result.content).toBe('De nada, Bruno.');
+  });
+
   it('leaves Pix payment buttons to PixMessage', () => {
     const result = converter.convert(
       {} as WAMessage,

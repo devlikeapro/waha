@@ -37,6 +37,11 @@ import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { HasMediaWithNoMediaMessage } from '@waha/apps/chatwoot/messages/to/chatwoot/HasMediaWithNoMediaMessage';
 import { Conversation } from '@waha/apps/chatwoot/client/Conversation';
 import { ShouldMarkAsReadOnPhoneReply } from '@waha/apps/chatwoot/consumers/waha/message.any.utils';
+import {
+  botRichCoalescer,
+  botRichKey,
+  isBotChatId,
+} from '@waha/apps/chatwoot/consumers/waha/botRichCoalescer';
 
 @Processor(QueueName.WAHA_MESSAGE_ANY, { concurrency: JOB_CONCURRENCY })
 export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
@@ -125,6 +130,13 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
     converter = new InteractiveMessage(this.l);
     msg = await converter.convert(payload, protoMessage);
     if (msg) {
+      const chatId = EngineHelper.ChatID(payload as any);
+      if (isBotChatId(chatId)) {
+        const messageId = parseMessageIdSerialized(payload.id, true).id;
+        const key = botRichKey(this.job.data.app, chatId, messageId);
+        const coalesced = await botRichCoalescer.joinOriginal(key, msg.content);
+        return { ...msg, content: coalesced.content };
+      }
       return msg;
     }
 

@@ -37,9 +37,15 @@ export class InteractiveMessage implements MessageToChatWootConverter {
       return null;
     }
 
-    const content = this.locale
-      .key(TKey.WA_TO_CW_MESSAGE_INTERACTIVE)
-      .r(interactive);
+    const plainBodyOnly =
+      interactive.body &&
+      !interactive.title &&
+      !interactive.subtitle &&
+      !interactive.footer &&
+      (!interactive.options || interactive.options.length === 0);
+    const content = plainBodyOnly
+      ? interactive.body
+      : this.locale.key(TKey.WA_TO_CW_MESSAGE_INTERACTIVE).r(interactive);
     if (isEmptyString(content)) {
       return null;
     }
