@@ -98,6 +98,13 @@ npm run start
 - Skip it on methods that only throw `NotImplementedByEngineError` /
   `AvailableInPlusVersion`
 
+## Swagger / OpenAPI
+
+- Keep `summary` and `description` short - one plain line, skip `description` if
+  `summary` says it all
+- Do not list supported engines ("Available for GOWS only") - engine support
+  lives in `waha-docs` (`features.md` tables)
+
 ## Request Validation (DTOs)
 
 - No global pipe: every new `@Body()` / `@Query()` endpoint declares
