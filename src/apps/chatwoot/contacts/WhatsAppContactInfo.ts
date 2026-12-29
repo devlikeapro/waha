@@ -7,6 +7,7 @@ import { Channel } from '@waha/structures/channels.dto';
 import { CacheAsync } from '@waha/utils/Cache';
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
 import {
+  isJidBot,
   isJidBroadcast,
   isJidGroup,
   isJidNewsletter,
@@ -253,6 +254,21 @@ class LidContactInfo extends ChatContactInfo {
 }
 
 /**
+ * Bot contact info (Meta AI, etc.) - has no phone number and no LID
+ */
+class BotContactInfo extends JidContactInfo {
+  async fetchLid(): Promise<string | null> {
+    return null;
+  }
+
+  async PublicContactCreate(): Promise<Contact> {
+    const result = await super.PublicContactCreate();
+    result.identifier = this.chatId;
+    return result;
+  }
+}
+
+/**
  * Group contact info
  */
 class GroupContactInfo extends ChatContactInfo {
@@ -391,6 +407,8 @@ export function WhatsAppContactInfo(
     return new BroadcastContactInfo(session, chatId, locale);
   } else if (isLidUser(chatId)) {
     return new LidContactInfo(session, normalizeJid(chatId), locale, pn);
+  } else if (isJidBot(chatId)) {
+    return new BotContactInfo(session, normalizeJid(chatId), locale);
   } else if (isPnUser(chatId)) {
     return new JidContactInfo(session, chatId, locale);
   } else {
