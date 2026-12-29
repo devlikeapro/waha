@@ -20,6 +20,14 @@ describe('E164Parser.fromJid', () => {
     expect(E164Parser.fromJid('@s.whatsapp.net')).toBeNull();
   });
 
+  it('returns null for non-phone JIDs', () => {
+    expect(E164Parser.fromJid('867051314767696@bot')).toBeNull();
+    expect(E164Parser.fromJid('123456789@meta.ai')).toBeNull();
+    expect(E164Parser.fromJid('111111111111111@lid')).toBeNull();
+    expect(E164Parser.fromJid('120363000000000000@g.us')).toBeNull();
+    expect(E164Parser.fromJid('120363000000000000@newsletter')).toBeNull();
+  });
+
   it('does not add 9 for BR landline (local starts with 2..5)', () => {
     expect(E164Parser.fromJid('558540423147@s.whatsapp.net')).toBe(
       '+558540423147',

@@ -7,8 +7,10 @@ import { Channel } from '@waha/structures/channels.dto';
 import { CacheAsync } from '@waha/utils/Cache';
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
 import {
+  isJidBot,
   isJidBroadcast,
   isJidGroup,
+  isJidMetaAI,
   isJidNewsletter,
   isJidStatusBroadcast,
   isLidUser,
@@ -253,6 +255,59 @@ class LidContactInfo extends ChatContactInfo {
 }
 
 /**
+ * Bot contact info (@bot / @meta.ai)
+ *
+ * Bot JIDs are not phone numbers, so the ChatWoot contact must be created
+ * without phone_number and identified by the full JID instead.
+ */
+class BotContactInfo extends ChatContactInfo {
+  @CacheAsync()
+  async AvatarUrl(): Promise<string | null> {
+    return await this.session.getChatPicture(this.chatId).catch(() => null);
+  }
+
+  async JidId(): Promise<string | null> {
+    return this.chatId;
+  }
+
+  @CacheAsync()
+  async fetchContact(): Promise<any> {
+    if (this.contact) {
+      return this.contact;
+    }
+    return await this.session.getContact(this.chatId).catch(() => null);
+  }
+
+  async SavedName(): Promise<string | null> {
+    const contact = await this.fetchContact();
+    return contact?.name || null;
+  }
+
+  async PushName(): Promise<string | null> {
+    const contact = await this.fetchContact();
+    return contact?.pushName || contact?.pushname || null;
+  }
+
+  async Attributes() {
+    return {
+      [AttributeKey.WA_CHAT_ID]: this.chatId,
+      [AttributeKey.WA_JID]: this.chatId,
+    };
+  }
+
+  async PublicContactCreate(): Promise<Contact> {
+    const contact: any = await this.fetchContact();
+    const name =
+      contact?.name || contact?.pushName || contact?.pushname || this.chatId;
+    return {
+      identifier: this.chatId,
+      name: name,
+      custom_attributes: await this.Attributes(),
+    };
+  }
+}
+
+/**
  * Group contact info
  */
 class GroupContactInfo extends ChatContactInfo {
@@ -391,6 +446,8 @@ export function WhatsAppContactInfo(
     return new BroadcastContactInfo(session, chatId, locale);
   } else if (isLidUser(chatId)) {
     return new LidContactInfo(session, normalizeJid(chatId), locale, pn);
+  } else if (isJidBot(chatId) || isJidMetaAI(chatId)) {
+    return new BotContactInfo(session, normalizeJid(chatId), locale);
   } else if (isPnUser(chatId)) {
     return new JidContactInfo(session, chatId, locale);
   } else {

@@ -1,4 +1,5 @@
 import {
+  isJidBot,
   isJidBroadcast,
   isJidGroup,
   isJidMetaAI,
@@ -34,6 +35,9 @@ export function shouldSkipPhoneNormalization(chatId: string): boolean {
     return true;
   }
   if (isJidMetaAI(chatId)) {
+    return true;
+  }
+  if (isJidBot(chatId)) {
     return true;
   }
   if (chatId === 'me') {
