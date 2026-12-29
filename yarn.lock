@@ -14218,7 +14218,7 @@ __metadata:
 
 "whatsapp-web.js@github:devlikeapro/whatsapp-web.js#fork-main-2026-06-26":
   version: 1.34.7
-  resolution: "whatsapp-web.js@https://github.com/devlikeapro/whatsapp-web.js.git#commit=31c183f7bd629a013b6f6f3ebfaf303c0d7e02c6"
+  resolution: "whatsapp-web.js@https://github.com/devlikeapro/whatsapp-web.js.git#commit=8c6405f4aaa0cf568f42313e71d031a6d74f828a"
   dependencies:
     archiver: "npm:7.0.1"
     fluent-ffmpeg: "npm:2.1.3"
@@ -14235,7 +14235,7 @@ __metadata:
       optional: true
     unzipper:
       optional: true
-  checksum: 10/f0cbe36e5f755aff00751b40119943b39e1eb682cfaf0860dbae412684c71ebdb120f473c0207d97d72388060ee020817d01897c8efb62c74276f8d55b902d95
+  checksum: 10/648d803d2827d1e1227f243a31013cf53caa9a9056c49df517d2593ea45a98070522f985c923f1747dde8efa7d1a3f9c37d7c48bfc934315f8b51b4c24e7f5c5
   languageName: node
   linkType: hard
 
