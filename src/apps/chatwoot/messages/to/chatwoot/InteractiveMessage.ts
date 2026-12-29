@@ -31,7 +31,8 @@ export class InteractiveMessage implements MessageToChatWootConverter {
       this.extractInteractiveMessage(message) ||
       this.extractButtonsMessage(message) ||
       this.extractTemplateMessage(message) ||
-      this.extractInteractiveResponse(message);
+      this.extractInteractiveResponse(message) ||
+      this.extractGenericInteractive(message);
     if (!interactive) {
       return null;
     }
@@ -222,6 +223,245 @@ export class InteractiveMessage implements MessageToChatWootConverter {
         this.text(params?.id),
       options: [],
     });
+  }
+
+  private extractGenericInteractive(
+    message: AnyRecord,
+  ): InteractiveTemplatePayload | null {
+    if (!this.hasInteractiveMarker(message)) {
+      return null;
+    }
+
+    const bodies: string[] = [];
+    const options: InteractiveMessageOption[] = [];
+    const seenBodies = new Set<string>();
+    const seenOptions = new Set<string>();
+
+    const addBody = (value: unknown) => {
+      const text = this.text(value);
+      if (!text || seenBodies.has(text)) {
+        return;
+      }
+      seenBodies.add(text);
+      bodies.push(text);
+    };
+    const addOption = (value: unknown, description?: unknown) => {
+      const text = this.text(value);
+      if (!text || seenOptions.has(text)) {
+        return;
+      }
+      seenOptions.add(text);
+      options.push({
+        text: text,
+        description: this.text(description),
+      });
+    };
+
+    const optionArrayKeys = new Set([
+      'buttons',
+      'options',
+      'suggestions',
+      'suggested',
+      'suggestedprompts',
+      'promptsuggestions',
+      'quickreplies',
+      'rows',
+      'actions',
+    ]);
+    const optionTextKeys = new Set([
+      'displaytext',
+      'display_text',
+      'label',
+      'prompttext',
+      'suggestiontext',
+    ]);
+    const bodyKeys = new Set([
+      'text',
+      'body',
+      'content',
+      'contenttext',
+      'messagetext',
+      'submessagetext',
+      'caption',
+      'description',
+    ]);
+    const skipKeys = new Set([
+      'contextinfo',
+      'messagecontextinfo',
+      'devicelistmetadata',
+      'messagesecret',
+      'senderkeyhash',
+      'recipientkeyhash',
+      'mediakey',
+      'fileencsha256',
+      'filesha256',
+      'directpath',
+      'url',
+      'thumbnailurl',
+      'imageurl',
+      'videourl',
+    ]);
+
+    const visit = (
+      value: unknown,
+      key: string,
+      inOptions: boolean,
+      depth: number,
+    ) => {
+      if (depth > 14 || value == null) {
+        return;
+      }
+      const normalizedKey = key.toLowerCase();
+
+      if (normalizedKey === 'data' || normalizedKey === 'unifiedresponse') {
+        const decoded = this.decodeUnifiedData(value);
+        if (decoded) {
+          visit(decoded, '', inOptions, depth + 1);
+          return;
+        }
+      }
+
+      if (Array.isArray(value)) {
+        const arrayInOptions = inOptions || optionArrayKeys.has(normalizedKey);
+        for (const item of value) {
+          if (arrayInOptions && typeof item === 'string') {
+            addOption(item);
+          } else {
+            visit(item, '', arrayInOptions, depth + 1);
+          }
+        }
+        return;
+      }
+
+      if (typeof value !== 'object') {
+        return;
+      }
+
+      const record = value as AnyRecord;
+      if (record.name === 'payment_info') {
+        return;
+      }
+      if (inOptions) {
+        addOption(
+          record.display_text ||
+            record.displayText ||
+            record.title ||
+            record.text ||
+            record.label ||
+            record.name ||
+            record.prompt,
+          record.description || record.subtitle,
+        );
+      }
+
+      for (const [childKey, childValue] of Object.entries(record)) {
+        const normalizedChildKey = childKey.toLowerCase();
+        if (skipKeys.has(normalizedChildKey)) {
+          continue;
+        }
+        if (
+          normalizedChildKey === 'buttonparamsjson' ||
+          normalizedChildKey === 'paramsjson'
+        ) {
+          const parsed = this.parseJson(childValue);
+          if (parsed) {
+            visit(parsed, childKey, inOptions, depth + 1);
+          }
+          continue;
+        }
+        if (optionTextKeys.has(normalizedChildKey)) {
+          addOption(childValue, record.description || record.subtitle);
+          continue;
+        }
+        if (!inOptions && bodyKeys.has(normalizedChildKey)) {
+          if (typeof childValue === 'string') {
+            addBody(childValue);
+            continue;
+          }
+        }
+        visit(childValue, childKey, inOptions, depth + 1);
+      }
+    };
+
+    visit(message, '', false, 0);
+
+    const optionTexts = new Set(options.map((option) => option.text));
+    const body = bodies
+      .filter((text) => !optionTexts.has(text))
+      .join('\n\n')
+      .slice(0, 8000);
+    return this.payload({
+      body: body || undefined,
+      options: options.slice(0, 20),
+    });
+  }
+
+  private hasInteractiveMarker(value: unknown, depth: number = 0): boolean {
+    if (depth > 10 || !value || typeof value !== 'object') {
+      return false;
+    }
+    if (Array.isArray(value)) {
+      return value.some((item) => this.hasInteractiveMarker(item, depth + 1));
+    }
+    const marker =
+      /interactive|richresponse|botforwarded|suggested|promptsuggestion|buttons|template/i;
+    return Object.entries(value as AnyRecord).some(([key, child]) => {
+      if (marker.test(key)) {
+        return true;
+      }
+      if (
+        key.toLowerCase() === 'data' ||
+        key.toLowerCase() === 'unifiedresponse'
+      ) {
+        const decoded = this.decodeUnifiedData(child);
+        if (decoded && this.hasInteractiveMarker(decoded, depth + 1)) {
+          return true;
+        }
+      }
+      return this.hasInteractiveMarker(child, depth + 1);
+    });
+  }
+
+  private decodeUnifiedData(value: unknown): unknown | null {
+    const candidate =
+      value && typeof value === 'object' && 'data' in (value as AnyRecord)
+        ? (value as AnyRecord).data
+        : value;
+    if (!candidate) {
+      return null;
+    }
+    if (typeof candidate === 'object' && !Array.isArray(candidate)) {
+      const record = candidate as AnyRecord;
+      if (Array.isArray(record.data)) {
+        return this.decodeUnifiedData(record.data);
+      }
+      return candidate;
+    }
+
+    let text: string | null = null;
+    if (Array.isArray(candidate)) {
+      text = Buffer.from(candidate as number[]).toString('utf8');
+    } else if (typeof candidate === 'string') {
+      text = candidate.trim();
+      if (!text.startsWith('{') && !text.startsWith('[')) {
+        try {
+          text = Buffer.from(text, 'base64').toString('utf8').trim();
+        } catch {
+          return null;
+        }
+      }
+    }
+    if (!text) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(text);
+      return typeof parsed === 'string'
+        ? this.decodeUnifiedData(parsed)
+        : parsed;
+    } catch {
+      return null;
+    }
   }
 
   private optionsFromNativeFlowButton(

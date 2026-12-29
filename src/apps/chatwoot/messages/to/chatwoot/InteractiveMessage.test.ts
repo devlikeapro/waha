@@ -142,6 +142,80 @@ describe('InteractiveMessage - pt-BR', () => {
     expect(result.content).toContain('- Não');
   });
 
+  it('renders AI rich-response unified data with suggested options', () => {
+    const unified = {
+      response_id: 'test-response',
+      sections: [
+        {
+          view_model: {
+            primitives: [
+              {
+                __typename: 'GenAIMarkdownTextPrimitive',
+                text: 'Teste do conversor de mensagens interativas',
+              },
+              {
+                __typename: 'GenAISuggestedPromptsPrimitive',
+                suggested_prompts: [
+                  { display_text: 'Opção 1 de teste' },
+                  { display_text: 'Opção 2 de teste' },
+                  { display_text: 'Opção 3 de teste' },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    };
+    const result = converter.convert(
+      {} as WAMessage,
+      {
+        botForwardedMessage: {
+          message: {
+            richResponseMessage: {
+              messageType: 1,
+              submessages: [],
+              unifiedResponse: {
+                data: Buffer.from(JSON.stringify(unified)).toString('base64'),
+              },
+            },
+          },
+        },
+      } as any,
+    );
+
+    expect(result).not.toBeNull();
+    expect(result.content).toContain(
+      'Teste do conversor de mensagens interativas',
+    );
+    expect(result.content).toContain('- Opção 1 de teste');
+    expect(result.content).toContain('- Opção 2 de teste');
+    expect(result.content).toContain('- Opção 3 de teste');
+  });
+
+  it('renders unknown nested interactive options as a fallback', () => {
+    const result = converter.convert(
+      {} as WAMessage,
+      {
+        someFutureInteractiveMessage: {
+          content: {
+            text: 'Escolha uma alternativa',
+            promptSuggestions: [
+              { label: 'Primeira' },
+              { label: 'Segunda' },
+              { label: 'Terceira' },
+            ],
+          },
+        },
+      } as any,
+    );
+
+    expect(result).not.toBeNull();
+    expect(result.content).toContain('Escolha uma alternativa');
+    expect(result.content).toContain('- Primeira');
+    expect(result.content).toContain('- Segunda');
+    expect(result.content).toContain('- Terceira');
+  });
+
   it('leaves Pix payment buttons to PixMessage', () => {
     const result = converter.convert(
       {} as WAMessage,
