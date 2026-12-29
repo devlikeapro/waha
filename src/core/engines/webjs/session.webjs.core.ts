@@ -1108,10 +1108,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
   @Activity()
   async sendVoice(request) {
     const media = await this.fileToMedia(request.file);
+    media.mimetype = request.file.mimetype || WAMimeType.VOICE;
     if (request.convert) {
       await this.convertVoice(media);
     }
-    media.mimetype = request.file.mimetype || WAMimeType.VOICE;
     let options = await this.getMessageOptions(request);
     options = {
       ...options,
@@ -2328,10 +2328,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
   public async sendVoiceStatus(status: VoiceStatus) {
     this.checkStatusRequest(status);
     const media = await this.fileToMedia(status.file);
+    media.mimetype = status.file.mimetype || WAMimeType.VOICE;
     if (status.convert) {
       await this.convertVoice(media);
     }
-    media.mimetype = status.file.mimetype || WAMimeType.VOICE;
     const options = {
       sendAudioAsVoice: true,
       extra: { canBeReshared: status.canBeReshared ?? true },
