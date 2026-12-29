@@ -240,6 +240,13 @@ export class IgnoreConfig {
   @IsBoolean()
   @IsOptional()
   broadcast?: boolean;
+
+  @ApiProperty({
+    description: 'Ignore bots events (Meta AI, etc.)',
+  })
+  @IsBoolean()
+  @IsOptional()
+  bots?: boolean;
 }
 
 export class ClientSessionConfig {

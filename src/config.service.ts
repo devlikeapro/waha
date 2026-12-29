@@ -230,6 +230,9 @@ export class WhatsappConfigService {
     const broadcast = parseBool(
       this.configService.get('WAHA_SESSION_CONFIG_IGNORE_BROADCAST', 'false'),
     );
-    return { status, groups, channels, broadcast };
+    const bots = parseBool(
+      this.configService.get('WAHA_SESSION_CONFIG_IGNORE_BOTS', 'false'),
+    );
+    return { status, groups, channels, broadcast, bots };
   }
 }

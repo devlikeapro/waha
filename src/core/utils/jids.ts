@@ -90,6 +90,7 @@ export interface IgnoreJidConfig {
   groups: boolean;
   channels: boolean;
   broadcast: boolean;
+  bots: boolean;
 }
 
 export class JidFilter {
@@ -107,6 +108,8 @@ export class JidFilter {
     } else if (this.ignore.groups && isJidGroup(jid)) {
       return false;
     } else if (this.ignore.channels && isJidNewsletter(jid)) {
+      return false;
+    } else if (this.ignore.bots && isJidBot(jid)) {
       return false;
     } else if (this.ignore.dm && isLidUser(jid)) {
       return false;

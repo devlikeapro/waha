@@ -1876,6 +1876,7 @@ export namespace messages {
             groups?: boolean;
             newsletters?: boolean;
             broadcast?: boolean;
+            bots?: boolean;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
@@ -1891,6 +1892,9 @@ export namespace messages {
                 }
                 if ("broadcast" in data && data.broadcast != undefined) {
                     this.broadcast = data.broadcast;
+                }
+                if ("bots" in data && data.bots != undefined) {
+                    this.bots = data.bots;
                 }
             }
         }
@@ -1918,11 +1922,18 @@ export namespace messages {
         set broadcast(value: boolean) {
             pb_1.Message.setField(this, 4, value);
         }
+        get bots() {
+            return pb_1.Message.getFieldWithDefault(this, 5, false) as boolean;
+        }
+        set bots(value: boolean) {
+            pb_1.Message.setField(this, 5, value);
+        }
         static fromObject(data: {
             status?: boolean;
             groups?: boolean;
             newsletters?: boolean;
             broadcast?: boolean;
+            bots?: boolean;
         }): SessionIgnoreJidsConfig {
             const message = new SessionIgnoreJidsConfig({});
             if (data.status != null) {
@@ -1937,6 +1948,9 @@ export namespace messages {
             if (data.broadcast != null) {
                 message.broadcast = data.broadcast;
             }
+            if (data.bots != null) {
+                message.bots = data.bots;
+            }
             return message;
         }
         toObject() {
@@ -1945,6 +1959,7 @@ export namespace messages {
                 groups?: boolean;
                 newsletters?: boolean;
                 broadcast?: boolean;
+                bots?: boolean;
             } = {};
             if (this.status != null) {
                 data.status = this.status;
@@ -1957,6 +1972,9 @@ export namespace messages {
             }
             if (this.broadcast != null) {
                 data.broadcast = this.broadcast;
+            }
+            if (this.bots != null) {
+                data.bots = this.bots;
             }
             return data;
         }
@@ -1972,6 +1990,8 @@ export namespace messages {
                 writer.writeBool(3, this.newsletters);
             if (this.broadcast != false)
                 writer.writeBool(4, this.broadcast);
+            if (this.bots != false)
+                writer.writeBool(5, this.bots);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -1992,6 +2012,9 @@ export namespace messages {
                         break;
                     case 4:
                         message.broadcast = reader.readBool();
+                        break;
+                    case 5:
+                        message.bots = reader.readBool();
                         break;
                     default: reader.skipField();
                 }

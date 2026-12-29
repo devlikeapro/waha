@@ -374,6 +374,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
           groups: this.jids.ignore.groups,
           newsletters: this.jids.ignore.channels,
           broadcast: this.jids.ignore.broadcast,
+          bots: this.jids.ignore.bots,
         }),
       }),
     });

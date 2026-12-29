@@ -5679,7 +5679,8 @@ proto.messages.SessionIgnoreJidsConfig.toObject = function(includeInstance, msg)
     status: jspb.Message.getBooleanFieldWithDefault(msg, 1, false),
     groups: jspb.Message.getBooleanFieldWithDefault(msg, 2, false),
     newsletters: jspb.Message.getBooleanFieldWithDefault(msg, 3, false),
-    broadcast: jspb.Message.getBooleanFieldWithDefault(msg, 4, false)
+    broadcast: jspb.Message.getBooleanFieldWithDefault(msg, 4, false),
+    bots: jspb.Message.getBooleanFieldWithDefault(msg, 5, false)
   };
 
   if (includeInstance) {
@@ -5731,6 +5732,10 @@ proto.messages.SessionIgnoreJidsConfig.deserializeBinaryFromReader = function(ms
     case 4:
       var value = /** @type {boolean} */ (reader.readBool());
       msg.setBroadcast(value);
+      break;
+    case 5:
+      var value = /** @type {boolean} */ (reader.readBool());
+      msg.setBots(value);
       break;
     default:
       reader.skipField();
@@ -5786,6 +5791,13 @@ proto.messages.SessionIgnoreJidsConfig.serializeBinaryToWriter = function(messag
   if (f) {
     writer.writeBool(
       4,
+      f
+    );
+  }
+  f = message.getBots();
+  if (f) {
+    writer.writeBool(
+      5,
       f
     );
   }
@@ -5861,6 +5873,24 @@ proto.messages.SessionIgnoreJidsConfig.prototype.getBroadcast = function() {
  */
 proto.messages.SessionIgnoreJidsConfig.prototype.setBroadcast = function(value) {
   return jspb.Message.setProto3BooleanField(this, 4, value);
+};
+
+
+/**
+ * optional bool bots = 5;
+ * @return {boolean}
+ */
+proto.messages.SessionIgnoreJidsConfig.prototype.getBots = function() {
+  return /** @type {boolean} */ (jspb.Message.getBooleanFieldWithDefault(this, 5, false));
+};
+
+
+/**
+ * @param {boolean} value
+ * @return {!proto.messages.SessionIgnoreJidsConfig} returns this
+ */
+proto.messages.SessionIgnoreJidsConfig.prototype.setBots = function(value) {
+  return jspb.Message.setProto3BooleanField(this, 5, value);
 };
 
 
