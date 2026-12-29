@@ -5,6 +5,7 @@ import { MessageToChatWootConverter } from '@waha/apps/chatwoot/messages/to/chat
 import { WAMessage } from '@waha/structures/responses.dto';
 import type { proto } from '@adiwajshing/baileys';
 import { WhatsappToMarkdown } from '@waha/apps/chatwoot/messages/to/chatwoot/utils/markdown';
+import { InteractiveMessage } from './InteractiveMessage';
 
 export class MessageEdited implements MessageToChatWootConverter {
   constructor(private readonly locale: Locale) {}
@@ -13,8 +14,11 @@ export class MessageEdited implements MessageToChatWootConverter {
     payload: WAMessage,
     protoMessage: proto.Message | null,
   ): ChatWootMessagePartial | null {
-    void protoMessage;
-    const formatted = WhatsappToMarkdown(payload.body);
+    const interactive = new InteractiveMessage(this.locale).convert(
+      payload,
+      protoMessage,
+    );
+    const formatted = interactive?.content || WhatsappToMarkdown(payload.body);
     const content = this.locale
       .key(TKey.MESSAGE_EDITED_IN_WHATSAPP)
       .render({ text: formatted });

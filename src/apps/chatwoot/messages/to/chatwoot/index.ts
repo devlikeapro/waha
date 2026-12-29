@@ -12,6 +12,7 @@ export { PollMessage } from './PollMessage';
 export { EventMessage } from './EventMessage';
 export { PixMessage } from './PixMessage';
 export { ListMessage } from './ListMessage';
+export { InteractiveMessage } from './InteractiveMessage';
 export { AlbumMessage } from './AlbumMessage';
 export { StatusReplyMessage } from './StatusReplyMessage';
 

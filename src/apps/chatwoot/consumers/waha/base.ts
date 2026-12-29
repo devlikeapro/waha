@@ -122,10 +122,18 @@ export abstract class ChatWootWAHABaseConsumer extends AppConsumer {
     return true;
   }
 
+  protected ShouldUseMutex(job: Job<EventData, any, WAHAEvents>): boolean {
+    void job;
+    return true;
+  }
+
   async processJob(job: Job<EventData, any, WAHAEvents>): Promise<any> {
     const event = job.data.event as any;
     if (!this.ShouldProcess(event)) {
       return;
+    }
+    if (!this.ShouldUseMutex(job)) {
+      return await this.ProcessAndReportErrors(job);
     }
     const key = WhatsAppChatIdKey(job.data.app, this.GetChatId(event));
     return await this.withMutex(job, key, () =>
