@@ -178,6 +178,7 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -1445,6 +1446,20 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     const response = await promisify(this.client.SendMessage)(message);
     const data = response.toObject();
     return this.messageResponse(Jid.BROADCAST, data);
+  }
+
+  @Activity()
+  public async getStatusPrivacy(): Promise<StatusPrivacy> {
+    const response = await promisify(this.client.GetStatusPrivacy)(
+      this.session,
+    );
+    const privacy = parseJson(response);
+    // 'List' is null when there are no contacts
+    const contacts: string[] = privacy.List ?? [];
+    return {
+      type: privacy.Type,
+      contacts: contacts.map(toCusFormat),
+    };
   }
 
   @Activity()

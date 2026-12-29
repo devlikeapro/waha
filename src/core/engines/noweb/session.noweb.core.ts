@@ -24,6 +24,7 @@ import makeWASocket, {
   WAMessageKey,
   WAMessageUpdate,
   WAVersion,
+  type BinaryNode,
 } from '@adiwajshing/baileys';
 import { WACallEvent } from '@adiwajshing/baileys/lib/Types/Call';
 import { BaileysEventMap } from '@adiwajshing/baileys/lib/Types/Events';
@@ -213,6 +214,8 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
+  StatusPrivacyType,
   StatusRequest,
   TextStatus,
   VideoStatus,
@@ -2723,6 +2726,36 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     const contacts = await this.store.getContacts({});
     const jids = contacts.map((contact) => contact.id);
     return jids.filter((jid) => jid.endsWith('@s.whatsapp.net'));
+  }
+
+  @Activity()
+  public async getStatusPrivacy(): Promise<StatusPrivacy> {
+    let response: BinaryNode;
+    try {
+      response = await this.sock.query({
+        tag: 'iq',
+        attrs: { xmlns: 'status', to: esm.b.S_WHATSAPP_NET, type: 'get' },
+        content: [{ tag: 'privacy', attrs: {} }],
+      });
+    } catch (error) {
+      // Never configured in the app
+      if (error?.data === 404) {
+        return { type: StatusPrivacyType.CONTACTS, contacts: [] };
+      }
+      throw error;
+    }
+    const privacy = esm.b.getBinaryNodeChild(response, 'privacy');
+    const lists = esm.b.getBinaryNodeChildren(privacy, 'list');
+    const list =
+      lists.find((node) => node.attrs.default === 'true') ?? lists[0];
+    if (!list) {
+      return { type: StatusPrivacyType.CONTACTS, contacts: [] };
+    }
+    const users = esm.b.getBinaryNodeChildren(list, 'user');
+    return {
+      type: list.attrs.type as StatusPrivacyType,
+      contacts: users.map((node) => toCusFormat(node.attrs.jid)),
+    };
   }
 
   @Activity()

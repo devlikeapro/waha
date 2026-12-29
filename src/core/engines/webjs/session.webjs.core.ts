@@ -152,6 +152,7 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -2366,6 +2367,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
     const options = { extra: extra, linkPreview: status.linkPreview };
     return this.whatsapp.sendMessage(Jid.BROADCAST, status.text, options);
+  }
+
+  public getStatusPrivacy(): Promise<StatusPrivacy> {
+    return this.whatsapp.getStatusPrivacy();
   }
 
   @Activity()

@@ -110,6 +110,23 @@ export class StatusTools extends McpController {
     });
   }
 
+  @Tool('status-get-privacy', {
+    title: 'Get status privacy',
+    description: 'Get who receives your status updates by default',
+    inputSchema: StatusSessionInput,
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    },
+  })
+  async getPrivacy({ session }: z.infer<typeof StatusSessionInput>) {
+    return this.textRequest({
+      method: 'GET',
+      url: `/api/${session}/status/privacy`,
+    });
+  }
+
   @Tool('status-new-message-id', {
     title: 'Generate status message ID',
     description:

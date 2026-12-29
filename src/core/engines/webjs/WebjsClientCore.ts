@@ -8,7 +8,11 @@ import { GetChatMessagesFilter } from '@waha/structures/chats.dto';
 import { Label } from '@waha/structures/labels.dto';
 import { LidToPhoneNumber } from '@waha/structures/lids.dto';
 import { PaginationParams } from '@waha/structures/pagination.dto';
-import { TextStatus } from '@waha/structures/status.dto';
+import {
+  StatusPrivacy,
+  StatusPrivacyType,
+  TextStatus,
+} from '@waha/structures/status.dto';
 import { sleep } from '@waha/utils/promiseTimeout';
 import { EventEmitter } from 'events';
 import * as lodash from 'lodash';
@@ -386,6 +390,37 @@ export class WebjsClientCore extends Client {
     if (this.info) {
       this.info.pushname = name;
     }
+  }
+
+  async getStatusPrivacy(): Promise<StatusPrivacy> {
+    const privacy = await this.pupPage.evaluate(async () => {
+      const config = await window
+        .require('WAWebUserPrefsStatus')
+        .getStatusPrivacySettingConfig();
+      let contacts = [];
+      if (config.setting === 'deny-list') {
+        contacts = config.denyList;
+      } else if (config.setting === 'allow-list') {
+        contacts = config.allowList;
+      } else if (config.setting === 'custom-list') {
+        const list = window
+          .require('WAWebStatusCustomListUtils')
+          .getSelectedCustomList(config.customLists ?? []);
+        contacts = list?.members ?? [];
+      }
+      return { setting: config.setting, contacts: contacts.map(String) };
+    });
+    const types = {
+      contact: StatusPrivacyType.CONTACTS,
+      'deny-list': StatusPrivacyType.BLACKLIST,
+      'allow-list': StatusPrivacyType.WHITELIST,
+      // Close friends and other custom lists - only the listed contacts get it
+      'custom-list': StatusPrivacyType.WHITELIST,
+    };
+    return {
+      type: types[privacy.setting] ?? privacy.setting,
+      contacts: privacy.contacts,
+    };
   }
 
   /**

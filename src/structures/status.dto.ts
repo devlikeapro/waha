@@ -25,6 +25,12 @@ const CanBeResharedProperty = ApiProperty({
   required: false,
 });
 
+export enum StatusPrivacyType {
+  CONTACTS = 'contacts',
+  BLACKLIST = 'blacklist',
+  WHITELIST = 'whitelist',
+}
+
 export class StatusRequest {
   @ApiProperty({
     description: 'Pre-generated status message id',
@@ -113,4 +119,19 @@ export class DeleteStatusRequest extends StatusRequest {
 
   @ContactsProperty
   contacts?: string[];
+}
+
+export class StatusPrivacy {
+  @ApiProperty({
+    example: StatusPrivacyType.BLACKLIST,
+    enum: StatusPrivacyType,
+    description: 'Who receives your statuses by default',
+  })
+  type: StatusPrivacyType;
+
+  @ApiProperty({
+    example: ['11111111111@c.us', '22222222222@c.us'],
+    description: 'Excluded (blacklist) or included (whitelist) contacts',
+  })
+  contacts: string[];
 }
