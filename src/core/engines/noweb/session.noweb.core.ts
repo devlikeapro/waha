@@ -19,6 +19,7 @@ import makeWASocket, {
   PresenceData,
   proto,
   SocketConfig,
+  toNumber,
   WABrowserDescription,
   WAMessageContent,
   WAMessageKey,
@@ -797,6 +798,24 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     });
   }
 
+  private async getPollCreationMessage(
+    key: WAMessageKey,
+    voteKey: WAMessageKey,
+  ): Promise<WAMessageContent | undefined> {
+    if (!key?.id) {
+      return;
+    }
+    // In-memory messages are indexed by chat. Persistent stores also
+    // fall back to the message ID when the chat address has changed.
+    const jid = key.remoteJid || voteKey?.remoteJid;
+    const message = await this.getMessage({ ...key, remoteJid: jid });
+    const alternate = voteKey?.remoteJidAlt;
+    if (message || !alternate || alternate === jid) {
+      return message;
+    }
+    return this.getMessage({ ...key, remoteJid: alternate });
+  }
+
   private issueMessageUpdateOnPoll() {
     // Fix for https://github.com/devlikeapro/waha/issues/960
     this.sock.ev.on('messages.upsert', async ({ messages }) => {
@@ -815,9 +834,10 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         }
         const creationMsgKey = content.pollUpdateMessage.pollCreationMessageKey;
         // we need to fetch the poll creation message to get the poll enc key
-        const pkey = { ...creationMsgKey };
-        pkey.remoteJid = null; // try to find message creation by id only
-        const pollMsg = await this.getMessage(pkey);
+        const pollMsg = await this.getPollCreationMessage(
+          creationMsgKey,
+          message.key,
+        );
         if (!pollMsg) {
           this.logger.warn(
             { creationMsgKey },
@@ -843,6 +863,8 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         let votes: string[] = key.fromMe
           ? [...myIds, ...participantIds]
           : [...participantIds, ...myIds];
+        // A group poll can be created by someone other than us or the voter.
+        creators.unshift(jidNormalizedUser(creationMsgKey.participant));
         creators = lodash.uniq(creators.filter(Boolean));
         votes = lodash.uniq(votes.filter(Boolean));
         let found = false;
@@ -863,9 +885,9 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
                     {
                       pollUpdateMessageKey: message.key,
                       vote: voteMsg,
-                      senderTimestampMs: (
-                        content.pollUpdateMessage.senderTimestampMs as Long
-                      ).toNumber(),
+                      senderTimestampMs: toNumber(
+                        content.pollUpdateMessage.senderTimestampMs,
+                      ),
                     },
                   ],
                 },
@@ -3191,14 +3213,13 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     //
     // Poll votes
     //
-    this.events2
-      .get(WAHAEvents.POLL_VOTE)
-      .switch(
-        messageUpdates$.pipe(
-          mergeMap(this.handleMessagesUpdatePollVote.bind(this)),
-          filter(Boolean),
-        ),
-      );
+    this.events2.get(WAHAEvents.POLL_VOTE).switch(
+      messageUpdates$.pipe(
+        filter((event) => Boolean(event.update?.pollUpdates?.length)),
+        mergeMap(this.handleMessagesUpdatePollVote.bind(this)),
+        mergeAll(),
+      ),
+    );
     this.events2
       .get(WAHAEvents.POLL_VOTE_FAILED)
       .switch(
@@ -3735,28 +3756,35 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     return body;
   }
 
-  protected async handleMessagesUpdatePollVote(event) {
+  protected async handleMessagesUpdatePollVote(
+    event: WAMessageUpdate,
+  ): Promise<PollVotePayload[]> {
     const { key, update } = event;
     const pollUpdates = update?.pollUpdates;
-    if (!pollUpdates) {
-      return;
+    if (!pollUpdates?.length) {
+      return [];
     }
 
-    const pollCreationMessageKey = key;
-    const pkey = { ...key };
-    pkey.remoteJid = null; // try to find message creation by id only
-    const pollCreationMessage = await this.getMessage(pkey);
+    const pollCreationMessage = await this.getPollCreationMessage(
+      key,
+      pollUpdates[0].pollUpdateMessageKey,
+    );
     if (!pollCreationMessage) {
       this.logger.warn(
-        { pollCreationMessageKey },
+        { pollCreationMessageKey: key },
         'poll creation message not found, cannot aggregate votes',
       );
-      return;
+      return [];
     }
-    // Handle updates one by one, so we can get Vote Message for the specific vote
-    for (const pollUpdate of pollUpdates) {
+    // Baileys only looks for v1-v3 options when aggregating votes.
+    const content = normalizeMessageContent(pollCreationMessage);
+    const poll = content?.pollCreationMessageV4?.message ?? content;
+    const newerPoll =
+      poll?.pollCreationMessageV6 ?? poll?.pollCreationMessageV5;
+    const message = newerPoll ? { pollCreationMessage: newerPoll } : poll;
+    return pollUpdates.map((pollUpdate) => {
       const votes = getAggregateVotesInPollMessage({
-        message: pollCreationMessage,
+        message: message,
         pollUpdates: [pollUpdate],
       });
 
@@ -3775,25 +3803,27 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       const pollVote: PollVote = {
         ...voteDestination,
         selectedOptions: selectedOptions,
-        timestamp: ensureNumber(pollUpdate.senderTimestampMs),
+        timestamp: toNumber(pollUpdate.senderTimestampMs),
       };
       const payload: PollVotePayload = {
         vote: pollVote,
-        poll: getDestination(pollCreationMessageKey),
+        poll: getDestination(key),
       };
       return payload;
-    }
+    });
   }
 
   protected async handleMessageUpsertPollVoteFailed(message) {
-    const pollUpdateMessage = message.message?.pollUpdateMessage;
-    if (!pollUpdateMessage) {
+    const pollUpdateMessage = normalizeMessageContent(message.message)
+      ?.pollUpdateMessage;
+    if (!pollUpdateMessage?.pollCreationMessageKey) {
       return;
     }
     const pollCreationMessageKey = pollUpdateMessage.pollCreationMessageKey;
-    const pkey = { ...pollCreationMessageKey };
-    pkey.remoteJid = null; // try to find message creation by id only
-    const pollCreationMessage = await this.getMessage(pkey);
+    const pollCreationMessage = await this.getPollCreationMessage(
+      pollCreationMessageKey,
+      message.key,
+    );
     if (pollCreationMessage) {
       // We found message, so later the engine will issue a message.update message
       return;
