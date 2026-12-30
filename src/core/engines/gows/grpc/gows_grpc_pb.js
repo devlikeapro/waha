@@ -92,6 +92,28 @@ function deserialize_messages_CheckPhonesResponse(buffer_arg) {
   return gows_pb.CheckPhonesResponse.deserializeBinary(new Uint8Array(buffer_arg));
 }
 
+function serialize_messages_CommunityGroupRequest(arg) {
+  if (!(arg instanceof gows_pb.CommunityGroupRequest)) {
+    throw new Error('Expected argument of type messages.CommunityGroupRequest');
+  }
+  return Buffer.from(arg.serializeBinary());
+}
+
+function deserialize_messages_CommunityGroupRequest(buffer_arg) {
+  return gows_pb.CommunityGroupRequest.deserializeBinary(new Uint8Array(buffer_arg));
+}
+
+function serialize_messages_CreateCommunityRequest(arg) {
+  if (!(arg instanceof gows_pb.CreateCommunityRequest)) {
+    throw new Error('Expected argument of type messages.CreateCommunityRequest');
+  }
+  return Buffer.from(arg.serializeBinary());
+}
+
+function deserialize_messages_CreateCommunityRequest(buffer_arg) {
+  return gows_pb.CreateCommunityRequest.deserializeBinary(new Uint8Array(buffer_arg));
+}
+
 function serialize_messages_CreateGroupRequest(arg) {
   if (!(arg instanceof gows_pb.CreateGroupRequest)) {
     throw new Error('Expected argument of type messages.CreateGroupRequest');
@@ -1186,6 +1208,54 @@ updateGroupParticipants: {
     requestDeserialize: deserialize_messages_UpdateRequestParticipantsRequest,
     responseSerialize: serialize_messages_JsonList,
     responseDeserialize: deserialize_messages_JsonList,
+  },
+  //
+// Communities
+//
+createCommunity: {
+    path: '/messages.MessageService/CreateCommunity',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.CreateCommunityRequest,
+    responseType: gows_pb.Json,
+    requestSerialize: serialize_messages_CreateCommunityRequest,
+    requestDeserialize: deserialize_messages_CreateCommunityRequest,
+    responseSerialize: serialize_messages_Json,
+    responseDeserialize: deserialize_messages_Json,
+  },
+  getCommunityGroups: {
+    path: '/messages.MessageService/GetCommunityGroups',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.JidRequest,
+    responseType: gows_pb.JsonList,
+    requestSerialize: serialize_messages_JidRequest,
+    requestDeserialize: deserialize_messages_JidRequest,
+    responseSerialize: serialize_messages_JsonList,
+    responseDeserialize: deserialize_messages_JsonList,
+  },
+  // groups linked to the community, announcement group included
+linkCommunityGroup: {
+    path: '/messages.MessageService/LinkCommunityGroup',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.CommunityGroupRequest,
+    responseType: gows_pb.Empty,
+    requestSerialize: serialize_messages_CommunityGroupRequest,
+    requestDeserialize: deserialize_messages_CommunityGroupRequest,
+    responseSerialize: serialize_messages_Empty,
+    responseDeserialize: deserialize_messages_Empty,
+  },
+  unlinkCommunityGroup: {
+    path: '/messages.MessageService/UnlinkCommunityGroup',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.CommunityGroupRequest,
+    responseType: gows_pb.Empty,
+    requestSerialize: serialize_messages_CommunityGroupRequest,
+    requestDeserialize: deserialize_messages_CommunityGroupRequest,
+    responseSerialize: serialize_messages_Empty,
+    responseDeserialize: deserialize_messages_Empty,
   },
   //
 // Actions

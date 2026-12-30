@@ -24,6 +24,7 @@ import {
   ListChannelsQuery,
   PreviewChannelMessages,
 } from '@waha/structures/channels.dto';
+import { CreateCommunityRequest } from '@waha/structures/communities.dto';
 import {
   ChatSummary,
   GetChatMessageQuery,
@@ -970,6 +971,32 @@ export abstract class WhatsappSession {
   }
 
   public unblockContact(request: ContactRequest) {
+    throw new NotImplementedByEngineError();
+  }
+
+  /**
+   * Community methods
+   */
+  public createCommunity(request: CreateCommunityRequest): Promise<any> {
+    throw new NotImplementedByEngineError();
+  }
+
+  public getCommunityGroups(id: string): Promise<any> {
+    throw new NotImplementedByEngineError();
+  }
+
+  public createCommunityGroup(
+    id: string,
+    request: CreateGroupRequest,
+  ): Promise<any> {
+    throw new NotImplementedByEngineError();
+  }
+
+  public linkCommunityGroup(id: string, groupId: string): Promise<void> {
+    throw new NotImplementedByEngineError();
+  }
+
+  public unlinkCommunityGroup(id: string, groupId: string): Promise<void> {
     throw new NotImplementedByEngineError();
   }
 

@@ -2757,6 +2757,7 @@ export namespace messages {
             session?: Session;
             name?: string;
             participants?: string[];
+            communityJid?: string;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [3], this.#one_of_decls);
@@ -2769,6 +2770,9 @@ export namespace messages {
                 }
                 if ("participants" in data && data.participants != undefined) {
                     this.participants = data.participants;
+                }
+                if ("communityJid" in data && data.communityJid != undefined) {
+                    this.communityJid = data.communityJid;
                 }
             }
         }
@@ -2793,10 +2797,17 @@ export namespace messages {
         set participants(value: string[]) {
             pb_1.Message.setField(this, 3, value);
         }
+        get communityJid() {
+            return pb_1.Message.getFieldWithDefault(this, 4, "") as string;
+        }
+        set communityJid(value: string) {
+            pb_1.Message.setField(this, 4, value);
+        }
         static fromObject(data: {
             session?: ReturnType<typeof Session.prototype.toObject>;
             name?: string;
             participants?: string[];
+            communityJid?: string;
         }): CreateGroupRequest {
             const message = new CreateGroupRequest({});
             if (data.session != null) {
@@ -2808,6 +2819,9 @@ export namespace messages {
             if (data.participants != null) {
                 message.participants = data.participants;
             }
+            if (data.communityJid != null) {
+                message.communityJid = data.communityJid;
+            }
             return message;
         }
         toObject() {
@@ -2815,6 +2829,7 @@ export namespace messages {
                 session?: ReturnType<typeof Session.prototype.toObject>;
                 name?: string;
                 participants?: string[];
+                communityJid?: string;
             } = {};
             if (this.session != null) {
                 data.session = this.session.toObject();
@@ -2824,6 +2839,9 @@ export namespace messages {
             }
             if (this.participants != null) {
                 data.participants = this.participants;
+            }
+            if (this.communityJid != null) {
+                data.communityJid = this.communityJid;
             }
             return data;
         }
@@ -2837,6 +2855,8 @@ export namespace messages {
                 writer.writeString(2, this.name);
             if (this.participants.length)
                 writer.writeRepeatedString(3, this.participants);
+            if (this.communityJid.length)
+                writer.writeString(4, this.communityJid);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -2855,6 +2875,9 @@ export namespace messages {
                     case 3:
                         pb_1.Message.addToRepeatedField(message, 3, reader.readString());
                         break;
+                    case 4:
+                        message.communityJid = reader.readString();
+                        break;
                     default: reader.skipField();
                 }
             }
@@ -2865,6 +2888,215 @@ export namespace messages {
         }
         static deserializeBinary(bytes: Uint8Array): CreateGroupRequest {
             return CreateGroupRequest.deserialize(bytes);
+        }
+    }
+    export class CreateCommunityRequest extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            session?: Session;
+            name?: string;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("session" in data && data.session != undefined) {
+                    this.session = data.session;
+                }
+                if ("name" in data && data.name != undefined) {
+                    this.name = data.name;
+                }
+            }
+        }
+        get session() {
+            return pb_1.Message.getWrapperField(this, Session, 1) as Session;
+        }
+        set session(value: Session) {
+            pb_1.Message.setWrapperField(this, 1, value);
+        }
+        get has_session() {
+            return pb_1.Message.getField(this, 1) != null;
+        }
+        get name() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set name(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        static fromObject(data: {
+            session?: ReturnType<typeof Session.prototype.toObject>;
+            name?: string;
+        }): CreateCommunityRequest {
+            const message = new CreateCommunityRequest({});
+            if (data.session != null) {
+                message.session = Session.fromObject(data.session);
+            }
+            if (data.name != null) {
+                message.name = data.name;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                session?: ReturnType<typeof Session.prototype.toObject>;
+                name?: string;
+            } = {};
+            if (this.session != null) {
+                data.session = this.session.toObject();
+            }
+            if (this.name != null) {
+                data.name = this.name;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.has_session)
+                writer.writeMessage(1, this.session, () => this.session.serialize(writer));
+            if (this.name.length)
+                writer.writeString(2, this.name);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): CreateCommunityRequest {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new CreateCommunityRequest();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        reader.readMessage(message.session, () => message.session = Session.deserialize(reader));
+                        break;
+                    case 2:
+                        message.name = reader.readString();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): CreateCommunityRequest {
+            return CreateCommunityRequest.deserialize(bytes);
+        }
+    }
+    export class CommunityGroupRequest extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            session?: Session;
+            communityJid?: string;
+            groupJid?: string;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("session" in data && data.session != undefined) {
+                    this.session = data.session;
+                }
+                if ("communityJid" in data && data.communityJid != undefined) {
+                    this.communityJid = data.communityJid;
+                }
+                if ("groupJid" in data && data.groupJid != undefined) {
+                    this.groupJid = data.groupJid;
+                }
+            }
+        }
+        get session() {
+            return pb_1.Message.getWrapperField(this, Session, 1) as Session;
+        }
+        set session(value: Session) {
+            pb_1.Message.setWrapperField(this, 1, value);
+        }
+        get has_session() {
+            return pb_1.Message.getField(this, 1) != null;
+        }
+        get communityJid() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set communityJid(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get groupJid() {
+            return pb_1.Message.getFieldWithDefault(this, 3, "") as string;
+        }
+        set groupJid(value: string) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        static fromObject(data: {
+            session?: ReturnType<typeof Session.prototype.toObject>;
+            communityJid?: string;
+            groupJid?: string;
+        }): CommunityGroupRequest {
+            const message = new CommunityGroupRequest({});
+            if (data.session != null) {
+                message.session = Session.fromObject(data.session);
+            }
+            if (data.communityJid != null) {
+                message.communityJid = data.communityJid;
+            }
+            if (data.groupJid != null) {
+                message.groupJid = data.groupJid;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                session?: ReturnType<typeof Session.prototype.toObject>;
+                communityJid?: string;
+                groupJid?: string;
+            } = {};
+            if (this.session != null) {
+                data.session = this.session.toObject();
+            }
+            if (this.communityJid != null) {
+                data.communityJid = this.communityJid;
+            }
+            if (this.groupJid != null) {
+                data.groupJid = this.groupJid;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.has_session)
+                writer.writeMessage(1, this.session, () => this.session.serialize(writer));
+            if (this.communityJid.length)
+                writer.writeString(2, this.communityJid);
+            if (this.groupJid.length)
+                writer.writeString(3, this.groupJid);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): CommunityGroupRequest {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new CommunityGroupRequest();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        reader.readMessage(message.session, () => message.session = Session.deserialize(reader));
+                        break;
+                    case 2:
+                        message.communityJid = reader.readString();
+                        break;
+                    case 3:
+                        message.groupJid = reader.readString();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): CommunityGroupRequest {
+            return CommunityGroupRequest.deserialize(bytes);
         }
     }
     export class SetPictureRequest extends pb_1.Message {
@@ -12732,6 +12964,42 @@ export namespace messages {
                 responseSerialize: (message: JsonList) => Buffer.from(message.serialize()),
                 responseDeserialize: (bytes: Buffer) => JsonList.deserialize(new Uint8Array(bytes))
             },
+            CreateCommunity: {
+                path: "/messages.MessageService/CreateCommunity",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: CreateCommunityRequest) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => CreateCommunityRequest.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: Json) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => Json.deserialize(new Uint8Array(bytes))
+            },
+            GetCommunityGroups: {
+                path: "/messages.MessageService/GetCommunityGroups",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: JidRequest) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => JidRequest.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: JsonList) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => JsonList.deserialize(new Uint8Array(bytes))
+            },
+            LinkCommunityGroup: {
+                path: "/messages.MessageService/LinkCommunityGroup",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: CommunityGroupRequest) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => CommunityGroupRequest.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: Empty) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => Empty.deserialize(new Uint8Array(bytes))
+            },
+            UnlinkCommunityGroup: {
+                path: "/messages.MessageService/UnlinkCommunityGroup",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: CommunityGroupRequest) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => CommunityGroupRequest.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: Empty) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => Empty.deserialize(new Uint8Array(bytes))
+            },
             GetProfilePicture: {
                 path: "/messages.MessageService/GetProfilePicture",
                 requestStream: false,
@@ -13140,6 +13408,10 @@ export namespace messages {
         abstract SetGroupJoinApprovalMode(call: grpc_1.ServerUnaryCall<JidBoolRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
         abstract GetGroupRequestParticipants(call: grpc_1.ServerUnaryCall<JidRequest, JsonList>, callback: grpc_1.sendUnaryData<JsonList>): void;
         abstract UpdateGroupRequestParticipants(call: grpc_1.ServerUnaryCall<UpdateRequestParticipantsRequest, JsonList>, callback: grpc_1.sendUnaryData<JsonList>): void;
+        abstract CreateCommunity(call: grpc_1.ServerUnaryCall<CreateCommunityRequest, Json>, callback: grpc_1.sendUnaryData<Json>): void;
+        abstract GetCommunityGroups(call: grpc_1.ServerUnaryCall<JidRequest, JsonList>, callback: grpc_1.sendUnaryData<JsonList>): void;
+        abstract LinkCommunityGroup(call: grpc_1.ServerUnaryCall<CommunityGroupRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
+        abstract UnlinkCommunityGroup(call: grpc_1.ServerUnaryCall<CommunityGroupRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
         abstract GetProfilePicture(call: grpc_1.ServerUnaryCall<ProfilePictureRequest, ProfilePictureResponse>, callback: grpc_1.sendUnaryData<ProfilePictureResponse>): void;
         abstract SendPresence(call: grpc_1.ServerUnaryCall<PresenceRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
         abstract SendChatPresence(call: grpc_1.ServerUnaryCall<ChatPresenceRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
@@ -13296,6 +13568,18 @@ export namespace messages {
         };
         UpdateGroupRequestParticipants: GrpcUnaryServiceInterface<UpdateRequestParticipantsRequest, JsonList> = (message: UpdateRequestParticipantsRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<JsonList>, options?: grpc_1.CallOptions | grpc_1.requestCallback<JsonList>, callback?: grpc_1.requestCallback<JsonList>): grpc_1.ClientUnaryCall => {
             return super.UpdateGroupRequestParticipants(message, metadata, options, callback);
+        };
+        CreateCommunity: GrpcUnaryServiceInterface<CreateCommunityRequest, Json> = (message: CreateCommunityRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Json>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Json>, callback?: grpc_1.requestCallback<Json>): grpc_1.ClientUnaryCall => {
+            return super.CreateCommunity(message, metadata, options, callback);
+        };
+        GetCommunityGroups: GrpcUnaryServiceInterface<JidRequest, JsonList> = (message: JidRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<JsonList>, options?: grpc_1.CallOptions | grpc_1.requestCallback<JsonList>, callback?: grpc_1.requestCallback<JsonList>): grpc_1.ClientUnaryCall => {
+            return super.GetCommunityGroups(message, metadata, options, callback);
+        };
+        LinkCommunityGroup: GrpcUnaryServiceInterface<CommunityGroupRequest, Empty> = (message: CommunityGroupRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Empty>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Empty>, callback?: grpc_1.requestCallback<Empty>): grpc_1.ClientUnaryCall => {
+            return super.LinkCommunityGroup(message, metadata, options, callback);
+        };
+        UnlinkCommunityGroup: GrpcUnaryServiceInterface<CommunityGroupRequest, Empty> = (message: CommunityGroupRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Empty>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Empty>, callback?: grpc_1.requestCallback<Empty>): grpc_1.ClientUnaryCall => {
+            return super.UnlinkCommunityGroup(message, metadata, options, callback);
         };
         GetProfilePicture: GrpcUnaryServiceInterface<ProfilePictureRequest, ProfilePictureResponse> = (message: ProfilePictureRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<ProfilePictureResponse>, options?: grpc_1.CallOptions | grpc_1.requestCallback<ProfilePictureResponse>, callback?: grpc_1.requestCallback<ProfilePictureResponse>): grpc_1.ClientUnaryCall => {
             return super.GetProfilePicture(message, metadata, options, callback);
