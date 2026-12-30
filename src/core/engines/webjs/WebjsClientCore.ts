@@ -18,7 +18,12 @@ import { EventEmitter } from 'events';
 import * as lodash from 'lodash';
 import { Logger } from 'pino';
 import { Page } from 'puppeteer';
-import { Client, Events, Message as WebjsMessage } from 'whatsapp-web.js';
+import {
+  Client,
+  Events,
+  Message as WebjsMessage,
+  MessageTypes,
+} from 'whatsapp-web.js';
 import { Message } from 'whatsapp-web.js/src/structures';
 import { Message as MessageInstance } from 'whatsapp-web.js/src/structures';
 
@@ -100,6 +105,14 @@ function extractReactionsByMessageKey(
 }
 
 export class WebjsClientCore extends Client {
+  // System notices WhatsApp Web synthesizes on chat creation.
+  static readonly SYSTEM_NOTIFICATION_TYPES: readonly string[] = [
+    MessageTypes.E2E_NOTIFICATION,
+    MessageTypes.NOTIFICATION,
+    MessageTypes.NOTIFICATION_TEMPLATE,
+    MessageTypes.BROADCAST_NOTIFICATION,
+  ];
+
   public events = new EventEmitter();
   private wpage: WPage = null;
   private injecting: Promise<void> = null;
@@ -631,12 +644,12 @@ export class WebjsClientCore extends Client {
     pagination: PaginationParams,
   ) {
     const messages = await this.pupPage.evaluate(
-      async (chatId, filter, pagination) => {
+      async (chatId, filter, pagination, excludedTypes) => {
         pagination.limit ||= Infinity;
         pagination.offset ||= 0;
 
         const msgFilter = (m) => {
-          if (m.isNotification) {
+          if (m.isNotification || excludedTypes.includes(m.type)) {
             return false;
           }
           if (
@@ -775,26 +788,23 @@ export class WebjsClientCore extends Client {
               .require('WAWebMsgKey')
               .fromString(oldestSerialized);
           }
+          msgs = msgs.filter(msgFilter);
         } else {
-          // Legacy fallback: loadEarlierMsgs loop
-          msgs = chat.msgs.getModelsArray();
+          // Count only eligible messages, even when an entire batch is hidden.
+          msgs = chat.msgs.getModelsArray().filter(msgFilter);
+          const since = filter['filter.timestamp.gte'];
           while (msgs.length < pagination.limit + pagination.offset) {
             const loadedMessages = await window
               .require('WAWebChatLoadMessages')
               .loadEarlierMsgs(chat, chat.msgs);
             if (!loadedMessages || loadedMessages.length == 0) break;
 
-            msgs = [...loadedMessages, ...msgs];
-            msgs = msgs.sort((a, b) => b.t - a.t);
-
-            const earliest = msgs[msgs.length - 1];
-            if (earliest.t < (filter['filter.timestamp.gte'] || Infinity)) {
+            msgs = [...loadedMessages.filter(msgFilter), ...msgs];
+            if (since != null && loadedMessages.some((m) => m.t < since)) {
               break;
             }
           }
         }
-
-        msgs = msgs.filter(msgFilter);
 
         // Always sort newest first before applying the pagination window.
         msgs = msgs.sort((a, b) => b.t - a.t);
@@ -816,6 +826,9 @@ export class WebjsClientCore extends Client {
       chatId,
       filter,
       pagination,
+      filter['filter.excludeSystemMessages']
+        ? WebjsClientCore.SYSTEM_NOTIFICATION_TYPES
+        : [],
     );
 
     return messages.map((m) => new Message(this, m));

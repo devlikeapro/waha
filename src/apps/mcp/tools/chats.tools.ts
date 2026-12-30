@@ -144,6 +144,7 @@ export class ChatTools extends McpController {
     title: 'Get chat messages',
     description:
       'Get messages in a chat. ' +
+      'On WEBJS, set filter.excludeSystemMessages=true to skip system notifications before pagination. ' +
       'To retrieve all messages, paginate by incrementing the offset by limit until the returned array is empty or shorter than the limit. ' +
       'To fetch media for a specific message, use chats-get-message with that message id and downloadMedia=true instead of fetching it here. ' +
       'Use downloadMediaMimetypes to download only media with the given mimetypes (prefix match).',
