@@ -1382,7 +1382,16 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
     const id = await this.hooks.wid.chat.promise(chatId, 'getChatMessages');
     // Test there's chat with id
-    await this.whatsapp.getChatById(id);
+    try {
+      await this.whatsapp.getChatById(id);
+    } catch (error) {
+      // The contact exists, but WhatsApp has no LID for it, so there are no messages
+      if (error?.message?.includes('No LID for user')) {
+        this.logger.debug(`No LID for '${id}', returning no messages`);
+        return [];
+      }
+      throw error;
+    }
     const pagination: PaginationParams = query;
     const messages = await this.whatsapp.getMessages(id, filter, pagination);
     const promises = [];
