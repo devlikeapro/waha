@@ -7,7 +7,7 @@ __metadata:
 
 "@adiwajshing/baileys@github:devlikeapro/Baileys#fork-master-2026-04-28":
   version: 7.0.0-rc14
-  resolution: "@adiwajshing/baileys@https://github.com/devlikeapro/Baileys.git#commit=d31abea44ba56b7f02ec8da583df446538c06d49"
+  resolution: "@adiwajshing/baileys@https://github.com/devlikeapro/Baileys.git#commit=fc21f3eef224dc61c5bdda0c22b4db614eeeceeb"
   dependencies:
     "@cacheable/node-cache": "npm:^1.4.0"
     "@hapi/boom": "npm:^9.1.3"
@@ -32,7 +32,7 @@ __metadata:
       optional: true
     link-preview-js:
       optional: true
-  checksum: 10/f4682ae8c9b494e2e87da201e6bad397f8c0646d8e1cd773010725f21586efbbe944c4d09854d17391c5b57ece8f1c0c5c7804ce5e1810b7073fe04596d0cdde
+  checksum: 10/60dfb0f79f8a2682521ca37ced07753a2b6d10c63e69299f2e5d9bcc75296c3e49800ca0a3bfc8f1099defac38e56939670093ee9b2ce92e97d4e117f8d9b9e9
   languageName: node
   linkType: hard
 
