@@ -2134,12 +2134,22 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     }
   }
 
-  public async blockContact(request: ContactRequest) {
-    throw new NotImplementedByEngineError();
+  @Activity()
+  public async blockContact(request: ContactRequest): Promise<void> {
+    const jid = await this.hooks.wid.chat.promise(
+      request.contactId,
+      'blockContact',
+    );
+    await this.sock.updateBlockStatus(jid, 'block');
   }
 
-  public async unblockContact(request: ContactRequest) {
-    throw new NotImplementedByEngineError();
+  @Activity()
+  public async unblockContact(request: ContactRequest): Promise<void> {
+    const jid = await this.hooks.wid.chat.promise(
+      request.contactId,
+      'unblockContact',
+    );
+    await this.sock.updateBlockStatus(jid, 'unblock');
   }
 
   /**
