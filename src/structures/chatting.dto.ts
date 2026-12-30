@@ -17,6 +17,7 @@ import {
   IsEnum,
   IsNotEmpty,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUrl,
@@ -281,6 +282,7 @@ export class MessageLinkCustomPreviewRequest extends ChatRequest {
   @IsOptional()
   linkPreviewHighQuality?: boolean = true;
 
+  @IsObject()
   @ValidateNested()
   @Type(() => LinkPreviewData)
   preview: LinkPreviewData;
