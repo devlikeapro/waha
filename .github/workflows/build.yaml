@@ -162,7 +162,7 @@ jobs:
       - name: Install goss
         env:
           GOSS_DOWNLOAD: 'https://github.com/goss-org/goss/releases/download'
-          GOSS_VERSION: 'v0.4.8'
+          GOSS_VERSION: 'v0.4.10'
         run: |
           curl -L https://github.com/goss-org/goss/releases/download/${{ env.GOSS_VERSION }}/${{ matrix.goss }} -o /usr/local/bin/goss
           chmod +rx /usr/local/bin/goss
