@@ -21,7 +21,7 @@ jobs:
             platform: 'amd64'
             browser: 'chromium'
             engine: 'WEBJS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # Chromium - ARM
           - runner: 'ubuntu-24.04-arm'
@@ -37,7 +37,7 @@ jobs:
             platform: 'amd64'
             browser: 'chrome'
             engine: 'WEBJS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # Chrome - ARM (Chrome is not available for ARM)
           #- runner: "ubuntu-24.04-arm"
@@ -52,7 +52,7 @@ jobs:
             platform: 'amd64'
             browser: 'none'
             engine: 'NOWEB'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # NOWEB - ARM
           - runner: 'ubuntu-24.04-arm'
@@ -68,7 +68,7 @@ jobs:
             platform: 'amd64'
             browser: 'none'
             engine: 'GOWS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # No browser - ARM
           - runner: 'ubuntu-24.04-arm'
