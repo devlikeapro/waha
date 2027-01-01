@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WAHA Monitor</title>
+    <style>
+      :root {
+        --bg: #f6f7f9;
+        --card: #fff;
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+        --red: #dc2626;
+        --amber: #d97706;
+        --green: #16a34a;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1115;
+          --card: #171a21;
+          --text: #e5e7eb;
+          --muted: #9ca3af;
+          --border: #2a2f3a;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.45 -apple-system,
+          'Segoe UI',
+          Roboto,
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        background: var(--card);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      header h1 {
+        font-size: 16px;
+        margin: 0;
+      }
+      header .spacer {
+        flex: 1;
+      }
+      nav button {
+        background: none;
+        border: 0;
+        padding: 8px 12px;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        border-radius: 6px;
+      }
+      nav button.active {
+        color: var(--text);
+        background: var(--bg);
+        font-weight: 600;
+      }
+      main {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .card h2 {
+        font-size: 15px;
+        margin: 0 0 12px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .session {
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        margin-bottom: 8px;
+        cursor: pointer;
+      }
+      .session.selected {
+        border-color: var(--blue);
+        box-shadow: 0 0 0 1px var(--blue);
+      }
+      .session .name {
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .session .sub {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        color: #fff;
+        background: var(--muted);
+        white-space: nowrap;
+      }
+      .s-WORKING {
+        background: var(--green);
+      }
+      .s-FAILED {
+        background: var(--red);
+      }
+      .s-STOPPED {
+        background: #6b7280;
+      }
+      .s-STARTING {
+        background: var(--blue);
+      }
+      .s-SCAN_QR_CODE,
+      .s-PASSKEY_REQUIRED,
+      .s-PASSKEY_CONFIRMATION_REQUIRED {
+        background: var(--amber);
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: var(--text);
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 7px 9px;
+      }
+      input[type='checkbox'] {
+        width: auto;
+      }
+      button.btn {
+        font: inherit;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        padding: 7px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
+      button.danger {
+        color: var(--red);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .logs {
+        font-family: Menlo, Consolas, monospace;
+        font-size: 12px;
+        max-height: 65vh;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+      }
+      .log {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--border);
+        display: grid;
+        grid-template-columns: 150px 80px 1fr;
+        gap: 10px;
+      }
+      .log:hover {
+        background: var(--bg);
+      }
+      .log .lvl {
+        font-weight: 700;
+      }
+      .lvl-error,
+      .lvl-fatal {
+        color: var(--red);
+      }
+      .lvl-warn {
+        color: var(--amber);
+      }
+      .lvl-info {
+        color: var(--blue);
+      }
+      .lvl-debug,
+      .lvl-trace {
+        color: var(--muted);
+      }
+      .t-status {
+        background: rgba(124, 58, 237, 0.07);
+      }
+      .t-status .lvl {
+        color: var(--violet);
+      }
+      .t-notification .lvl {
+        color: var(--green);
+      }
+      .t-guard {
+        background: rgba(217, 119, 6, 0.07);
+      }
+      .t-guard .lvl {
+        color: var(--amber);
+      }
+      .log .msg {
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .log .explain {
+        margin-top: 4px;
+        padding: 6px 8px;
+        border-left: 3px solid var(--red);
+        background: var(--bg);
+        font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        font-size: 13px;
+      }
+      .log details {
+        margin-top: 4px;
+      }
+      .log summary {
+        cursor: pointer;
+        color: var(--muted);
+      }
+      .log pre {
+        margin: 4px 0 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--muted);
+      }
+      .diag {
+        border-left: 4px solid var(--red);
+        padding: 10px 14px;
+        background: var(--bg);
+        border-radius: 4px;
+        margin-bottom: 12px;
+      }
+      .diag.ok {
+        border-color: var(--green);
+      }
+      .meters {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .meter {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 10px;
+      }
+      .meter .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .meter .value {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .bar {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--border);
+        overflow: hidden;
+        margin-top: 6px;
+      }
+      .bar > div {
+        height: 100%;
+        background: var(--green);
+      }
+      .form {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 12px;
+      }
+      .form label {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .form label.check {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        color: var(--text);
+        font-size: 14px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      .chip {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 3px 4px 3px 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .chip button {
+        border: 0;
+        background: none;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        padding: 10px 14px;
+        border-radius: 6px;
+        color: #fff;
+        background: var(--text);
+        display: none;
+        max-width: 420px;
+        z-index: 10;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .tips li {
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>📡 WAHA Monitor</h1>
+      <nav id="tabs">
+        <button data-tab="sessions" class="active">Sessions & logs</button>
+        <button data-tab="guard">Anti-ban</button>
+        <button data-tab="notifications">Email notifications</button>
+      </nav>
+      <div class="spacer"></div>
+      <input
+        id="apiKey"
+        type="password"
+        placeholder="X-Api-Key"
+        style="width: 220px"
+      />
+      <button class="btn" id="saveKey">OK</button>
+    </header>
+
+    <main>
+      <div id="needKey" class="card hidden">
+        <h2>API key required</h2>
+        <p class="muted">
+          Enter the <code>WAHA_API_KEY</code> value at the top right. It stays
+          in this browser (localStorage).
+        </p>
+      </div>
+
+      <!-- Sessions & logs -->
+      <section id="tab-sessions">
+        <div class="grid">
+          <div class="card">
+            <div
+              class="row"
+              style="justify-content: space-between; margin-bottom: 10px"
+            >
+              <h2 style="margin: 0">Sessions</h2>
+              <label class="small muted row"
+                ><input type="checkbox" id="autoRefresh" checked /> auto
+                10s</label
+              >
+            </div>
+            <div id="sessions"><p class="muted">Loading…</p></div>
+          </div>
+          <div>
+            <div class="card" id="sessionDetail">
+              <p class="muted">Select a session.</p>
+            </div>
+            <div class="card" id="logsCard">
+              <div
+                class="row"
+                style="justify-content: space-between; margin-bottom: 10px"
+              >
+                <h2 style="margin: 0">
+                  Logs <span id="logsSession" class="muted"></span>
+                </h2>
+                <div class="row">
+                  <select id="logType">
+                    <option value="">All</option>
+                    <option value="status">Status changes</option>
+                    <option value="log">Engine logs</option>
+                    <option value="guard">Anti-ban</option>
+                    <option value="notification">Notifications</option>
+                  </select>
+                  <select id="logLevel">
+                    <option value="trace">All levels</option>
+                    <option value="info" selected>info+</option>
+                    <option value="warn">warn+</option>
+                    <option value="error">error+</option>
+                  </select>
+                  <input
+                    id="logSearch"
+                    placeholder="Filter…"
+                    style="width: 150px"
+                  />
+                  <button class="btn" id="downloadLogs">⬇︎ JSON</button>
+                  <button class="btn danger" id="clearLogs">Clear</button>
+                </div>
+              </div>
+              <div class="logs" id="logs">
+                <p class="muted" style="padding: 10px">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anti-ban -->
+      <section id="tab-guard" class="hidden">
+        <div class="card">
+          <h2>How to avoid bans</h2>
+          <ul class="tips small">
+            <li>
+              <b>No bulk messages to strangers</b>: messaging numbers that never
+              wrote to you is the main reason of bans. Let your customers write
+              first (wa.me link, QR code, "Chat on WhatsApp" button).
+            </li>
+            <li>
+              <b>Human pace</b>: random pauses between messages and "typing…"
+              (enabled here). Never send bursts.
+            </li>
+            <li>
+              <b>Warm up new numbers</b>: enable the warmup for 2-3 weeks on a
+              new or recently banned number.
+            </li>
+            <li>
+              <b>Varied, expected messages</b>: personalize (name, context),
+              avoid URL shorteners and the same text copied 500 times, offer a
+              way to opt out ("STOP").
+            </li>
+            <li>
+              <b>Complete profile</b>: picture, name, description; an old and
+              active WhatsApp Business account is much more tolerated.
+            </li>
+            <li>
+              <b>Listen to WhatsApp</b>: on a quota warning or a restriction,
+              messages to new contacts are stopped automatically - do not
+              insist.
+            </li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="row" style="justify-content: space-between">
+            <h2 style="margin: 0">Settings</h2>
+            <select id="guardScope"></select>
+          </div>
+          <p class="small muted" id="guardScopeHelp"></p>
+          <div id="guardStatus"></div>
+          <div class="form" id="guardForm"></div>
+          <div class="row" style="margin-top: 14px">
+            <button class="btn primary" id="saveGuard">Save</button>
+            <button class="btn" id="resetGuard">Back to global settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications -->
+      <section id="tab-notifications" class="hidden">
+        <div class="card">
+          <h2>SMTP server</h2>
+          <div id="smtpStatus" class="small"></div>
+        </div>
+        <div class="card">
+          <h2>Emails notified for every session</h2>
+          <div class="chips" id="globalEmails"></div>
+          <div class="row">
+            <input
+              id="globalEmailInput"
+              type="email"
+              placeholder="ops@example.com"
+              style="width: 260px"
+            />
+            <button class="btn" id="addGlobalEmail">Add</button>
+            <button class="btn primary" id="saveGlobalEmails">Save</button>
+            <button class="btn" id="testEmail">Send a test email</button>
+          </div>
+          <p class="small muted" id="envEmails"></p>
+        </div>
+        <div class="card">
+          <h2>Emails per session</h2>
+          <p class="small muted">
+            In addition to the global emails. Uncheck "enabled" to mute every
+            alert of a session.
+          </p>
+          <div id="sessionEmails"></div>
+        </div>
+        <div class="card small muted" id="notifRules"></div>
+      </section>
+    </main>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        'use strict';
+        const KEY_STORAGE = 'waha-monitor-api-key';
+        const TABS = ['sessions', 'guard', 'notifications'];
+        const state = {
+          sessions: [],
+          selected: null,
+          logs: [],
+          notifications: null,
+          guard: null,
+          emails: [],
+        };
+        const $ = (id) => document.getElementById(id);
+
+        function escapeHtml(value) {
+          return String(value ?? '').replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;',
+              })[c],
+          );
+        }
+        function fmtDate(ts) {
+          if (!ts) return '—';
+          const d = new Date(ts);
+          return d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
+        }
+        function ago(ts) {
+          if (!ts) return '';
+          const s = Math.round((Date.now() - ts) / 1000);
+          if (s < 60) return s + 's ago';
+          if (s < 3600) return Math.round(s / 60) + 'min ago';
+          if (s < 86400) return Math.round(s / 3600) + 'h ago';
+          return Math.round(s / 86400) + 'd ago';
+        }
+        function toast(message, error) {
+          const el = $('toast');
+          el.textContent = message;
+          el.style.background = error ? 'var(--red)' : 'var(--green)';
+          el.style.display = 'block';
+          clearTimeout(toast.timer);
+          toast.timer = setTimeout(() => (el.style.display = 'none'), 4000);
+        }
+
+        async function api(method, path, body) {
+          const headers = {
+            'X-Api-Key': localStorage.getItem(KEY_STORAGE) || '',
+            Accept: 'application/json',
+          };
+          if (body !== undefined) headers['Content-Type'] = 'application/json';
+          const res = await fetch(path, {
+            method: method,
+            headers: headers,
+            body: body === undefined ? undefined : JSON.stringify(body),
+          });
+          const text = await res.text();
+          let data = null;
+          try {
+            data = text ? JSON.parse(text) : null;
+          } catch (e) {
+            data = text;
+          }
+          if (res.status === 401) {
+            $('needKey').classList.remove('hidden');
+            throw new Error('Invalid API key');
+          }
+          if (!res.ok) {
+            let message =
+              (data && (data.message || data.error)) || res.statusText;
+            if (Array.isArray(message)) message = message.join(', ');
+            if (typeof message === 'object') message = JSON.stringify(message);
+            throw new Error(message);
+          }
+          $('needKey').classList.add('hidden');
+          return data;
+        }
+
+        // Tabs
+        $('tabs').addEventListener('click', (event) => {
+          const tab = event.target.dataset.tab;
+          if (!tab) return;
+          for (const button of $('tabs').querySelectorAll('button')) {
+            button.classList.toggle('active', button.dataset.tab === tab);
+          }
+          for (const name of TABS) {
+            $('tab-' + name).classList.toggle('hidden', name !== tab);
+          }
+          if (tab === 'notifications') loadNotifications();
+          if (tab === 'guard') loadGuard();
+        });
+
+        // API key
+        $('apiKey').value = localStorage.getItem(KEY_STORAGE) || '';
+        $('saveKey').addEventListener('click', () => {
+          localStorage.setItem(KEY_STORAGE, $('apiKey').value.trim());
+          refresh();
+        });
+        if (!localStorage.getItem(KEY_STORAGE)) {
+          $('needKey').classList.remove('hidden');
+        }
+
+        // Sessions
+        async function loadSessions() {
+          state.sessions = await api('GET', '/api/monitor/sessions');
+          if (!state.selected && state.sessions.length > 0) {
+            const fromUrl = new URLSearchParams(location.search).get('session');
+            const found = state.sessions.find((s) => s.name === fromUrl);
+            state.selected = found ? found.name : state.sessions[0].name;
+          }
+          renderSessions();
+        }
+
+        function renderSessions() {
+          const container = $('sessions');
+          if (state.sessions.length === 0) {
+            container.innerHTML = '<p class="muted">No sessions.</p>';
+            return;
+          }
+          container.innerHTML = state.sessions
+            .map((s) => {
+              const problem = s.lastProblem
+                ? escapeHtml(s.lastProblem.message)
+                : 'No recent errors';
+              const change = s.lastStatusChange
+                ? ago(s.lastStatusChange.timestamp)
+                : '';
+              const phone = s.me?.id ? escapeHtml(s.me.id.split('@')[0]) : '';
+              const recipients = s.recipients.length
+                ? '📧 ' + escapeHtml(s.recipients.join(', '))
+                : '📭 no email configured';
+              return `<div class="session ${
+                s.name === state.selected ? 'selected' : ''
+              }" data-name="${escapeHtml(s.name)}">
+                <div class="name"><span>${escapeHtml(
+                  s.name,
+                )} <span class="muted small">${phone}</span></span><span class="badge s-${escapeHtml(
+                  s.status,
+                )}">${escapeHtml(s.status)}</span></div>
+                <div class="sub">${
+                  change ? 'Status changed ' + change + ' · ' : ''
+                }${problem}</div>
+                <div class="sub">${recipients}</div>
+              </div>`;
+            })
+            .join('');
+          for (const el of container.querySelectorAll('.session')) {
+            el.addEventListener('click', () => {
+              state.selected = el.dataset.name;
+              history.replaceState(
+                null,
+                '',
+                '?session=' + encodeURIComponent(state.selected),
+              );
+              renderSessions();
+              loadSelected();
+            });
+          }
+        }
+
+        async function loadSelected() {
+          if (!state.selected) return;
+          const session = state.sessions.find((s) => s.name === state.selected);
+          const name = encodeURIComponent(state.selected);
+          const params = new URLSearchParams({
+            limit: '1000',
+            level: $('logLevel').value,
+          });
+          if ($('logType').value) params.set('type', $('logType').value);
+          const [logs, guard] = await Promise.all([
+            api('GET', `/api/monitor/sessions/${name}/logs?${params}`),
+            api('GET', `/api/monitor/sessions/${name}/guard`).catch(() => null),
+          ]);
+          state.logs = logs;
+          renderDetail(session, guard);
+          renderLogs();
+        }
+
+        function renderDetail(session, guard) {
+          if (!session) return;
+          const lastStatus = state.logs
+            .filter((l) => l.type === 'status')
+            .at(-1);
+          let diag = '';
+          if (session.status === 'WORKING') {
+            diag =
+              '<div class="diag ok">✅ The session is connected and working.</div>';
+          } else if (lastStatus?.explanation) {
+            diag = `<div class="diag"><b>What happened?</b><br>${escapeHtml(
+              lastStatus.explanation,
+            )}</div>`;
+          } else if (session.lastProblem) {
+            diag = `<div class="diag"><b>Last error</b> (${fmtDate(
+              session.lastProblem.timestamp,
+            )}):<br>${escapeHtml(session.lastProblem.message)}</div>`;
+          }
+          const me = session.me?.pushName
+            ? escapeHtml(session.me.pushName)
+            : '';
+          $('sessionDetail').innerHTML = `
+            <div class="row" style="justify-content:space-between;margin-bottom:12px">
+              <h2 style="margin:0">${escapeHtml(
+                session.name,
+              )} <span class="badge s-${escapeHtml(
+                session.status,
+              )}">${escapeHtml(session.status)}</span></h2>
+              <span class="small muted">${me}</span>
+            </div>
+            ${diag}${renderGuardUsage(guard)}`;
+          $('logsSession').textContent = '— ' + session.name;
+        }
+
+        function renderGuardUsage(guard) {
+          if (!guard) return '';
+          if (!guard.settings?.enabled) {
+            return '<p class="small muted">Anti-ban guardrails are disabled for this session (see the Anti-ban tab).</p>';
+          }
+          const u = guard.usage;
+          const l = guard.limits;
+          const extra = [
+            'Replies (not limited): ' + (u.sent - u.outbound),
+            'Blocked today: ' + u.blocked,
+            'Known contacts: ' + u.knownContacts,
+          ];
+          if (l.warmupFactor < 1) {
+            extra.push(
+              '🔥 Warmup: ' +
+                Math.round(l.warmupFactor * 100) +
+                '% of the limits',
+            );
+          }
+          if (!guard.activeNow) extra.push('🌙 Outside sending hours');
+          return `<div class="meters">
+              ${meter('Messages today', u.outbound, l.maxPerDay)}
+              ${meter('Last hour', u.lastHour, l.maxPerHour)}
+              ${meter('New contacts', u.newContacts, l.maxNewContactsPerDay)}
+              ${meter('Number checks', u.checks, l.maxChecksPerDay)}
+            </div>
+            <p class="small muted">${extra.join(' · ')}</p>
+            ${restrictions(guard.whatsapp)}`;
+        }
+
+        function meter(label, value, max) {
+          const pct =
+            max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 100;
+          let color = 'var(--green)';
+          if (pct >= 100) color = 'var(--red)';
+          else if (pct >= 80) color = 'var(--amber)';
+          return `<div class="meter"><div class="label">${label}</div><div class="value">${value} <span class="muted small">/ ${max}</span></div><div class="bar"><div style="width:${pct}%;background:${color}"></div></div></div>`;
+        }
+
+        function restrictions(whatsapp) {
+          const parts = [];
+          const timelock = whatsapp?.reachoutTimelock;
+          if (timelock?.isActive) {
+            const until = timelock.timeEnforcementEnds
+              ? ' until ' + fmtDate(timelock.timeEnforcementEnds * 1000)
+              : '';
+            parts.push(`⛔ WhatsApp forbids messaging new contacts${until}.`);
+          }
+          const capping = whatsapp?.messageCapping?.cappingStatus;
+          if (capping && capping !== 'NONE') {
+            parts.push(`⚠️ WhatsApp new-chat quota: ${escapeHtml(capping)}.`);
+          }
+          if (!parts.length) return '';
+          return `<div class="diag">${parts.join('<br>')}</div>`;
+        }
+
+        function renderLogs() {
+          const search = $('logSearch').value.trim().toLowerCase();
+          let logs = state.logs.slice().reverse();
+          if (search) {
+            logs = logs.filter((l) =>
+              JSON.stringify(l).toLowerCase().includes(search),
+            );
+          }
+          if (logs.length === 0) {
+            $('logs').innerHTML =
+              '<p class="muted" style="padding:10px">No logs.</p>';
+            return;
+          }
+          const labels = {
+            status: 'STATUS',
+            notification: 'EMAIL',
+            guard: 'ANTI-BAN',
+          };
+          $('logs').innerHTML = logs
+            .map((l) => {
+              const label = labels[l.type] || l.level.toUpperCase();
+              const component =
+                l.component && l.type === 'log'
+                  ? `<span class="muted">[${escapeHtml(l.component)}]</span> `
+                  : '';
+              const explain = l.explanation
+                ? `<div class="explain">${escapeHtml(l.explanation)}</div>`
+                : '';
+              let details = '';
+              if (l.details) {
+                let pretty = l.details;
+                try {
+                  pretty = JSON.stringify(JSON.parse(l.details), null, 2);
+                } catch (e) {
+                  // keep raw
+                }
+                details = `<details><summary>details</summary><pre>${escapeHtml(
+                  pretty,
+                )}</pre></details>`;
+              }
+              return `<div class="log t-${
+                l.type
+              }"><span class="muted">${fmtDate(
+                l.timestamp,
+              )}</span><span class="lvl lvl-${
+                l.level
+              }">${label}</span><div class="msg">${component}${escapeHtml(
+                l.message,
+              )}${explain}${details}</div></div>`;
+            })
+            .join('');
+        }
+
+        $('logType').addEventListener('change', loadSelected);
+        $('logLevel').addEventListener('change', loadSelected);
+        $('logSearch').addEventListener('input', renderLogs);
+        $('downloadLogs').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(state.logs, null, 2)], {
+            type: 'application/json',
+          });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `waha-logs-${state.selected}-${new Date()
+            .toISOString()
+            .slice(0, 19)}.json`;
+          a.click();
+        });
+        $('clearLogs').addEventListener('click', async () => {
+          if (
+            !state.selected ||
+            !confirm(`Clear the logs of "${state.selected}"?`)
+          ) {
+            return;
+          }
+          await api(
+            'DELETE',
+            `/api/monitor/sessions/${encodeURIComponent(state.selected)}/logs`,
+          );
+          loadSelected();
+        });
+
+        // Notifications
+        async function loadNotifications() {
+          try {
+            const [notifications, sessions] = await Promise.all([
+              api('GET', '/api/monitor/notifications'),
+              api('GET', '/api/monitor/sessions'),
+            ]);
+            state.notifications = notifications;
+            state.sessions = sessions;
+            state.emails = notifications.emails.slice();
+            renderNotifications();
+          } catch (e) {
+            toast(e.message, true);
+          }
+        }
+
+        function renderNotifications() {
+          const n = state.notifications;
+          if (n.smtp.configured) {
+            $('smtpStatus').innerHTML = `✅ SMTP configured: <b>${escapeHtml(
+              n.smtp.host,
+            )}:${n.smtp.port}</b> ${
+              n.smtp.secure ? '(SSL)' : '(STARTTLS)'
+            } · user ${escapeHtml(n.smtp.user || '—')} · from ${escapeHtml(
+              n.smtp.from,
+            )}`;
+          } else {
+            $('smtpStatus').innerHTML =
+              `❌ SMTP is not configured. Add to your <code>.env</code>:<pre>WAHA_SMTP_HOST=smtp-relay.brevo.com
+WAHA_SMTP_PORT=587
+WAHA_SMTP_USER=your-login
+WAHA_SMTP_PASSWORD=your-smtp-password
+WAHA_SMTP_FROM="WAHA Alerts &lt;alerts@your-domain.com&gt;"</pre>Free options: Brevo (300 emails/day), Gmail with an "app password" (smtp.gmail.com:465), Mailjet…`;
+          }
+          renderChips();
+          $('envEmails').textContent = n.envEmails.length
+            ? 'Always notified (WAHA_NOTIFICATIONS_EMAILS): ' +
+              n.envEmails.join(', ')
+            : '';
+          $('sessionEmails').innerHTML =
+            state.sessions
+              .map((s) => {
+                const settings = s.notifications;
+                return `<div class="row" style="margin-bottom:8px" data-session="${escapeHtml(
+                  s.name,
+                )}">
+                  <b style="min-width:140px">${escapeHtml(s.name)}</b>
+                  <input class="session-emails" style="flex:1;min-width:240px" placeholder="customer@example.com, other@example.com" value="${escapeHtml(
+                    settings.emails.join(', '),
+                  )}">
+                  <label class="small row"><input type="checkbox" class="session-enabled" ${
+                    settings.enabled ? 'checked' : ''
+                  }> enabled</label>
+                  <button class="btn save-session">Save</button>
+                </div>`;
+              })
+              .join('') || '<p class="muted">No sessions.</p>';
+          for (const row of $('sessionEmails').querySelectorAll(
+            '[data-session]',
+          )) {
+            row
+              .querySelector('.save-session')
+              .addEventListener('click', async () => {
+                const emails = row
+                  .querySelector('.session-emails')
+                  .value.split(/[,;\s]+/)
+                  .map((e) => e.trim())
+                  .filter(Boolean);
+                try {
+                  await api(
+                    'PUT',
+                    `/api/monitor/sessions/${encodeURIComponent(
+                      row.dataset.session,
+                    )}/notifications`,
+                    {
+                      emails: emails,
+                      enabled: row.querySelector('.session-enabled').checked,
+                    },
+                  );
+                  toast('Saved');
+                } catch (e) {
+                  toast(e.message, true);
+                }
+              });
+          }
+          const recovery = n.recovery
+            ? ', then another email when it is back'
+            : '';
+          $('notifRules').innerHTML =
+            `An alert is sent when a session stays down (FAILED, disconnected, QR code to scan again, stuck reconnecting) for more than <b>${
+              n.delaySeconds
+            }s</b> (WAHA_NOTIFICATIONS_DELAY_SECONDS), at most once every <b>${Math.round(
+              n.cooldownSeconds / 60,
+            )} min</b> per session (WAHA_NOTIFICATIONS_COOLDOWN_SECONDS)${recovery}. ` +
+            'You also get an email when an anti-ban limit is reached or WhatsApp restricts the number. ' +
+            `Logs kept: ${
+              n.logs.maxEntries
+            } entries per session in <code>${escapeHtml(
+              n.logs.directory,
+            )}</code>.`;
+        }
+
+        function renderChips() {
+          $('globalEmails').innerHTML =
+            state.emails
+              .map(
+                (email, i) =>
+                  `<span class="chip">${escapeHtml(
+                    email,
+                  )}<button data-i="${i}" title="Remove">×</button></span>`,
+              )
+              .join('') || '<span class="muted small">No emails.</span>';
+          for (const button of $('globalEmails').querySelectorAll('button')) {
+            button.addEventListener('click', () => {
+              state.emails.splice(Number(button.dataset.i), 1);
+              renderChips();
+            });
+          }
+        }
+
+        $('addGlobalEmail').addEventListener('click', () => {
+          const value = $('globalEmailInput').value.trim().toLowerCase();
+          if (!value) return;
+          if (!/^\S+@\S+\.\S+$/.test(value))
+            return toast('Invalid email', true);
+          if (!state.emails.includes(value)) state.emails.push(value);
+          $('globalEmailInput').value = '';
+          renderChips();
+        });
+        $('globalEmailInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') $('addGlobalEmail').click();
+        });
+        $('saveGlobalEmails').addEventListener('click', async () => {
+          try {
+            state.notifications = await api(
+              'PUT',
+              '/api/monitor/notifications',
+              {
+                emails: state.emails,
+              },
+            );
+            toast('Emails saved');
+          } catch (e) {
+            toast(e.message, true);
+          }
+        });
+        $('testEmail').addEventListener('click', async () => {
+          try {
+            const result = await api(
+              'POST',
+              '/api/monitor/notifications/test',
+              {},
+            );
+            toast('Test email sent to ' + result.to.join(', '));
+          } catch (e) {
+            toast(e.message, true);
+          }
+        });
+
+        // Anti-ban
+        const GUARD_FIELDS = [
+          {
+            key: 'enabled',
+            type: 'bool',
+            label: 'Anti-ban guardrails enabled',
+          },
+          {
+            key: 'maxPerDay',
+            type: 'int',
+            label: 'Max messages / day',
+            help: 'replies excluded',
+          },
+          { key: 'maxPerHour', type: 'int', label: 'Max messages / hour' },
+          {
+            key: 'maxNewContactsPerDay',
+            type: 'int',
+            label: 'Max new contacts / day',
+            help: 'never talked to',
+          },
+          { key: 'maxChecksPerDay', type: 'int', label: 'Number checks / day' },
+          {
+            key: 'minDelaySeconds',
+            type: 'int',
+            label: 'Min pause between messages (s)',
+          },
+          {
+            key: 'maxDelaySeconds',
+            type: 'int',
+            label: 'Max pause between messages (s)',
+          },
+          {
+            key: 'maxQueueSeconds',
+            type: 'int',
+            label: 'Max wait before refusing (s)',
+          },
+          {
+            key: 'activeHours',
+            type: 'text',
+            label: 'Sending hours',
+            placeholder: '08:00-21:00 (empty = always)',
+          },
+          {
+            key: 'timezone',
+            type: 'text',
+            label: 'Timezone',
+            placeholder: 'Europe/Paris',
+          },
+          {
+            key: 'typing',
+            type: 'bool',
+            label: 'Show "typing…" before messages',
+          },
+          {
+            key: 'exemptReplies',
+            type: 'bool',
+            label: 'Do not limit replies (contact wrote < 24h ago)',
+          },
+          {
+            key: 'stopOnWarning',
+            type: 'bool',
+            label: 'Stop new contacts on a WhatsApp warning',
+          },
+          {
+            key: 'warmup.enabled',
+            type: 'bool',
+            label: '🔥 Warmup (new / recently banned number)',
+          },
+          { key: 'warmup.days', type: 'int', label: 'Warmup duration (days)' },
+          {
+            key: 'warmup.startDate',
+            type: 'text',
+            label: 'Warmup start',
+            placeholder: 'YYYY-MM-DD (empty = today)',
+          },
+        ];
+
+        function getPath(obj, path) {
+          return path
+            .split('.')
+            .reduce((o, k) => (o == null ? undefined : o[k]), obj);
+        }
+        function setPath(obj, path, value) {
+          const keys = path.split('.');
+          let o = obj;
+          for (const k of keys.slice(0, -1)) o = o[k] = o[k] || {};
+          o[keys.at(-1)] = value;
+        }
+        function deepMerge(target, source) {
+          for (const [k, v] of Object.entries(source || {})) {
+            if (v && typeof v === 'object' && !Array.isArray(v)) {
+              target[k] = deepMerge(target[k] || {}, v);
+            } else {
+              target[k] = v;
+            }
+          }
+          return target;
+        }
+
+        async function loadGuard() {
+          try {
+            const [guard, sessions] = await Promise.all([
+              api('GET', '/api/monitor/guard'),
+              api('GET', '/api/monitor/sessions'),
+            ]);
+            state.guard = guard;
+            state.sessions = sessions;
+            const scope = $('guardScope');
+            const current = scope.value || '';
+            scope.innerHTML =
+              '<option value="">🌐 Global (every session)</option>' +
+              sessions
+                .map(
+                  (s) =>
+                    `<option value="${escapeHtml(
+                      s.name,
+                    )}">Session: ${escapeHtml(s.name)}</option>`,
+                )
+                .join('');
+            scope.value = current;
+            await renderGuard();
+          } catch (e) {
+            toast(e.message, true);
+          }
+        }
+
+        async function renderGuard() {
+          const scope = $('guardScope').value;
+          const guard = state.guard;
+          let values;
+          let status = null;
+          if (scope) {
+            status = await api(
+              'GET',
+              `/api/monitor/sessions/${encodeURIComponent(scope)}/guard`,
+            );
+            values = status.settings;
+            $('guardScopeHelp').textContent =
+              'Settings of this session only (they win over the global ones). Untouched fields follow the global settings.';
+            $('resetGuard').classList.remove('hidden');
+          } else {
+            values = deepMerge(deepMerge({}, guard.defaults), guard.global);
+            $('guardScopeHelp').textContent =
+              'Applies to every session, unless a session has its own settings. Defaults come from the WAHA_GUARD_* variables.';
+            $('resetGuard').classList.add('hidden');
+          }
+          $('guardStatus').innerHTML = status ? renderGuardUsage(status) : '';
+          $('guardForm').innerHTML = GUARD_FIELDS.map((f) => {
+            const value = getPath(values, f.key);
+            if (f.type === 'bool') {
+              return `<label class="check"><input type="checkbox" data-key="${
+                f.key
+              }" ${value ? 'checked' : ''}> ${f.label}</label>`;
+            }
+            const inputType = f.type === 'int' ? 'number' : 'text';
+            const help = f.help ? ' <i>(' + f.help + ')</i>' : '';
+            return `<label>${
+              f.label
+            }${help}<input type="${inputType}" min="0" data-key="${
+              f.key
+            }" placeholder="${escapeHtml(
+              f.placeholder || '',
+            )}" value="${escapeHtml(value ?? '')}"></label>`;
+          }).join('');
+          $('guardForm').dataset.initial = JSON.stringify(collectGuard());
+        }
+
+        function collectGuard() {
+          const result = {};
+          for (const input of $('guardForm').querySelectorAll('[data-key]')) {
+            const field = GUARD_FIELDS.find((f) => f.key === input.dataset.key);
+            let value;
+            if (field.type === 'bool') value = input.checked;
+            else if (field.type === 'int')
+              value =
+                input.value === '' ? undefined : parseInt(input.value, 10);
+            else value = input.value.trim() || null;
+            if (value !== undefined) setPath(result, field.key, value);
+          }
+          return result;
+        }
+
+        // Only what differs from what the session inherited, merged into its existing overrides
+        function diff(current, initial, existing) {
+          const result = deepMerge({}, existing);
+          for (const [k, v] of Object.entries(current)) {
+            if (v && typeof v === 'object') {
+              const sub = diff(v, initial[k] || {}, existing[k] || {});
+              if (Object.keys(sub).length) result[k] = sub;
+            } else if (JSON.stringify(v) !== JSON.stringify(initial[k])) {
+              result[k] = v;
+            }
+          }
+          return result;
+        }
+
+        $('guardScope').addEventListener('change', () =>
+          renderGuard().catch((e) => toast(e.message, true)),
+        );
+        $('saveGuard').addEventListener('click', async () => {
+          const scope = $('guardScope').value;
+          let body = collectGuard();
+          try {
+            if (scope) {
+              const initial = JSON.parse(
+                $('guardForm').dataset.initial || '{}',
+              );
+              const existing = (state.guard.sessions || {})[scope] || {};
+              body = diff(body, initial, existing);
+              await api(
+                'PUT',
+                `/api/monitor/sessions/${encodeURIComponent(scope)}/guard`,
+                body,
+              );
+            } else {
+              await api('PUT', '/api/monitor/guard', body);
+            }
+            toast('Anti-ban settings saved');
+            await loadGuard();
+          } catch (e) {
+            toast(e.message, true);
+          }
+        });
+        $('resetGuard').addEventListener('click', async () => {
+          const scope = $('guardScope').value;
+          if (!scope) return;
+          await api(
+            'DELETE',
+            `/api/monitor/sessions/${encodeURIComponent(scope)}/guard`,
+          );
+          toast('Session is back to the global settings');
+          await loadGuard();
+        });
+
+        // Refresh
+        async function refresh() {
+          try {
+            await loadSessions();
+            await loadSelected();
+          } catch (e) {
+            toast(e.message, true);
+          }
+        }
+        setInterval(() => {
+          const visible = !$('tab-sessions').classList.contains('hidden');
+          if ($('autoRefresh').checked && visible && !document.hidden)
+            refresh();
+        }, 10000);
+        refresh();
+      })();
+    </script>
+  </body>
+</html>

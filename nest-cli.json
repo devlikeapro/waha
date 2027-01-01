@@ -6,6 +6,7 @@
     "assets": [
       { "include": "dashboard/**", "watchAssets": false },
       { "include": "core/engines/webjs/*", "watchAssets": true },
+      { "include": "modules/waha-session-monitor/ui/*", "watchAssets": true },
       { "include": "plus/engines/webjs/*", "watchAssets": true },
       { "include": "apps/chatwoot/i18n/locales/*.yaml", "watchAssets": true },
       { "include": "apps/chatwoot/i18n/locales/*.yml", "watchAssets": true }
