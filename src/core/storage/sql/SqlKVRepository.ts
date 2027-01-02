@@ -241,8 +241,13 @@ export class SqlKVRepository<Entity> {
   /**
    * JSON helpers
    */
-  public filterJson(field: string, key: string, value: any): [string, string] {
-    return this.jsonQuery.filter(field, key, value);
+  public filterJson(
+    field: string,
+    key: string,
+    value: any,
+    defaultValue?: any,
+  ): [string, string] {
+    return this.jsonQuery.filter(field, key, value, defaultValue);
   }
 
   protected stringify(data: any): string {

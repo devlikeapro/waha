@@ -3624,7 +3624,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       id: id,
       timestamp: ensureNumber(message.messageTimestamp),
       from: toCusFormat(fromToParticipant.from),
-      fromMe: message.key.fromMe,
+      fromMe: Boolean(message.key.fromMe),
       source: source,
       body: body || null,
       to: toCusFormat(fromToParticipant.to),

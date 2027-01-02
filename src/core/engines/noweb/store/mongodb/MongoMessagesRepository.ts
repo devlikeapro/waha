@@ -39,7 +39,11 @@ export class MongoMessagesRepository
       query['messageTimestamp'] = filters;
     }
     if (filter['filter.fromMe'] != null) {
-      query['data.key.fromMe'] = filter['filter.fromMe'];
+      // History sync messages omit key.fromMe when it is false
+      query['data.key.fromMe'] =
+        filter['filter.fromMe'] === false
+          ? { $ne: true }
+          : filter['filter.fromMe'];
     }
     if (filter['filter.ack'] != null) {
       const status = AckToStatus(filter['filter.ack']);
