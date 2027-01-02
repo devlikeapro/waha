@@ -1,5 +1,5 @@
 import { requireModule } from '@waha/__tests__/esm';
-import { PixMessage } from '@waha/apps/chatwoot/messages/to/chatwoot/PixMessage';
+import { PixKeyMessage } from '@waha/apps/chatwoot/messages/to/chatwoot/PixKeyMessage';
 import { resolveProtoMessage } from '@waha/apps/chatwoot/messages/to/chatwoot';
 import { WAMessage } from '@waha/structures/responses.dto';
 import { JestLogger } from '@waha/apps/app_sdk/jest/JestLogger';
@@ -8,7 +8,7 @@ import { i18n } from '@waha/apps/chatwoot/i18n';
 jest.mock('@adiwajshing/baileys', () => requireModule('@adiwajshing/baileys'));
 jest.mock('file-type', () => requireModule('file-type'), { virtual: true });
 
-describe('PixMessage - pt-BR', () => {
+describe('PixKeyMessage - pt-BR', () => {
   const locale = i18n.locale('pt-BR');
 
   it('GOWS - no total amount', () => {
@@ -108,7 +108,7 @@ describe('PixMessage - pt-BR', () => {
     // Test
     const logger = JestLogger();
     const protoMessage = resolveProtoMessage(payload._data);
-    const converter = new PixMessage(locale, logger);
+    const converter = new PixKeyMessage(locale, logger);
     const result = converter.convert(payload, protoMessage);
 
     // Assert
@@ -227,7 +227,7 @@ describe('PixMessage - pt-BR', () => {
     // Test
     const logger = JestLogger();
     const protoMessage = resolveProtoMessage(payload._data);
-    const converter = new PixMessage(locale, logger);
+    const converter = new PixKeyMessage(locale, logger);
     const result = converter.convert(payload, protoMessage);
 
     // Assert

@@ -1,4 +1,4 @@
-import { normalizeJid } from '@waha/core/utils/jids';
+import { isPnUser, normalizeJid } from '@waha/core/utils/jids';
 
 type RewriteRule = {
   name: string;
@@ -17,7 +17,7 @@ export class PhoneJidNormalizer {
    * jid like "553188888888@s.whatsapp.net" → "+553188888888"
    */
   private parseFromJid(jid: string): string | null {
-    if (!jid) {
+    if (!isPnUser(jid)) {
       return null;
     }
     jid = normalizeJid(jid);

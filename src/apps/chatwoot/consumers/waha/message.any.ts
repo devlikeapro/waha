@@ -20,7 +20,8 @@ import { PinoLogger } from 'nestjs-pino';
 import {
   FacebookAdMessage,
   EventMessage,
-  PixMessage,
+  PixChargeMessage,
+  PixKeyMessage,
   LocationMessage,
   MessageToChatWootConverter,
   PollMessage,
@@ -36,6 +37,12 @@ import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { HasMediaWithNoMediaMessage } from '@waha/apps/chatwoot/messages/to/chatwoot/HasMediaWithNoMediaMessage';
 import { Conversation } from '@waha/apps/chatwoot/client/Conversation';
 import { ShouldMarkAsReadOnPhoneReply } from '@waha/apps/chatwoot/consumers/waha/message.any.utils';
+import {
+  DualUploadParentId,
+  IsDualUploadCopy,
+} from '@waha/apps/chatwoot/consumers/waha/message.any.hd.utils';
+import { ChatWootHighDefinitionMediaMode } from '@waha/apps/chatwoot/dto/config.dto';
+import { TKey } from '@waha/apps/chatwoot/i18n/templates';
 
 @Processor(QueueName.WAHA_MESSAGE_ANY, { concurrency: JOB_CONCURRENCY })
 export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
@@ -71,6 +78,8 @@ export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
     );
     handler.markAsReadOnPhoneReply =
       container.ChatWootConfig().conversations.markAsReadOnPhoneReply;
+    handler.highDefinitionMediaMode =
+      container.ChatWootConfig().conversations.highDefinitionMediaMode;
     return await handler.handle(event.payload);
   }
 }
@@ -78,6 +87,20 @@ export class WAHAMessageAnyConsumer extends ChatWootWAHABaseConsumer {
 export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   public shouldLogUnsupported: boolean = false;
   public markAsReadOnPhoneReply: boolean = false;
+  public highDefinitionMediaMode: ChatWootHighDefinitionMediaMode =
+    ChatWootHighDefinitionMediaMode.PRIVATE_NOTE;
+
+  async handle(payload: WAMessage) {
+    const skip =
+      this.highDefinitionMediaMode === ChatWootHighDefinitionMediaMode.SKIP;
+    if (skip && IsDualUploadCopy(payload)) {
+      this.logger.debug(
+        `Skipping HD copy '${payload.id}' of an already sent media message`,
+      );
+      return null;
+    }
+    return super.handle(payload);
+  }
 
   protected async afterMessageCreated(
     payload: WAMessage,
@@ -96,6 +119,26 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   }
 
   protected async getMessage(
+    payload: WAMessage,
+  ): Promise<ChatWootMessagePartial> {
+    const msg = await this.convertMessage(payload);
+    if (IsDualUploadCopy(payload)) {
+      // HD copy of a photo or video - mark it with a title
+      msg.content = this.l
+        .key(TKey.WHATSAPP_MESSAGE_HD_NOTE)
+        .render({ text: msg.content });
+      if (
+        this.highDefinitionMediaMode ===
+        ChatWootHighDefinitionMediaMode.PRIVATE_NOTE
+      ) {
+        msg.private = true;
+      }
+      return msg;
+    }
+    return msg;
+  }
+
+  private async convertMessage(
     payload: WAMessage,
   ): Promise<ChatWootMessagePartial> {
     let converter: MessageToChatWootConverter;
@@ -121,6 +164,12 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
       return msg;
     }
 
+    converter = new ShareContactMessage(this.l, this.logger);
+    msg = await converter.convert(payload, protoMessage);
+    if (msg) {
+      return msg;
+    }
+
     converter = new TextMessage(this.l, this.logger, this.waha, this.job);
     msg = await converter.convert(payload, null);
     if (msg) {
@@ -128,12 +177,6 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
     }
 
     converter = new LocationMessage(this.l);
-    msg = await converter.convert(payload, protoMessage);
-    if (msg) {
-      return msg;
-    }
-
-    converter = new ShareContactMessage(this.l, this.logger);
     msg = await converter.convert(payload, protoMessage);
     if (msg) {
       return msg;
@@ -157,7 +200,13 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
       return msg;
     }
 
-    converter = new PixMessage(this.l, this.logger);
+    converter = new PixKeyMessage(this.l, this.logger);
+    msg = await converter.convert(payload, protoMessage);
+    if (msg) {
+      return msg;
+    }
+
+    converter = new PixChargeMessage(this.l, this.logger);
     msg = await converter.convert(payload, protoMessage);
     if (msg) {
       return msg;
@@ -186,6 +235,10 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   }
 
   getReplyToWhatsAppID(payload: WAMessage): string {
+    // HD copy - reply to the standard quality message
+    if (IsDualUploadCopy(payload)) {
+      return DualUploadParentId(payload);
+    }
     const replyTo = payload.replyTo;
     if (!replyTo) {
       return undefined;

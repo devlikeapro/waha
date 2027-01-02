@@ -11,6 +11,7 @@ import { WhatsappSession } from '../core/abc/session.abc';
 import {
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -27,6 +28,16 @@ import { Action } from '@waha/core/auth/casl.types';
 @UseGuards(PoliciesGuard)
 class StatusController {
   constructor(private manager: SessionManager) {}
+
+  @Get('privacy')
+  @SessionApiParam
+  @CheckPolicies(CanSession(Action.Read, FromParam('session')))
+  @ApiOperation({ summary: 'Get status privacy' })
+  getStatusPrivacy(
+    @WorkingSessionParam session: WhatsappSession,
+  ): Promise<StatusPrivacy> {
+    return session.getStatusPrivacy();
+  }
 
   @Post('text')
   @SessionApiParam

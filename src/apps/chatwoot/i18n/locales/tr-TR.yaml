@@ -87,6 +87,27 @@ whatsapp.group.message: |-
 
   {{{text}}}
 
+whatsapp.group.message.participant: |-
+  {{#name}}
+  {{{name}}}
+  {{/name}}
+  {{^name}}
+  {{#pushName}}
+  {{{pushName}}}
+  {{/pushName}}
+  {{^pushName}}
+  -
+  {{/pushName}}
+  {{/name}}
+   (
+  {{#jid}}
+  {{{jid}}}
+  {{/jid}}
+  {{^jid}}
+  {{{lid}}}
+  {{/jid}}
+  )
+
 whatsapp.group.message.from.me: |-
   {{#tag}}
   `{{{tag}}}`
@@ -99,6 +120,13 @@ whatsapp.reaction.added: |-
 
 whatsapp.reaction.removed: |-
   *Tepki kaldırıldı*
+
+whatsapp.message.hd.note: |-
+  *✨ HD kalite*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
 
 whatsapp.contact.group.suffix: 'Grup'
 whatsapp.contact.channel.suffix: 'Kanal'
@@ -496,6 +524,37 @@ whatsapp.to.chatwoot.message.pix: |-
   {{/referenceId}}
 
   💳 **PIX Kopyala ve Yapıştır gönderildi**
+  {{/pixData}}
+
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - Ödeme Talebi**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **Toplam:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **PIX Anahtarı:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **Tür:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **Referans:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX Kopyala ve Yapıştır:** {{code}}
+  {{/code}}
   {{/pixData}}
 
 whatsapp.to.chatwoot.message.status.reply: |-

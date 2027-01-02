@@ -19,6 +19,10 @@ import {
 } from '@waha/structures/chats.dto';
 import { SendButtonsRequest } from '@waha/structures/chatting.buttons.dto';
 import { SendListRequest } from '@waha/structures/chatting.list.dto';
+import {
+  PixChargeRequest,
+  PixKeyRequest,
+} from '@waha/structures/chatting.pix.dto';
 
 import { SessionManager } from '../core/abc/manager.abc';
 import {
@@ -50,6 +54,7 @@ import {
 } from '../structures/chatting.dto';
 import { WAMessage } from '../structures/responses.dto';
 import {
+  hasMentionAllText,
   mentionsAll,
   validateRequestMentions,
 } from '@waha/core/utils/mentions.all';
@@ -84,6 +89,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.text);
     }
     return whatsapp.sendText(request);
   }
@@ -100,6 +106,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.caption);
     }
     return whatsapp.sendImage(request);
   }
@@ -116,6 +123,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.caption);
     }
     return whatsapp.sendFile(request);
   }
@@ -144,6 +152,7 @@ export class ChattingController {
     if (mentionsAll(request)) {
       validateRequestMentions(request);
       request.mentions = await whatsapp.resolveMentionsAll(request.chatId);
+      request.mentionAll = hasMentionAllText(request.caption);
     }
     return whatsapp.sendVideo(request);
   }
@@ -231,6 +240,32 @@ export class ChattingController {
   async sendList(@Body() request: SendListRequest) {
     const whatsapp = await this.manager.getWorkingSession(request.session);
     return whatsapp.sendList(request);
+  }
+
+  @Post('/send/pix/key')
+  @ApiOperation({
+    summary: 'Send a PIX key (interactive)',
+    description:
+      'Send a PIX key card with a native "Copy PIX key" button (Brazil payments)',
+  })
+  @CheckPolicies(CanSession(Action.Send, FromBody('session')))
+  @UsePipes(new WAHAValidationPipe())
+  async sendPixKey(@Body() request: PixKeyRequest) {
+    const whatsapp = await this.manager.getWorkingSession(request.session);
+    return whatsapp.sendPixKey(request);
+  }
+
+  @Post('/send/pix/charge')
+  @ApiOperation({
+    summary: 'Send a PIX charge (interactive)',
+    description:
+      'Send a PIX charge card with the amount, items and a native "Copy PIX code" button (Brazil payments)',
+  })
+  @CheckPolicies(CanSession(Action.Send, FromBody('session')))
+  @UsePipes(new WAHAValidationPipe())
+  async sendPixCharge(@Body() request: PixChargeRequest) {
+    const whatsapp = await this.manager.getWorkingSession(request.session);
+    return whatsapp.sendPixCharge(request);
   }
 
   @Post('/forwardMessage')

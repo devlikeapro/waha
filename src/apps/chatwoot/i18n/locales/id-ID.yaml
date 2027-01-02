@@ -87,6 +87,27 @@ whatsapp.group.message: |-
 
   {{{text}}}
 
+whatsapp.group.message.participant: |-
+  {{#name}}
+  {{{name}}}
+  {{/name}}
+  {{^name}}
+  {{#pushName}}
+  {{{pushName}}}
+  {{/pushName}}
+  {{^pushName}}
+  -
+  {{/pushName}}
+  {{/name}}
+   (
+  {{#jid}}
+  {{{jid}}}
+  {{/jid}}
+  {{^jid}}
+  {{{lid}}}
+  {{/jid}}
+  )
+
 whatsapp.group.message.from.me: |-
   {{#tag}}
   `{{{tag}}}`
@@ -99,6 +120,13 @@ whatsapp.reaction.added: |-
 
 whatsapp.reaction.removed: |-
   *Reaksi dihapus*
+
+whatsapp.message.hd.note: |-
+  *✨ Kualitas HD*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
 
 whatsapp.contact.group.suffix: 'Grup'
 whatsapp.contact.channel.suffix: 'Saluran'
@@ -496,6 +524,37 @@ whatsapp.to.chatwoot.message.pix: |-
   {{/referenceId}}
 
   💳 **PIX Salin dan Tempel terkirim**
+  {{/pixData}}
+
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - Tagihan**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **Total:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **Kunci PIX:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **Jenis:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **Referensi:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX Salin dan Tempel:** {{code}}
+  {{/code}}
   {{/pixData}}
 
 whatsapp.to.chatwoot.message.status.reply: |-

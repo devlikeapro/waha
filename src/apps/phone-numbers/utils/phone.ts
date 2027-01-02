@@ -1,4 +1,5 @@
 import {
+  isJidBot,
   isJidBroadcast,
   isJidGroup,
   isJidMetaAI,
@@ -15,7 +16,7 @@ export function extractPhoneDigits(value: string): string {
 }
 
 /**
- * Chats that are not phone numbers - groups, lids, newsletters, etc.
+ * Chats that are not phone numbers - groups, lids, newsletters, bots, etc.
  */
 export function shouldSkipPhoneNormalization(chatId: string): boolean {
   if (!chatId) {
@@ -34,6 +35,9 @@ export function shouldSkipPhoneNormalization(chatId: string): boolean {
     return true;
   }
   if (isJidMetaAI(chatId)) {
+    return true;
+  }
+  if (isJidBot(chatId)) {
     return true;
   }
   if (chatId === 'me') {

@@ -1,4 +1,7 @@
-import { camelCaseKeysDeep } from '@waha/core/engines/gows/waproto';
+import {
+  camelCaseKeysDeep,
+  resolveProtoMessage,
+} from '@waha/core/engines/gows/waproto';
 
 describe('camelCaseKeysDeep', () => {
   it('URL to url', () => {
@@ -51,5 +54,30 @@ describe('camelCaseKeysDeep', () => {
       'STRING_VALUE',
       10,
     ]);
+  });
+});
+
+describe('resolveProtoMessage', () => {
+  it('returns null when there is no _data', () => {
+    expect(resolveProtoMessage(undefined)).toBeNull();
+    expect(resolveProtoMessage(null)).toBeNull();
+  });
+
+  it('returns null when _data has no proto message', () => {
+    expect(resolveProtoMessage({ id: 'AAA' })).toBeNull();
+  });
+
+  it('camel cases GOWS message', () => {
+    const data = { Message: { imageMessage: { URL: 'https://example.com' } } };
+
+    expect(resolveProtoMessage(data)).toEqual({
+      imageMessage: { url: 'https://example.com' },
+    });
+  });
+
+  it('returns NOWEB message as is', () => {
+    const message = { conversation: 'hi' };
+
+    expect(resolveProtoMessage({ message: message })).toBe(message);
   });
 });

@@ -87,6 +87,27 @@ whatsapp.group.message: |-
 
   {{{text}}}
 
+whatsapp.group.message.participant: |-
+  {{#name}}
+  {{{name}}}
+  {{/name}}
+  {{^name}}
+  {{#pushName}}
+  {{{pushName}}}
+  {{/pushName}}
+  {{^pushName}}
+  -
+  {{/pushName}}
+  {{/name}}
+   (
+  {{#jid}}
+  {{{jid}}}
+  {{/jid}}
+  {{^jid}}
+  {{{lid}}}
+  {{/jid}}
+  )
+
 whatsapp.group.message.from.me: |-
   {{#tag}}
   `{{{tag}}}`
@@ -99,6 +120,13 @@ whatsapp.reaction.added: |-
 
 whatsapp.reaction.removed: |-
   *واکنش حذف شد*
+
+whatsapp.message.hd.note: |-
+  *✨ کیفیت HD*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
 
 whatsapp.contact.group.suffix: 'گروه'
 whatsapp.contact.channel.suffix: 'کانال'
@@ -496,6 +524,37 @@ whatsapp.to.chatwoot.message.pix: |-
   {{/referenceId}}
 
   💳 **PIX کپی و چسباندن ارسال شد**
+  {{/pixData}}
+
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - درخواست پرداخت**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **جمع کل:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **کلید PIX:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **نوع:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **شناسه مرجع:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX کپی و چسباندن:** {{code}}
+  {{/code}}
   {{/pixData}}
 
 whatsapp.to.chatwoot.message.status.reply: |-

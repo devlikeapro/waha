@@ -7,6 +7,7 @@ import {
   ChatRequest,
   MessageFileRequest,
   MessageImageRequest,
+  MessageReactionRequest,
   MessageTextRequest,
   MessageVideoRequest,
   MessageVoiceRequest,
@@ -32,6 +33,7 @@ export class WAHASelf {
     const url = `http://localhost:${port}`;
     this.client = axios.create({
       baseURL: url,
+      allowAbsoluteUrls: false,
       headers: {
         'X-Api-Key': key,
         'Content-Type': 'application/json',
@@ -45,6 +47,7 @@ export class WAHASelf {
 
   async fetch(url: string, opts?: RequestOptions): Promise<Buffer> {
     const response = await this.client.get(url, {
+      allowAbsoluteUrls: true,
       responseType: 'arraybuffer',
       signal: opts?.signal,
     });
@@ -250,6 +253,13 @@ export class WAHASelf {
     const url = `/api/sendFile`;
     return await this.client
       .post(url, body, { signal: opts?.signal })
+      .then((response) => response.data);
+  }
+
+  async setReaction(body: MessageReactionRequest, opts?: RequestOptions) {
+    const url = `/api/reaction`;
+    return await this.client
+      .put(url, body, { signal: opts?.signal })
       .then((response) => response.data);
   }
 
@@ -464,6 +474,11 @@ export class WAHASessionAPI {
   sendFile(body: MessageFileRequest, opts?: RequestOptions): Promise<any> {
     body.session = this.session;
     return this.api.sendFile(body, opts);
+  }
+
+  setReaction(body: MessageReactionRequest, opts?: RequestOptions) {
+    body.session = this.session;
+    return this.api.setReaction(body, opts);
   }
 
   deleteMessage(chatId: string, messageId: string, opts?: RequestOptions) {

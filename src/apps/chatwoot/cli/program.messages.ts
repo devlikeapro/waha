@@ -128,6 +128,7 @@ export function AddMessagesCommand(
           groups: !opts.groups,
           channels: !opts.channels,
           broadcast: !opts.broadcast,
+          bots: !opts.dm,
         },
         resolveConversations: opts.resolveConversations,
       };

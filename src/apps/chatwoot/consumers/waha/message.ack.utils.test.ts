@@ -495,3 +495,21 @@ describe('ShouldProcessAckInChatWoot', () => {
     });
   }
 });
+
+describe('Bot chats', () => {
+  it('processes acks for my messages', () => {
+    const event: any = {
+      event: 'message.ack',
+      engine: 'GOWS',
+      payload: {
+        id: 'true_111111111111111@bot_3333333333333333333333',
+        from: '111111111111111@bot',
+        fromMe: true,
+        ack: 3,
+        ackName: 'READ',
+      },
+    };
+    expect(ShouldProcessAckInChatWoot(event)).toBe(true);
+    expect(ShouldMarkAsReadInChatWoot(event)).toBe(true);
+  });
+});

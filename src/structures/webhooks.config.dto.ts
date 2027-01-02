@@ -85,6 +85,9 @@ export class WebhookConfig {
 
   @ApiProperty({
     example: ['message', 'session.status'],
+    enum: AllEvents,
+    enumName: 'WebhookEvent',
+    isArray: true,
     required: true,
   })
   @IsIn(AllEvents, { each: true })

@@ -96,7 +96,7 @@ import {
   SendSeenType,
   WANumberExistResult,
 } from '@waha/structures/chatting.dto';
-import { toVcardV3 } from '@waha/core/vcard';
+import { toVcardV3 } from '@waha/core/vcard.wa';
 import {
   ContactQuery,
   ContactRequest,
@@ -152,6 +152,7 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -1107,10 +1108,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
   @Activity()
   async sendVoice(request) {
     const media = await this.fileToMedia(request.file);
+    media.mimetype = request.file.mimetype || WAMimeType.VOICE;
     if (request.convert) {
       await this.convertVoice(media);
     }
-    media.mimetype = request.file.mimetype || WAMimeType.VOICE;
     let options = await this.getMessageOptions(request);
     options = {
       ...options,
@@ -1289,8 +1290,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
   @Activity()
   async setReaction(request: MessageReactionRequest) {
-    const message = this.recreateMessage(request.messageId);
-    return message.react(request.reaction);
+    return this.whatsapp.sendReactionMessage(
+      request.messageId,
+      request.reaction,
+    );
   }
 
   /**
@@ -2325,10 +2328,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
   public async sendVoiceStatus(status: VoiceStatus) {
     this.checkStatusRequest(status);
     const media = await this.fileToMedia(status.file);
+    media.mimetype = status.file.mimetype || WAMimeType.VOICE;
     if (status.convert) {
       await this.convertVoice(media);
     }
-    media.mimetype = status.file.mimetype || WAMimeType.VOICE;
     const options = {
       sendAudioAsVoice: true,
       extra: { canBeReshared: status.canBeReshared ?? true },
@@ -2364,6 +2367,10 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
     const options = { extra: extra, linkPreview: status.linkPreview };
     return this.whatsapp.sendMessage(Jid.BROADCAST, status.text, options);
+  }
+
+  public getStatusPrivacy(): Promise<StatusPrivacy> {
+    return this.whatsapp.getStatusPrivacy();
   }
 
   @Activity()
@@ -2986,11 +2993,15 @@ export class WhatsappSessionWebJSCore extends WhatsappSession {
 
     const quotedMessageId = request.reply_to || request.replyTo;
 
-    return {
+    const options: any = {
       mentions: mentions,
       quotedMessageId: quotedMessageId,
       linkPreview: request.linkPreview,
     };
+    if (request.mentionAll) {
+      options.extra = { nonJidMentions: 1 };
+    }
+    return options;
   }
 }
 

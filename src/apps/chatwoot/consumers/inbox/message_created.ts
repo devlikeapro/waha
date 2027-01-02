@@ -39,6 +39,7 @@ import {
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
 import { isJidGroup } from '@waha/core/utils/jids';
 import { MessageStatusService } from '@waha/apps/chatwoot/services/MessageStatusService';
+import { SingleEmoji } from '@waha/apps/chatwoot/consumers/inbox/message_created.utils';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const mime = require('mime-types');
@@ -113,6 +114,38 @@ export class MessageHandler {
       );
       return undefined;
     });
+
+    // Best effort - do not block sending on read-receipt failure
+    await this.session.readMessages(chatId).catch((err) => {
+      this.logger.warn(
+        `ChatWoot => WhatsApp: error reading messages in chat '${chatId}': ${err}`,
+      );
+    });
+
+    const reaction = this.getReaction(message, replyTo);
+    if (reaction) {
+      // A single emoji replying to a message - send it as a reaction
+      try {
+        const sent = await this.session.setReaction({
+          session: '',
+          messageId: replyTo,
+          reaction: reaction,
+        });
+        this.logger.info(`Reaction ${reaction} sent to ${replyTo}`);
+        if (sent) {
+          await this.saveMapping(message, sent, 1, 1).catch((err) => {
+            this.logger.warn(
+              `ChatWoot => WhatsApp: error saving reaction mapping for Chatwoot message ${message.id}: ${err}`,
+            );
+          });
+        }
+        return results;
+      } catch (err) {
+        this.logger.warn(
+          `ChatWoot => WhatsApp: error sending reaction to '${replyTo}', sending as text: ${err}`,
+        );
+      }
+    }
 
     // Send text (Part 1 if present)
     const attachments = message.attachments || [];
@@ -229,6 +262,25 @@ export class MessageHandler {
     return SerializeWhatsAppKey(whatsapp);
   }
 
+  /**
+   * Emoji to send as a reaction, if any
+   */
+  private getReaction(
+    message: any,
+    replyTo: string | undefined,
+  ): string | null {
+    if (!this.config.conversations.emojiReplyAsReaction) {
+      return null;
+    }
+    if (!replyTo) {
+      return null;
+    }
+    if (message.attachments?.length) {
+      return null;
+    }
+    return SingleEmoji(message.content);
+  }
+
   private async sendTextMessage(
     chatId: string,
     content: string,
@@ -247,12 +299,6 @@ export class MessageHandler {
       mentions: mentions,
     };
     const session = this.session;
-    // Best effort - do not block sending on read-receipt failure
-    await session.readMessages(chatId).catch((err) => {
-      this.logger.warn(
-        `ChatWoot => WhatsApp: error reading messages in chat '${chatId}': ${err}`,
-      );
-    });
     await session.startTyping({ chatId: chatId, session: '' }).catch((err) => {
       this.logger.warn(
         `ChatWoot => WhatsApp: error starting typing in chat '${chatId}': ${err}`,

@@ -11,6 +11,7 @@ import { MessageType, SendAttachment } from '@waha/apps/chatwoot/client/types';
 import { WhatsAppChatIdKey } from '@waha/apps/chatwoot/consumers/mutex';
 import { EventData } from '@waha/apps/chatwoot/consumers/types';
 import { WhatsAppContactInfo } from '@waha/apps/chatwoot/contacts/WhatsAppContactInfo';
+import { FetchParticipantInfo } from '@waha/apps/chatwoot/contacts/ParticipantInfo';
 import { DIContainer } from '@waha/apps/chatwoot/di/DIContainer';
 import { ChatWootAppNotFoundError } from '@waha/apps/chatwoot/errors';
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
@@ -31,7 +32,7 @@ import { Job } from 'bullmq';
 import { PinoLogger } from 'nestjs-pino';
 
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
-import { isJidBroadcast, isJidGroup, isLidUser, toCusFormat } from '@waha/core/utils/jids';
+import { isJidBroadcast, isJidGroup, toCusFormat } from '@waha/core/utils/jids';
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 import { EnsureSeconds } from '@waha/utils/timehelper';
 import { CHATWOOT_MESSAGE_CALENDAR_THRESHOLD_SECONDS } from '@waha/apps/chatwoot/env';
@@ -418,33 +419,26 @@ export abstract class MessageBaseHandler<
     // Add participant name to group messages
     if (!payload.fromMe && manyParticipants) {
       const key = parseMessageIdSerialized(payload.id, true);
-      const participantId = toCusFormat(
-        key.participant || (payload as any)._data.participant,
+      const participant = toCusFormat(
+        key.participant || (payload as any)._data?.participant,
       );
-      let participant = participantId;
-      const contact: any = await this.session.getContact(participantId);
-      const name = contact?.name || contact?.pushName || contact?.pushname;
-      // Resolve @lid to a phone number when known, without blocking the message
-      let participantPhone: string | undefined;
-      if (isLidUser(participantId)) {
-        const info = await this.session
-          .findPNByLid(participantId)
-          .catch(() => null);
-        participantPhone = info?.pn || undefined;
-      }
+      const info = await FetchParticipantInfo(this.session, participant);
+      const label = this.l
+        .key(TKey.WHATSAPP_GROUP_MESSAGE_PARTICIPANT)
+        .render(info)
+        // Label is one line, the template may span several for readability
+        .replace(/\n/g, '');
+
       // Do not block the message on member tag
       const memberTag: any = await this.session
-        .getGroupParticipantTag(chatId, participantId)
+        .getGroupParticipantTag(chatId, participant)
         .catch(() => null);
-      if (name) {
-        participant = `${name} (${participantId})`;
-      }
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
-        participant: participant,
-        participantName: name || undefined,
-        participantId: participantId,
-        participantPhone: participantPhone,
+        participant: label,
+        participantName: info.name || info.pushName || undefined,
+        participantId: participant,
+        participantPhone: info.jid || undefined,
         tag: memberTag?.tag || undefined,
       });
     }
@@ -477,10 +471,6 @@ export abstract class MessageBaseHandler<
     let type: MessageType = MessageType.INCOMING;
     if (payload.fromMe) {
       // Any message from me is outgoing, private or not
-      type = MessageType.OUTGOING;
-    }
-    if (private_) {
-      // Private notes can only be sent as outgoing messages
       type = MessageType.OUTGOING;
     }
 
