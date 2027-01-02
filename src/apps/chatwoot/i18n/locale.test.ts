@@ -138,5 +138,21 @@ describe('Locale', () => {
 
       expect(result).toBe('👥 *John (123456789@lid)*\n\nHello');
     });
+
+    it('exposes participant name, id and phone as separate variables', () => {
+      const locale = enLocale.override({
+        'whatsapp.group.message':
+          '{{participantName}}|{{participantId}}|{{participantPhone}}',
+      });
+      const result = locale.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
+        text: 'Hello',
+        participant: 'John (123456789@lid)',
+        participantName: 'John',
+        participantId: '123456789@lid',
+        participantPhone: '987654321@c.us',
+      });
+
+      expect(result).toBe('John|123456789@lid|987654321@c.us');
+    });
   });
 });

@@ -172,6 +172,9 @@ export type TemplatePayloads = {
   [TKey.WHATSAPP_GROUP_MESSAGE]: {
     text: string;
     participant: string;
+    participantName?: string;
+    participantId?: string;
+    participantPhone?: string;
     tag?: string;
   };
   [TKey.WHATSAPP_GROUP_MESSAGE_PARTICIPANT]: ParticipantInfo;
