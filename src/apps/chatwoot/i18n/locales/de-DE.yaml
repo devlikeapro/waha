@@ -90,6 +90,27 @@ whatsapp.group.message: |-
 
   {{{text}}}
 
+whatsapp.group.message.participant: |-
+  {{#name}}
+  {{{name}}}
+  {{/name}}
+  {{^name}}
+  {{#pushName}}
+  {{{pushName}}}
+  {{/pushName}}
+  {{^pushName}}
+  -
+  {{/pushName}}
+  {{/name}}
+   (
+  {{#jid}}
+  {{{jid}}}
+  {{/jid}}
+  {{^jid}}
+  {{{lid}}}
+  {{/jid}}
+  )
+
 whatsapp.group.message.from.me: |-
   {{#tag}}
   `{{{tag}}}`
@@ -102,6 +123,13 @@ whatsapp.reaction.added: |-
 
 whatsapp.reaction.removed: |-
   *Reaktion entfernt*
+
+whatsapp.message.hd.note: |-
+  *✨ HD-Qualität*
+  {{#text}}
+
+  {{{text}}}
+  {{/text}}
 
 whatsapp.contact.group.suffix: 'Gruppe'
 whatsapp.contact.channel.suffix: 'Kanal'
@@ -499,6 +527,37 @@ whatsapp.to.chatwoot.message.pix: |-
   {{/referenceId}}
 
   💳 **PIX Kopieren und Einfügen gesendet**
+  {{/pixData}}
+
+whatsapp.to.chatwoot.message.pix.charge: |-
+  💳 **PIX - Zahlungsanforderung**
+
+  {{#pixData}}
+  {{#merchantName}}
+  **{{merchantName}}**
+  {{/merchantName}}
+
+  {{#items}}
+  {{quantity}} × {{name}}: {{amountFormatted}}
+  {{/items}}
+  **Gesamt:** {{totalAmountFormatted}}
+  {{#description}}
+
+  {{description}}
+  {{/description}}
+
+  {{#key}}
+  **PIX-Schlüssel:** {{key}}
+  {{/key}}
+  {{#keyType}}
+  **Typ:** {{keyType}}
+  {{/keyType}}
+  {{#referenceId}}
+  **Referenz:** {{referenceId}}
+  {{/referenceId}}
+  {{#code}}
+  **PIX Kopieren und Einfügen:** {{code}}
+  {{/code}}
   {{/pixData}}
 
 whatsapp.to.chatwoot.message.status.reply: |-

@@ -11,6 +11,7 @@ import { MessageType, SendAttachment } from '@waha/apps/chatwoot/client/types';
 import { WhatsAppChatIdKey } from '@waha/apps/chatwoot/consumers/mutex';
 import { EventData } from '@waha/apps/chatwoot/consumers/types';
 import { WhatsAppContactInfo } from '@waha/apps/chatwoot/contacts/WhatsAppContactInfo';
+import { FetchParticipantInfo } from '@waha/apps/chatwoot/contacts/ParticipantInfo';
 import { DIContainer } from '@waha/apps/chatwoot/di/DIContainer';
 import { ChatWootAppNotFoundError } from '@waha/apps/chatwoot/errors';
 import { Locale } from '@waha/apps/chatwoot/i18n/locale';
@@ -418,21 +419,23 @@ export abstract class MessageBaseHandler<
     // Add participant name to group messages
     if (!payload.fromMe && manyParticipants) {
       const key = parseMessageIdSerialized(payload.id, true);
-      let participant = toCusFormat(
-        key.participant || (payload as any)._data.participant,
+      const participant = toCusFormat(
+        key.participant || (payload as any)._data?.participant,
       );
-      const contact: any = await this.session.getContact(participant);
-      const name = contact?.name || contact?.pushName || contact?.pushname;
+      const info = await FetchParticipantInfo(this.session, participant);
+      const label = this.l
+        .key(TKey.WHATSAPP_GROUP_MESSAGE_PARTICIPANT)
+        .render(info)
+        // Label is one line, the template may span several for readability
+        .replace(/\n/g, '');
+
       // Do not block the message on member tag
       const memberTag: any = await this.session
         .getGroupParticipantTag(chatId, participant)
         .catch(() => null);
-      if (name) {
-        participant = `${name} (${participant})`;
-      }
       content = this.l.key(TKey.WHATSAPP_GROUP_MESSAGE).render({
         text: content,
-        participant: participant,
+        participant: label,
         tag: memberTag?.tag || undefined,
       });
     }
@@ -465,10 +468,6 @@ export abstract class MessageBaseHandler<
     let type: MessageType = MessageType.INCOMING;
     if (payload.fromMe) {
       // Any message from me is outgoing, private or not
-      type = MessageType.OUTGOING;
-    }
-    if (private_) {
-      // Private notes can only be sent as outgoing messages
       type = MessageType.OUTGOING;
     }
 

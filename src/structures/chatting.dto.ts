@@ -1,4 +1,9 @@
-import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger';
+import {
+  ApiExtraModels,
+  ApiHideProperty,
+  ApiProperty,
+  getSchemaPath,
+} from '@nestjs/swagger';
 import { IsFileType } from '@waha/nestjs/validation/IsFileType';
 import { TrimString, TrimStrings } from '@waha/nestjs/validation/TrimString';
 import { GetChatMessagesQuery } from '@waha/structures/chats.dto';
@@ -207,6 +212,9 @@ export class MessageTextRequest extends ChatRequest {
   @MentionsProperty()
   mentions?: string[];
 
+  @ApiHideProperty()
+  mentionAll?: boolean;
+
   @ReplyToProperty()
   @IsOptional()
   reply_to?: string;
@@ -337,6 +345,10 @@ export class MessageImageRequest extends FileRequest {
   @MentionsProperty()
   mentions?: string[];
 
+  // Internal, set from mentions and text
+  @ApiHideProperty()
+  mentionAll?: boolean;
+
   @ReplyToProperty()
   reply_to?: string;
 }
@@ -346,6 +358,10 @@ export class MessageFileRequest extends FileRequest {
 
   @MentionsProperty()
   mentions?: string[];
+
+  // Internal, set from mentions and text
+  @ApiHideProperty()
+  mentionAll?: boolean;
 
   @ReplyToProperty()
   reply_to?: string;
@@ -382,6 +398,10 @@ export class MessageVideoRequest extends ChatRequest {
 
   @MentionsProperty()
   mentions?: string[];
+
+  // Internal, set from mentions and text
+  @ApiHideProperty()
+  mentionAll?: boolean;
 
   @ApiProperty({
     description:

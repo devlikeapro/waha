@@ -35,6 +35,12 @@ export enum ChatWootOutgoingMode {
   MESSAGE = 'message',
 }
 
+export enum ChatWootHighDefinitionMediaMode {
+  PRIVATE_NOTE = 'private-note',
+  MESSAGE = 'message',
+  SKIP = 'skip',
+}
+
 export class ChatWootConversationsConfig {
   @IsEnum(ConversationSort)
   sort: ConversationSort;
@@ -72,6 +78,15 @@ export class ChatWootConversationsConfig {
 
   @ApiPropertyOptional({
     description:
+      'Send an agent reply that is a single emoji as a WhatsApp reaction.',
+    default: true,
+  })
+  @IsOptional()
+  @IsBoolean()
+  emojiReplyAsReaction?: boolean = true;
+
+  @ApiPropertyOptional({
+    description:
       'How to show messages sent from WhatsApp (not from ChatWoot): ' +
       "'private-note' (default) or 'message' - a regular outgoing message, as if an agent sent it.",
     enum: ChatWootOutgoingMode,
@@ -80,6 +95,18 @@ export class ChatWootConversationsConfig {
   @IsOptional()
   @IsEnum(ChatWootOutgoingMode)
   outgoing?: ChatWootOutgoingMode = ChatWootOutgoingMode.PRIVATE_NOTE;
+
+  @ApiPropertyOptional({
+    description:
+      'How to show the HD copy of a photo or video that WhatsApp sends after the standard quality one: ' +
+      "'private-note' (default) or 'message' - a reply to the standard quality message, 'skip' - do not show it.",
+    enum: ChatWootHighDefinitionMediaMode,
+    default: ChatWootHighDefinitionMediaMode.PRIVATE_NOTE,
+  })
+  @IsOptional()
+  @IsEnum(ChatWootHighDefinitionMediaMode)
+  highDefinitionMediaMode?: ChatWootHighDefinitionMediaMode =
+    ChatWootHighDefinitionMediaMode.PRIVATE_NOTE;
 }
 
 export interface ChatWootConfig {

@@ -1,4 +1,4 @@
-import type { ResourceMetadata } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ResourceMetadata } from '@modelcontextprotocol/server';
 import { McpController } from '@waha/apps/mcp/decorators/controller';
 
 export const RESOURCES_KEY = Symbol('waha:mcp:resources');

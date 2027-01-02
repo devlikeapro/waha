@@ -1,7 +1,8 @@
 import type { proto } from '@adiwajshing/baileys';
 import { WAMessage } from '@waha/structures/responses.dto';
-import { SimpleVCardInfo } from '@waha/core/vcard';
+import { SimpleVCardInfo } from '@waha/core/vcard.wa';
 import { CallData } from '@waha/structures/calls.dto';
+import { ParticipantInfo } from '@waha/apps/chatwoot/contacts/ParticipantInfo';
 
 export enum TKey {
   LOCALE_NAME = 'locale.name',
@@ -28,9 +29,11 @@ export enum TKey {
   MESSAGE_REMOVED_IN_WHATSAPP = 'message.removed.in.whatsapp',
   MESSAGE_EDITED_IN_WHATSAPP = 'message.edited.in.whatsapp',
   WHATSAPP_GROUP_MESSAGE = 'whatsapp.group.message',
+  WHATSAPP_GROUP_MESSAGE_PARTICIPANT = 'whatsapp.group.message.participant',
   WHATSAPP_GROUP_MESSAGE_FROM_ME = 'whatsapp.group.message.from.me',
   WHATSAPP_REACTION_ADDED = 'whatsapp.reaction.added',
   WHATSAPP_REACTION_REMOVED = 'whatsapp.reaction.removed',
+  WHATSAPP_MESSAGE_HD_NOTE = 'whatsapp.message.hd.note',
 
   //
   // Contact Suffixes
@@ -55,6 +58,7 @@ export enum TKey {
   WA_TO_CW_MESSAGE_POLL = 'whatsapp.to.chatwoot.message.poll',
   WA_TO_CW_MESSAGE_EVENT = 'whatsapp.to.chatwoot.message.event',
   WA_TO_CW_MESSAGE_PIX = 'whatsapp.to.chatwoot.message.pix',
+  WA_TO_CW_MESSAGE_PIX_CHARGE = 'whatsapp.to.chatwoot.message.pix.charge',
   WA_TO_CW_MESSAGE_STATUS_REPLY = 'whatsapp.to.chatwoot.message.status.reply',
   WA_TO_CW_MESSAGE_UNSUPPORTED = 'whatsapp.to.chatwoot.message.unsupported',
   WA_TO_CW_MESSAGE_FACEBOOK_AD = 'whatsapp.to.chatwoot.message.facebook.ad',
@@ -139,6 +143,24 @@ export interface PixTemplatePayload {
   referenceId?: string;
 }
 
+export interface PixChargeItemTemplatePayload {
+  name?: string;
+  quantity?: number;
+  amountFormatted?: string;
+}
+
+export interface PixChargeTemplatePayload {
+  merchantName?: string;
+  key?: string;
+  keyType?: string;
+  code?: string;
+  currency?: string;
+  totalAmountFormatted?: string;
+  referenceId?: string;
+  description?: string;
+  items?: PixChargeItemTemplatePayload[];
+}
+
 export type TemplatePayloads = {
   [TKey.LOCALE_NAME]: void;
   [TKey.APP_INBOX_CONTACT_NAME]: void;
@@ -152,9 +174,11 @@ export type TemplatePayloads = {
     participant: string;
     tag?: string;
   };
+  [TKey.WHATSAPP_GROUP_MESSAGE_PARTICIPANT]: ParticipantInfo;
   [TKey.WHATSAPP_GROUP_MESSAGE_FROM_ME]: { text: string; tag?: string };
   [TKey.WHATSAPP_REACTION_ADDED]: { emoji: string };
   [TKey.WHATSAPP_REACTION_REMOVED]: void;
+  [TKey.WHATSAPP_MESSAGE_HD_NOTE]: { text?: string };
   [TKey.WHATSAPP_MESSAGE_SENDING_ERROR]: void;
   [TKey.WHATSAPP_MESSAGE_RECEIVING_ERROR]: void;
   [TKey.WHATSAPP_MESSAGE_REMOVING_ERROR]: void;
@@ -195,6 +219,11 @@ export type TemplatePayloads = {
     payload: WAMessage;
     message: proto.Message | null;
     pixData: PixTemplatePayload;
+  };
+  [TKey.WA_TO_CW_MESSAGE_PIX_CHARGE]: {
+    payload: WAMessage;
+    message: proto.Message | null;
+    pixData: PixChargeTemplatePayload;
   };
   [TKey.WA_TO_CW_MESSAGE_STATUS_REPLY]: {
     type: string;

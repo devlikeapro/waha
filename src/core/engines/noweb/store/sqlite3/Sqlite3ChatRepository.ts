@@ -1,7 +1,7 @@
 import type { Chat } from '@adiwajshing/baileys';
 import { NowebChatSchema } from '@waha/core/engines/noweb/store/schemas';
 import { SqlChatMethods } from '@waha/core/engines/noweb/store/sql/SqlChatMethods';
-import { OverviewFilter } from '@waha/structures/chats.dto';
+import { ChatAddressing, OverviewFilter } from '@waha/structures/chats.dto';
 import { PaginationParams } from '@waha/structures/pagination.dto';
 import { KnexPaginator } from '@waha/utils/Paginator';
 
@@ -31,12 +31,14 @@ export class Sqlite3ChatRepository
     broadcast: boolean,
     filter?: OverviewFilter,
     merge?: boolean,
+    addressing?: ChatAddressing,
   ): Promise<Chat[]> {
     return this.methods.getAllWithMessages(
       pagination,
       broadcast,
       filter,
       merge,
+      addressing,
     );
   }
 }

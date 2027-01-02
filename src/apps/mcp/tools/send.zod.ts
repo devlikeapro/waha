@@ -21,6 +21,10 @@ import {
 } from '@waha/structures/chatting.dto';
 import { SendButtonsRequest } from '@waha/structures/chatting.buttons.dto';
 import { SendListRequest } from '@waha/structures/chatting.list.dto';
+import {
+  PixChargeRequest,
+  PixKeyRequest,
+} from '@waha/structures/chatting.pix.dto';
 import { EventMessage } from '@waha/structures/events.dto';
 
 export const SendTextInput = DtoToZod(MessageTextRequest);
@@ -34,6 +38,8 @@ export const SendLinkCustomPreviewInput = DtoToZod(
 );
 export const SendButtonsInput = DtoToZod(SendButtonsRequest);
 export const SendListInput = DtoToZod(SendListRequest);
+export const SendPixKeyInput = DtoToZod(PixKeyRequest);
+export const SendPixChargeInput = DtoToZod(PixChargeRequest);
 export const SendSeenInput = DtoToZod(SendSeenRequest);
 export const SendPollInput = DtoToZod(MessagePollRequest);
 export const SendPollVoteInput = DtoToZod(MessagePollVoteRequest);

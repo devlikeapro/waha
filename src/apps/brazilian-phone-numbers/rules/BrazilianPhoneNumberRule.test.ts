@@ -14,9 +14,10 @@ import {
 } from './BrazilianPhoneNumberRule';
 
 describe('BrazilianPhoneNumberRule', () => {
-  it('skips groups and lids', () => {
+  it('skips groups, lids and bots', () => {
     expect(shouldSkipPhoneNormalization('123@g.us')).toBe(true);
     expect(shouldSkipPhoneNormalization('123@lid')).toBe(true);
+    expect(shouldSkipPhoneNormalization('123@bot')).toBe(true);
   });
 
   it('detects BR country code', () => {

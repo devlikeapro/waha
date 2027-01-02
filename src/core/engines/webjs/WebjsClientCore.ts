@@ -8,7 +8,11 @@ import { GetChatMessagesFilter } from '@waha/structures/chats.dto';
 import { Label } from '@waha/structures/labels.dto';
 import { LidToPhoneNumber } from '@waha/structures/lids.dto';
 import { PaginationParams } from '@waha/structures/pagination.dto';
-import { TextStatus } from '@waha/structures/status.dto';
+import {
+  StatusPrivacy,
+  StatusPrivacyType,
+  TextStatus,
+} from '@waha/structures/status.dto';
 import { sleep } from '@waha/utils/promiseTimeout';
 import { EventEmitter } from 'events';
 import * as lodash from 'lodash';
@@ -388,6 +392,99 @@ export class WebjsClientCore extends Client {
     }
   }
 
+  async getStatusPrivacy(): Promise<StatusPrivacy> {
+    const privacy = await this.pupPage.evaluate(async () => {
+      const config = await window
+        .require('WAWebUserPrefsStatus')
+        .getStatusPrivacySettingConfig();
+      let contacts = [];
+      if (config.setting === 'deny-list') {
+        contacts = config.denyList;
+      } else if (config.setting === 'allow-list') {
+        contacts = config.allowList;
+      } else if (config.setting === 'custom-list') {
+        const list = window
+          .require('WAWebStatusCustomListUtils')
+          .getSelectedCustomList(config.customLists ?? []);
+        contacts = list?.members ?? [];
+      }
+      return { setting: config.setting, contacts: contacts.map(String) };
+    });
+    const types = {
+      contact: StatusPrivacyType.CONTACTS,
+      'deny-list': StatusPrivacyType.BLACKLIST,
+      'allow-list': StatusPrivacyType.WHITELIST,
+      // Close friends and other custom lists - only the listed contacts get it
+      'custom-list': StatusPrivacyType.WHITELIST,
+    };
+    return {
+      type: types[privacy.setting] ?? privacy.setting,
+      contacts: privacy.contacts,
+    };
+  }
+
+  /**
+   * React to a message, returns the reaction message key (when available)
+   */
+  async sendReactionMessage(messageId: string, reaction: string) {
+    const key = await this.pupPage.evaluate(
+      async (messageId, reaction) => {
+        const Msg = window.require('WAWebCollections').Msg;
+        const msg =
+          Msg.get(messageId) ||
+          // @ts-ignore
+          (await Msg.getMessagesById([messageId]))?.messages?.[0];
+        if (!msg) {
+          throw new Error(`Message '${messageId}' not found`);
+        }
+        const action = window.require('WAWebSendReactionMsgAction');
+        const chat = window.require('WAWebFrontendMsgGetters').getChat(msg);
+        const newsletter = window
+          .require('WAWebChatGetters')
+          .getIsNewsletter(chat);
+        if (newsletter || typeof action.createNewReaction !== 'function') {
+          await action.sendReactionToMsg(msg, reaction);
+          return null;
+        }
+        // Same steps as sendReactionToMsg, but keep the reaction key
+        const created = await action.createNewReaction(msg, reaction);
+        // @ts-ignore
+        window.onNewMessageId?.(created.msgKey.id);
+        const previous = await window
+          .require('WAWebDBGetReactions')
+          .existsReactionAddressingModeInsensitive(created.sender);
+        const addon = await action.getReactionAddon(created, previous);
+        const result = await window
+          .require('WAWebSendAddonMsgChatAction')
+          .addAndSendAddonToChat(addon.msgData);
+        action.finishReactionSend(reaction, addon.reactionTimestamp, result);
+        const msgKey = created.msgKey;
+        return {
+          fromMe: msgKey.fromMe,
+          remote: msgKey.remote.toString(),
+          id: msgKey.id,
+          _serialized: msgKey.toString(),
+          timestamp: created.globalClockUnixTimeSeconds,
+        };
+      },
+      messageId,
+      reaction,
+    );
+    if (!key) {
+      return undefined;
+    }
+    return {
+      id: {
+        fromMe: key.fromMe,
+        remote: key.remote,
+        id: key.id,
+        _serialized: key._serialized,
+      },
+      fromMe: key.fromMe,
+      timestamp: key.timestamp,
+    };
+  }
+
   async unpair() {
     await this.pupPage.evaluate(async () => {
       const Socket = window.require('WAWebSocketModel')?.Socket;
@@ -587,18 +684,18 @@ export class WebjsClientCore extends Client {
           const lastReceivedSerialized = window.WWebJS.GetSerialized(
             chat.lastReceivedKey,
           );
-          if (!lastReceivedSerialized) return [];
-          let currentAnchorKey = window
-            .require('WAWebMsgKey')
-            .fromString(lastReceivedSerialized);
-
           // msgFindByDirection is exclusive of the anchor; include the anchor
           // message itself (the most recent message in the chat) upfront
-          const anchorMsg = window
-            .require('WAWebCollections')
-            .Msg.get(lastReceivedSerialized);
+          const anchorMsg = lastReceivedSerialized
+            ? window.require('WAWebCollections').Msg.get(lastReceivedSerialized)
+            : null;
+          // lastReceivedKey can point to a non-message (sent poll vote) - read from the chat end then
+          let currentAnchorKey: any = { remote: chat.id };
           if (anchorMsg) {
             msgs.push(anchorMsg);
+            currentAnchorKey = window
+              .require('WAWebMsgKey')
+              .fromString(lastReceivedSerialized);
           }
 
           const neededFiltered = Number.isFinite(

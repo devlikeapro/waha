@@ -1,6 +1,6 @@
 import type { Chat } from '@adiwajshing/baileys';
 import { SqlKVRepository } from '@waha/core/storage/sql/SqlKVRepository';
-import { OverviewFilter } from '@waha/structures/chats.dto';
+import { ChatAddressing, OverviewFilter } from '@waha/structures/chats.dto';
 import { PaginationParams } from '@waha/structures/pagination.dto';
 import { Knex } from 'knex';
 
@@ -12,6 +12,7 @@ export class SqlChatMethods {
     broadcast: boolean,
     filter?: OverviewFilter,
     merge: boolean = true,
+    addressing: ChatAddressing = ChatAddressing.PN,
   ): Promise<Chat[]> {
     const knex = this.repository.getKnex();
     const tableName = this.repository.table;
@@ -37,6 +38,11 @@ export class SqlChatMethods {
 
     const dedupedQuery = knex
       .select('*')
+      .modify((query) => {
+        if (addressing === ChatAddressing.LID) {
+          query.select(knex.raw(`${this.buildLidJidExpr()} as lid_jid`));
+        }
+      })
       .from(
         knex
           .select(
@@ -55,9 +61,7 @@ export class SqlChatMethods {
 
     return rows.map((row) => {
       const chat = this.repository.parse(row);
-      if (merge && row.primary_jid) {
-        chat.id = row.primary_jid;
-      }
+      chat.id = row.lid_jid || row.primary_jid || chat.id;
       return chat;
     });
   }
@@ -91,11 +95,26 @@ export class SqlChatMethods {
       annotated = annotated.andWhere((builder) => {
         builder
           .whereIn(`${opts.tableName}.id`, opts.filter.ids)
-          .orWhereIn('lid_map.pn', opts.filter.ids);
+          .orWhereIn('lid_map.pn', opts.filter.ids)
+          // Filter by lid - find the chat saved under the phone number too
+          .orWhereIn(`${opts.tableName}.id`, this.selectPnsByLids(knex, opts))
+          .orWhereIn('lid_map.pn', this.selectPnsByLids(knex, opts));
       });
     }
 
     return annotated;
+  }
+
+  private selectPnsByLids(knex: Knex, opts: { filter?: OverviewFilter }) {
+    return knex
+      .select('filter_lids.pn')
+      .from('lid_map as filter_lids')
+      .whereIn('filter_lids.id', opts.filter.ids)
+      .whereNotNull('filter_lids.pn');
+  }
+
+  private buildLidJidExpr() {
+    return `CASE WHEN ranked_chats.id LIKE '%@lid' THEN ranked_chats.id ELSE (SELECT MAX(lids.id) FROM lid_map lids WHERE lids.pn = ranked_chats.primary_jid) END`;
   }
 
   private buildPnJidExpr(tableName: string) {

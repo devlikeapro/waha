@@ -21,7 +21,7 @@ jobs:
             platform: 'amd64'
             browser: 'chromium'
             engine: 'WEBJS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # Chromium - ARM
           - runner: 'ubuntu-24.04-arm'
@@ -29,7 +29,7 @@ jobs:
             platform: 'linux/arm64'
             browser: 'chromium'
             engine: 'WEBJS'
-            goss: 'goss-linux-arm'
+            goss: 'goss_0.4.10_linux_arm64.tar.gz'
 
           # Chrome - x86
           - runner: 'ubuntu-latest'
@@ -37,14 +37,14 @@ jobs:
             platform: 'amd64'
             browser: 'chrome'
             engine: 'WEBJS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # Chrome - ARM (Chrome is not available for ARM)
           #- runner: "ubuntu-24.04-arm"
           #  tag: "chrome-arm"
           #  platform: "linux/arm64"
           #  browser: "chrome"
-          #  goss: 'goss-linux-arm'
+          #  goss: 'goss_0.4.10_linux_arm64.tar.gz'
 
           # NOWEB - x86
           - runner: 'ubuntu-latest'
@@ -52,7 +52,7 @@ jobs:
             platform: 'amd64'
             browser: 'none'
             engine: 'NOWEB'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # NOWEB - ARM
           - runner: 'ubuntu-24.04-arm'
@@ -60,7 +60,7 @@ jobs:
             platform: 'linux/arm64'
             browser: 'none'
             engine: 'NOWEB'
-            goss: 'goss-linux-arm'
+            goss: 'goss_0.4.10_linux_arm64.tar.gz'
 
           # GOWS - x86
           - runner: 'ubuntu-latest'
@@ -68,7 +68,7 @@ jobs:
             platform: 'amd64'
             browser: 'none'
             engine: 'GOWS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # No browser - ARM
           - runner: 'ubuntu-24.04-arm'
@@ -76,11 +76,12 @@ jobs:
             platform: 'linux/arm64'
             browser: 'none'
             engine: 'GOWS'
-            goss: 'goss-linux-arm'
+            goss: 'goss_0.4.10_linux_arm64.tar.gz'
 
     steps:
       - name: Checkout
         uses: actions/checkout@v3
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v2
 
@@ -162,10 +163,12 @@ jobs:
       - name: Install goss
         env:
           GOSS_DOWNLOAD: 'https://github.com/goss-org/goss/releases/download'
-          GOSS_VERSION: 'v0.4.8'
+          GOSS_VERSION: 'v0.4.10'
         run: |
-          curl -L https://github.com/goss-org/goss/releases/download/${{ env.GOSS_VERSION }}/${{ matrix.goss }} -o /usr/local/bin/goss
-          chmod +rx /usr/local/bin/goss
+          curl --fail --location --silent --show-error \
+            "${GOSS_DOWNLOAD}/${GOSS_VERSION}/${{ matrix.goss }}" \
+            | tar -xz -C /usr/local/bin goss
+          chmod 0755 /usr/local/bin/goss
 
       - name: Run smoke tests
         working-directory: tests/smoke

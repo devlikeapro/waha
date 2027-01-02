@@ -1876,6 +1876,7 @@ export namespace messages {
             groups?: boolean;
             newsletters?: boolean;
             broadcast?: boolean;
+            bots?: boolean;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
@@ -1891,6 +1892,9 @@ export namespace messages {
                 }
                 if ("broadcast" in data && data.broadcast != undefined) {
                     this.broadcast = data.broadcast;
+                }
+                if ("bots" in data && data.bots != undefined) {
+                    this.bots = data.bots;
                 }
             }
         }
@@ -1918,11 +1922,18 @@ export namespace messages {
         set broadcast(value: boolean) {
             pb_1.Message.setField(this, 4, value);
         }
+        get bots() {
+            return pb_1.Message.getFieldWithDefault(this, 5, false) as boolean;
+        }
+        set bots(value: boolean) {
+            pb_1.Message.setField(this, 5, value);
+        }
         static fromObject(data: {
             status?: boolean;
             groups?: boolean;
             newsletters?: boolean;
             broadcast?: boolean;
+            bots?: boolean;
         }): SessionIgnoreJidsConfig {
             const message = new SessionIgnoreJidsConfig({});
             if (data.status != null) {
@@ -1937,6 +1948,9 @@ export namespace messages {
             if (data.broadcast != null) {
                 message.broadcast = data.broadcast;
             }
+            if (data.bots != null) {
+                message.bots = data.bots;
+            }
             return message;
         }
         toObject() {
@@ -1945,6 +1959,7 @@ export namespace messages {
                 groups?: boolean;
                 newsletters?: boolean;
                 broadcast?: boolean;
+                bots?: boolean;
             } = {};
             if (this.status != null) {
                 data.status = this.status;
@@ -1957,6 +1972,9 @@ export namespace messages {
             }
             if (this.broadcast != null) {
                 data.broadcast = this.broadcast;
+            }
+            if (this.bots != null) {
+                data.bots = this.bots;
             }
             return data;
         }
@@ -1972,6 +1990,8 @@ export namespace messages {
                 writer.writeBool(3, this.newsletters);
             if (this.broadcast != false)
                 writer.writeBool(4, this.broadcast);
+            if (this.bots != false)
+                writer.writeBool(5, this.bots);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -1992,6 +2012,9 @@ export namespace messages {
                         break;
                     case 4:
                         message.broadcast = reader.readBool();
+                        break;
+                    case 5:
+                        message.bots = reader.readBool();
                         break;
                     default: reader.skipField();
                 }
@@ -4561,6 +4584,9 @@ export namespace messages {
             mentions?: string[];
             forward?: ForwardOptions;
             canBeReshared?: OptionalBool;
+            pixKey?: PixKeyMessage;
+            pixCharge?: PixChargeMessage;
+            mentionAll?: boolean;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [11, 13, 19], this.#one_of_decls);
@@ -4627,6 +4653,15 @@ export namespace messages {
                 }
                 if ("canBeReshared" in data && data.canBeReshared != undefined) {
                     this.canBeReshared = data.canBeReshared;
+                }
+                if ("pixKey" in data && data.pixKey != undefined) {
+                    this.pixKey = data.pixKey;
+                }
+                if ("pixCharge" in data && data.pixCharge != undefined) {
+                    this.pixCharge = data.pixCharge;
+                }
+                if ("mentionAll" in data && data.mentionAll != undefined) {
+                    this.mentionAll = data.mentionAll;
                 }
             }
         }
@@ -4792,6 +4827,30 @@ export namespace messages {
         get has_canBeReshared() {
             return pb_1.Message.getField(this, 21) != null;
         }
+        get pixKey() {
+            return pb_1.Message.getWrapperField(this, PixKeyMessage, 22) as PixKeyMessage;
+        }
+        set pixKey(value: PixKeyMessage) {
+            pb_1.Message.setWrapperField(this, 22, value);
+        }
+        get has_pixKey() {
+            return pb_1.Message.getField(this, 22) != null;
+        }
+        get pixCharge() {
+            return pb_1.Message.getWrapperField(this, PixChargeMessage, 23) as PixChargeMessage;
+        }
+        set pixCharge(value: PixChargeMessage) {
+            pb_1.Message.setWrapperField(this, 23, value);
+        }
+        get has_pixCharge() {
+            return pb_1.Message.getField(this, 23) != null;
+        }
+        get mentionAll() {
+            return pb_1.Message.getFieldWithDefault(this, 24, false) as boolean;
+        }
+        set mentionAll(value: boolean) {
+            pb_1.Message.setField(this, 24, value);
+        }
         static fromObject(data: {
             session?: ReturnType<typeof Session.prototype.toObject>;
             jid?: string;
@@ -4814,6 +4873,9 @@ export namespace messages {
             mentions?: string[];
             forward?: ReturnType<typeof ForwardOptions.prototype.toObject>;
             canBeReshared?: ReturnType<typeof OptionalBool.prototype.toObject>;
+            pixKey?: ReturnType<typeof PixKeyMessage.prototype.toObject>;
+            pixCharge?: ReturnType<typeof PixChargeMessage.prototype.toObject>;
+            mentionAll?: boolean;
         }): MessageRequest {
             const message = new MessageRequest({});
             if (data.session != null) {
@@ -4879,6 +4941,15 @@ export namespace messages {
             if (data.canBeReshared != null) {
                 message.canBeReshared = OptionalBool.fromObject(data.canBeReshared);
             }
+            if (data.pixKey != null) {
+                message.pixKey = PixKeyMessage.fromObject(data.pixKey);
+            }
+            if (data.pixCharge != null) {
+                message.pixCharge = PixChargeMessage.fromObject(data.pixCharge);
+            }
+            if (data.mentionAll != null) {
+                message.mentionAll = data.mentionAll;
+            }
             return message;
         }
         toObject() {
@@ -4904,6 +4975,9 @@ export namespace messages {
                 mentions?: string[];
                 forward?: ReturnType<typeof ForwardOptions.prototype.toObject>;
                 canBeReshared?: ReturnType<typeof OptionalBool.prototype.toObject>;
+                pixKey?: ReturnType<typeof PixKeyMessage.prototype.toObject>;
+                pixCharge?: ReturnType<typeof PixChargeMessage.prototype.toObject>;
+                mentionAll?: boolean;
             } = {};
             if (this.session != null) {
                 data.session = this.session.toObject();
@@ -4968,6 +5042,15 @@ export namespace messages {
             if (this.canBeReshared != null) {
                 data.canBeReshared = this.canBeReshared.toObject();
             }
+            if (this.pixKey != null) {
+                data.pixKey = this.pixKey.toObject();
+            }
+            if (this.pixCharge != null) {
+                data.pixCharge = this.pixCharge.toObject();
+            }
+            if (this.mentionAll != null) {
+                data.mentionAll = this.mentionAll;
+            }
             return data;
         }
         serialize(): Uint8Array;
@@ -5016,6 +5099,12 @@ export namespace messages {
                 writer.writeMessage(20, this.forward, () => this.forward.serialize(writer));
             if (this.has_canBeReshared)
                 writer.writeMessage(21, this.canBeReshared, () => this.canBeReshared.serialize(writer));
+            if (this.has_pixKey)
+                writer.writeMessage(22, this.pixKey, () => this.pixKey.serialize(writer));
+            if (this.has_pixCharge)
+                writer.writeMessage(23, this.pixCharge, () => this.pixCharge.serialize(writer));
+            if (this.mentionAll != false)
+                writer.writeBool(24, this.mentionAll);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -5088,6 +5177,15 @@ export namespace messages {
                     case 21:
                         reader.readMessage(message.canBeReshared, () => message.canBeReshared = OptionalBool.deserialize(reader));
                         break;
+                    case 22:
+                        reader.readMessage(message.pixKey, () => message.pixKey = PixKeyMessage.deserialize(reader));
+                        break;
+                    case 23:
+                        reader.readMessage(message.pixCharge, () => message.pixCharge = PixChargeMessage.deserialize(reader));
+                        break;
+                    case 24:
+                        message.mentionAll = reader.readBool();
+                        break;
                     default: reader.skipField();
                 }
             }
@@ -5098,6 +5196,483 @@ export namespace messages {
         }
         static deserializeBinary(bytes: Uint8Array): MessageRequest {
             return MessageRequest.deserialize(bytes);
+        }
+    }
+    export class PixKeyMessage extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            merchantName?: string;
+            key?: string;
+            keyType?: string;
+            referenceId?: string;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("merchantName" in data && data.merchantName != undefined) {
+                    this.merchantName = data.merchantName;
+                }
+                if ("key" in data && data.key != undefined) {
+                    this.key = data.key;
+                }
+                if ("keyType" in data && data.keyType != undefined) {
+                    this.keyType = data.keyType;
+                }
+                if ("referenceId" in data && data.referenceId != undefined) {
+                    this.referenceId = data.referenceId;
+                }
+            }
+        }
+        get merchantName() {
+            return pb_1.Message.getFieldWithDefault(this, 1, "") as string;
+        }
+        set merchantName(value: string) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get key() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set key(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get keyType() {
+            return pb_1.Message.getFieldWithDefault(this, 3, "") as string;
+        }
+        set keyType(value: string) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        get referenceId() {
+            return pb_1.Message.getFieldWithDefault(this, 4, "") as string;
+        }
+        set referenceId(value: string) {
+            pb_1.Message.setField(this, 4, value);
+        }
+        static fromObject(data: {
+            merchantName?: string;
+            key?: string;
+            keyType?: string;
+            referenceId?: string;
+        }): PixKeyMessage {
+            const message = new PixKeyMessage({});
+            if (data.merchantName != null) {
+                message.merchantName = data.merchantName;
+            }
+            if (data.key != null) {
+                message.key = data.key;
+            }
+            if (data.keyType != null) {
+                message.keyType = data.keyType;
+            }
+            if (data.referenceId != null) {
+                message.referenceId = data.referenceId;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                merchantName?: string;
+                key?: string;
+                keyType?: string;
+                referenceId?: string;
+            } = {};
+            if (this.merchantName != null) {
+                data.merchantName = this.merchantName;
+            }
+            if (this.key != null) {
+                data.key = this.key;
+            }
+            if (this.keyType != null) {
+                data.keyType = this.keyType;
+            }
+            if (this.referenceId != null) {
+                data.referenceId = this.referenceId;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.merchantName.length)
+                writer.writeString(1, this.merchantName);
+            if (this.key.length)
+                writer.writeString(2, this.key);
+            if (this.keyType.length)
+                writer.writeString(3, this.keyType);
+            if (this.referenceId.length)
+                writer.writeString(4, this.referenceId);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): PixKeyMessage {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new PixKeyMessage();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.merchantName = reader.readString();
+                        break;
+                    case 2:
+                        message.key = reader.readString();
+                        break;
+                    case 3:
+                        message.keyType = reader.readString();
+                        break;
+                    case 4:
+                        message.referenceId = reader.readString();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): PixKeyMessage {
+            return PixKeyMessage.deserialize(bytes);
+        }
+    }
+    export class PixChargeMessage extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            merchantName?: string;
+            key?: string;
+            keyType?: string;
+            referenceId?: string;
+            amount?: number;
+            code?: string;
+            description?: string;
+            items?: PixChargeItem[];
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [8], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("merchantName" in data && data.merchantName != undefined) {
+                    this.merchantName = data.merchantName;
+                }
+                if ("key" in data && data.key != undefined) {
+                    this.key = data.key;
+                }
+                if ("keyType" in data && data.keyType != undefined) {
+                    this.keyType = data.keyType;
+                }
+                if ("referenceId" in data && data.referenceId != undefined) {
+                    this.referenceId = data.referenceId;
+                }
+                if ("amount" in data && data.amount != undefined) {
+                    this.amount = data.amount;
+                }
+                if ("code" in data && data.code != undefined) {
+                    this.code = data.code;
+                }
+                if ("description" in data && data.description != undefined) {
+                    this.description = data.description;
+                }
+                if ("items" in data && data.items != undefined) {
+                    this.items = data.items;
+                }
+            }
+        }
+        get merchantName() {
+            return pb_1.Message.getFieldWithDefault(this, 1, "") as string;
+        }
+        set merchantName(value: string) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get key() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set key(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get keyType() {
+            return pb_1.Message.getFieldWithDefault(this, 3, "") as string;
+        }
+        set keyType(value: string) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        get referenceId() {
+            return pb_1.Message.getFieldWithDefault(this, 4, "") as string;
+        }
+        set referenceId(value: string) {
+            pb_1.Message.setField(this, 4, value);
+        }
+        get amount() {
+            return pb_1.Message.getFieldWithDefault(this, 5, 0) as number;
+        }
+        set amount(value: number) {
+            pb_1.Message.setField(this, 5, value);
+        }
+        get code() {
+            return pb_1.Message.getFieldWithDefault(this, 6, "") as string;
+        }
+        set code(value: string) {
+            pb_1.Message.setField(this, 6, value);
+        }
+        get description() {
+            return pb_1.Message.getFieldWithDefault(this, 7, "") as string;
+        }
+        set description(value: string) {
+            pb_1.Message.setField(this, 7, value);
+        }
+        get items() {
+            return pb_1.Message.getRepeatedWrapperField(this, PixChargeItem, 8) as PixChargeItem[];
+        }
+        set items(value: PixChargeItem[]) {
+            pb_1.Message.setRepeatedWrapperField(this, 8, value);
+        }
+        static fromObject(data: {
+            merchantName?: string;
+            key?: string;
+            keyType?: string;
+            referenceId?: string;
+            amount?: number;
+            code?: string;
+            description?: string;
+            items?: ReturnType<typeof PixChargeItem.prototype.toObject>[];
+        }): PixChargeMessage {
+            const message = new PixChargeMessage({});
+            if (data.merchantName != null) {
+                message.merchantName = data.merchantName;
+            }
+            if (data.key != null) {
+                message.key = data.key;
+            }
+            if (data.keyType != null) {
+                message.keyType = data.keyType;
+            }
+            if (data.referenceId != null) {
+                message.referenceId = data.referenceId;
+            }
+            if (data.amount != null) {
+                message.amount = data.amount;
+            }
+            if (data.code != null) {
+                message.code = data.code;
+            }
+            if (data.description != null) {
+                message.description = data.description;
+            }
+            if (data.items != null) {
+                message.items = data.items.map(item => PixChargeItem.fromObject(item));
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                merchantName?: string;
+                key?: string;
+                keyType?: string;
+                referenceId?: string;
+                amount?: number;
+                code?: string;
+                description?: string;
+                items?: ReturnType<typeof PixChargeItem.prototype.toObject>[];
+            } = {};
+            if (this.merchantName != null) {
+                data.merchantName = this.merchantName;
+            }
+            if (this.key != null) {
+                data.key = this.key;
+            }
+            if (this.keyType != null) {
+                data.keyType = this.keyType;
+            }
+            if (this.referenceId != null) {
+                data.referenceId = this.referenceId;
+            }
+            if (this.amount != null) {
+                data.amount = this.amount;
+            }
+            if (this.code != null) {
+                data.code = this.code;
+            }
+            if (this.description != null) {
+                data.description = this.description;
+            }
+            if (this.items != null) {
+                data.items = this.items.map((item: PixChargeItem) => item.toObject());
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.merchantName.length)
+                writer.writeString(1, this.merchantName);
+            if (this.key.length)
+                writer.writeString(2, this.key);
+            if (this.keyType.length)
+                writer.writeString(3, this.keyType);
+            if (this.referenceId.length)
+                writer.writeString(4, this.referenceId);
+            if (this.amount != 0)
+                writer.writeInt64(5, this.amount);
+            if (this.code.length)
+                writer.writeString(6, this.code);
+            if (this.description.length)
+                writer.writeString(7, this.description);
+            if (this.items.length)
+                writer.writeRepeatedMessage(8, this.items, (item: PixChargeItem) => item.serialize(writer));
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): PixChargeMessage {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new PixChargeMessage();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.merchantName = reader.readString();
+                        break;
+                    case 2:
+                        message.key = reader.readString();
+                        break;
+                    case 3:
+                        message.keyType = reader.readString();
+                        break;
+                    case 4:
+                        message.referenceId = reader.readString();
+                        break;
+                    case 5:
+                        message.amount = reader.readInt64();
+                        break;
+                    case 6:
+                        message.code = reader.readString();
+                        break;
+                    case 7:
+                        message.description = reader.readString();
+                        break;
+                    case 8:
+                        reader.readMessage(message.items, () => pb_1.Message.addToRepeatedWrapperField(message, 8, PixChargeItem.deserialize(reader), PixChargeItem));
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): PixChargeMessage {
+            return PixChargeMessage.deserialize(bytes);
+        }
+    }
+    export class PixChargeItem extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            name?: string;
+            amount?: number;
+            quantity?: number;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("name" in data && data.name != undefined) {
+                    this.name = data.name;
+                }
+                if ("amount" in data && data.amount != undefined) {
+                    this.amount = data.amount;
+                }
+                if ("quantity" in data && data.quantity != undefined) {
+                    this.quantity = data.quantity;
+                }
+            }
+        }
+        get name() {
+            return pb_1.Message.getFieldWithDefault(this, 1, "") as string;
+        }
+        set name(value: string) {
+            pb_1.Message.setField(this, 1, value);
+        }
+        get amount() {
+            return pb_1.Message.getFieldWithDefault(this, 2, 0) as number;
+        }
+        set amount(value: number) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get quantity() {
+            return pb_1.Message.getFieldWithDefault(this, 3, 0) as number;
+        }
+        set quantity(value: number) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        static fromObject(data: {
+            name?: string;
+            amount?: number;
+            quantity?: number;
+        }): PixChargeItem {
+            const message = new PixChargeItem({});
+            if (data.name != null) {
+                message.name = data.name;
+            }
+            if (data.amount != null) {
+                message.amount = data.amount;
+            }
+            if (data.quantity != null) {
+                message.quantity = data.quantity;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                name?: string;
+                amount?: number;
+                quantity?: number;
+            } = {};
+            if (this.name != null) {
+                data.name = this.name;
+            }
+            if (this.amount != null) {
+                data.amount = this.amount;
+            }
+            if (this.quantity != null) {
+                data.quantity = this.quantity;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.name.length)
+                writer.writeString(1, this.name);
+            if (this.amount != 0)
+                writer.writeInt64(2, this.amount);
+            if (this.quantity != 0)
+                writer.writeInt64(3, this.quantity);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): PixChargeItem {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new PixChargeItem();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        message.name = reader.readString();
+                        break;
+                    case 2:
+                        message.amount = reader.readInt64();
+                        break;
+                    case 3:
+                        message.quantity = reader.readInt64();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): PixChargeItem {
+            return PixChargeItem.deserialize(bytes);
         }
     }
     export class Row extends pb_1.Message {
@@ -6862,6 +7437,122 @@ export namespace messages {
         }
         static deserializeBinary(bytes: Uint8Array): ChatUnreadRequest {
             return ChatUnreadRequest.deserialize(bytes);
+        }
+    }
+    export class ChatArchiveRequest extends pb_1.Message {
+        #one_of_decls: number[][] = [];
+        constructor(data?: any[] | {
+            session?: Session;
+            jid?: string;
+            archive?: boolean;
+        }) {
+            super();
+            pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
+            if (!Array.isArray(data) && typeof data == "object") {
+                if ("session" in data && data.session != undefined) {
+                    this.session = data.session;
+                }
+                if ("jid" in data && data.jid != undefined) {
+                    this.jid = data.jid;
+                }
+                if ("archive" in data && data.archive != undefined) {
+                    this.archive = data.archive;
+                }
+            }
+        }
+        get session() {
+            return pb_1.Message.getWrapperField(this, Session, 1) as Session;
+        }
+        set session(value: Session) {
+            pb_1.Message.setWrapperField(this, 1, value);
+        }
+        get has_session() {
+            return pb_1.Message.getField(this, 1) != null;
+        }
+        get jid() {
+            return pb_1.Message.getFieldWithDefault(this, 2, "") as string;
+        }
+        set jid(value: string) {
+            pb_1.Message.setField(this, 2, value);
+        }
+        get archive() {
+            return pb_1.Message.getFieldWithDefault(this, 3, false) as boolean;
+        }
+        set archive(value: boolean) {
+            pb_1.Message.setField(this, 3, value);
+        }
+        static fromObject(data: {
+            session?: ReturnType<typeof Session.prototype.toObject>;
+            jid?: string;
+            archive?: boolean;
+        }): ChatArchiveRequest {
+            const message = new ChatArchiveRequest({});
+            if (data.session != null) {
+                message.session = Session.fromObject(data.session);
+            }
+            if (data.jid != null) {
+                message.jid = data.jid;
+            }
+            if (data.archive != null) {
+                message.archive = data.archive;
+            }
+            return message;
+        }
+        toObject() {
+            const data: {
+                session?: ReturnType<typeof Session.prototype.toObject>;
+                jid?: string;
+                archive?: boolean;
+            } = {};
+            if (this.session != null) {
+                data.session = this.session.toObject();
+            }
+            if (this.jid != null) {
+                data.jid = this.jid;
+            }
+            if (this.archive != null) {
+                data.archive = this.archive;
+            }
+            return data;
+        }
+        serialize(): Uint8Array;
+        serialize(w: pb_1.BinaryWriter): void;
+        serialize(w?: pb_1.BinaryWriter): Uint8Array | void {
+            const writer = w || new pb_1.BinaryWriter();
+            if (this.has_session)
+                writer.writeMessage(1, this.session, () => this.session.serialize(writer));
+            if (this.jid.length)
+                writer.writeString(2, this.jid);
+            if (this.archive != false)
+                writer.writeBool(3, this.archive);
+            if (!w)
+                return writer.getResultBuffer();
+        }
+        static deserialize(bytes: Uint8Array | pb_1.BinaryReader): ChatArchiveRequest {
+            const reader = bytes instanceof pb_1.BinaryReader ? bytes : new pb_1.BinaryReader(bytes), message = new ChatArchiveRequest();
+            while (reader.nextField()) {
+                if (reader.isEndGroup())
+                    break;
+                switch (reader.getFieldNumber()) {
+                    case 1:
+                        reader.readMessage(message.session, () => message.session = Session.deserialize(reader));
+                        break;
+                    case 2:
+                        message.jid = reader.readString();
+                        break;
+                    case 3:
+                        message.archive = reader.readBool();
+                        break;
+                    default: reader.skipField();
+                }
+            }
+            return message;
+        }
+        serializeBinary(): Uint8Array {
+            return this.serialize();
+        }
+        static deserializeBinary(bytes: Uint8Array): ChatArchiveRequest {
+            return ChatArchiveRequest.deserialize(bytes);
         }
     }
     export class PhoneInfo extends pb_1.Message {
@@ -10360,6 +11051,7 @@ export namespace messages {
             pagination?: Pagination;
             filter?: ChatFilter;
             merge?: OptionalBool;
+            addressing?: GetChatsRequest.Addressing;
         }) {
             super();
             pb_1.Message.initialize(this, Array.isArray(data) ? data : [], 0, -1, [], this.#one_of_decls);
@@ -10378,6 +11070,9 @@ export namespace messages {
                 }
                 if ("merge" in data && data.merge != undefined) {
                     this.merge = data.merge;
+                }
+                if ("addressing" in data && data.addressing != undefined) {
+                    this.addressing = data.addressing;
                 }
             }
         }
@@ -10426,12 +11121,19 @@ export namespace messages {
         get has_merge() {
             return pb_1.Message.getField(this, 5) != null;
         }
+        get addressing() {
+            return pb_1.Message.getFieldWithDefault(this, 6, GetChatsRequest.Addressing.PN) as GetChatsRequest.Addressing;
+        }
+        set addressing(value: GetChatsRequest.Addressing) {
+            pb_1.Message.setField(this, 6, value);
+        }
         static fromObject(data: {
             session?: ReturnType<typeof Session.prototype.toObject>;
             sortBy?: ReturnType<typeof SortBy.prototype.toObject>;
             pagination?: ReturnType<typeof Pagination.prototype.toObject>;
             filter?: ReturnType<typeof ChatFilter.prototype.toObject>;
             merge?: ReturnType<typeof OptionalBool.prototype.toObject>;
+            addressing?: GetChatsRequest.Addressing;
         }): GetChatsRequest {
             const message = new GetChatsRequest({});
             if (data.session != null) {
@@ -10449,6 +11151,9 @@ export namespace messages {
             if (data.merge != null) {
                 message.merge = OptionalBool.fromObject(data.merge);
             }
+            if (data.addressing != null) {
+                message.addressing = data.addressing;
+            }
             return message;
         }
         toObject() {
@@ -10458,6 +11163,7 @@ export namespace messages {
                 pagination?: ReturnType<typeof Pagination.prototype.toObject>;
                 filter?: ReturnType<typeof ChatFilter.prototype.toObject>;
                 merge?: ReturnType<typeof OptionalBool.prototype.toObject>;
+                addressing?: GetChatsRequest.Addressing;
             } = {};
             if (this.session != null) {
                 data.session = this.session.toObject();
@@ -10473,6 +11179,9 @@ export namespace messages {
             }
             if (this.merge != null) {
                 data.merge = this.merge.toObject();
+            }
+            if (this.addressing != null) {
+                data.addressing = this.addressing;
             }
             return data;
         }
@@ -10490,6 +11199,8 @@ export namespace messages {
                 writer.writeMessage(4, this.filter, () => this.filter.serialize(writer));
             if (this.has_merge)
                 writer.writeMessage(5, this.merge, () => this.merge.serialize(writer));
+            if (this.addressing != GetChatsRequest.Addressing.PN)
+                writer.writeEnum(6, this.addressing);
             if (!w)
                 return writer.getResultBuffer();
         }
@@ -10514,6 +11225,9 @@ export namespace messages {
                     case 5:
                         reader.readMessage(message.merge, () => message.merge = OptionalBool.deserialize(reader));
                         break;
+                    case 6:
+                        message.addressing = reader.readEnum();
+                        break;
                     default: reader.skipField();
                 }
             }
@@ -10524,6 +11238,12 @@ export namespace messages {
         }
         static deserializeBinary(bytes: Uint8Array): GetChatsRequest {
             return GetChatsRequest.deserialize(bytes);
+        }
+    }
+    export namespace GetChatsRequest {
+        export enum Addressing {
+            PN = 0,
+            LID = 1
         }
     }
     export class GetLabelsRequest extends pb_1.Message {
@@ -12066,6 +12786,15 @@ export namespace messages {
                 responseSerialize: (message: Empty) => Buffer.from(message.serialize()),
                 responseDeserialize: (bytes: Buffer) => Empty.deserialize(new Uint8Array(bytes))
             },
+            ArchiveChat: {
+                path: "/messages.MessageService/ArchiveChat",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: ChatArchiveRequest) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => ChatArchiveRequest.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: Empty) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => Empty.deserialize(new Uint8Array(bytes))
+            },
             FetchReachoutTimelock: {
                 path: "/messages.MessageService/FetchReachoutTimelock",
                 requestStream: false,
@@ -12077,6 +12806,15 @@ export namespace messages {
             },
             FetchMessageCapping: {
                 path: "/messages.MessageService/FetchMessageCapping",
+                requestStream: false,
+                responseStream: false,
+                requestSerialize: (message: Session) => Buffer.from(message.serialize()),
+                requestDeserialize: (bytes: Buffer) => Session.deserialize(new Uint8Array(bytes)),
+                responseSerialize: (message: Json) => Buffer.from(message.serialize()),
+                responseDeserialize: (bytes: Buffer) => Json.deserialize(new Uint8Array(bytes))
+            },
+            GetStatusPrivacy: {
+                path: "/messages.MessageService/GetStatusPrivacy",
                 requestStream: false,
                 responseStream: false,
                 requestSerialize: (message: Session) => Buffer.from(message.serialize()),
@@ -12408,8 +13146,10 @@ export namespace messages {
         abstract SubscribePresence(call: grpc_1.ServerUnaryCall<SubscribePresenceRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
         abstract CheckPhones(call: grpc_1.ServerUnaryCall<CheckPhonesRequest, CheckPhonesResponse>, callback: grpc_1.sendUnaryData<CheckPhonesResponse>): void;
         abstract MarkChatUnread(call: grpc_1.ServerUnaryCall<ChatUnreadRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
+        abstract ArchiveChat(call: grpc_1.ServerUnaryCall<ChatArchiveRequest, Empty>, callback: grpc_1.sendUnaryData<Empty>): void;
         abstract FetchReachoutTimelock(call: grpc_1.ServerUnaryCall<Session, Json>, callback: grpc_1.sendUnaryData<Json>): void;
         abstract FetchMessageCapping(call: grpc_1.ServerUnaryCall<Session, Json>, callback: grpc_1.sendUnaryData<Json>): void;
+        abstract GetStatusPrivacy(call: grpc_1.ServerUnaryCall<Session, Json>, callback: grpc_1.sendUnaryData<Json>): void;
         abstract GenerateNewMessageID(call: grpc_1.ServerUnaryCall<Session, NewMessageIDResponse>, callback: grpc_1.sendUnaryData<NewMessageIDResponse>): void;
         abstract SendMessage(call: grpc_1.ServerUnaryCall<MessageRequest, MessageResponse>, callback: grpc_1.sendUnaryData<MessageResponse>): void;
         abstract SendReaction(call: grpc_1.ServerUnaryCall<MessageReaction, MessageResponse>, callback: grpc_1.sendUnaryData<MessageResponse>): void;
@@ -12575,11 +13315,17 @@ export namespace messages {
         MarkChatUnread: GrpcUnaryServiceInterface<ChatUnreadRequest, Empty> = (message: ChatUnreadRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Empty>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Empty>, callback?: grpc_1.requestCallback<Empty>): grpc_1.ClientUnaryCall => {
             return super.MarkChatUnread(message, metadata, options, callback);
         };
+        ArchiveChat: GrpcUnaryServiceInterface<ChatArchiveRequest, Empty> = (message: ChatArchiveRequest, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Empty>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Empty>, callback?: grpc_1.requestCallback<Empty>): grpc_1.ClientUnaryCall => {
+            return super.ArchiveChat(message, metadata, options, callback);
+        };
         FetchReachoutTimelock: GrpcUnaryServiceInterface<Session, Json> = (message: Session, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Json>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Json>, callback?: grpc_1.requestCallback<Json>): grpc_1.ClientUnaryCall => {
             return super.FetchReachoutTimelock(message, metadata, options, callback);
         };
         FetchMessageCapping: GrpcUnaryServiceInterface<Session, Json> = (message: Session, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Json>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Json>, callback?: grpc_1.requestCallback<Json>): grpc_1.ClientUnaryCall => {
             return super.FetchMessageCapping(message, metadata, options, callback);
+        };
+        GetStatusPrivacy: GrpcUnaryServiceInterface<Session, Json> = (message: Session, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<Json>, options?: grpc_1.CallOptions | grpc_1.requestCallback<Json>, callback?: grpc_1.requestCallback<Json>): grpc_1.ClientUnaryCall => {
+            return super.GetStatusPrivacy(message, metadata, options, callback);
         };
         GenerateNewMessageID: GrpcUnaryServiceInterface<Session, NewMessageIDResponse> = (message: Session, metadata: grpc_1.Metadata | grpc_1.CallOptions | grpc_1.requestCallback<NewMessageIDResponse>, options?: grpc_1.CallOptions | grpc_1.requestCallback<NewMessageIDResponse>, callback?: grpc_1.requestCallback<NewMessageIDResponse>): grpc_1.ClientUnaryCall => {
             return super.GenerateNewMessageID(message, metadata, options, callback);

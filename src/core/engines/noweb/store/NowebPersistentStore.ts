@@ -26,6 +26,7 @@ import {
   jidsFromKey,
 } from '@waha/core/utils/jids';
 import {
+  ChatAddressing,
   GetChatMessagesFilter,
   OverviewFilter,
 } from '@waha/structures/chats.dto';
@@ -330,11 +331,11 @@ export class NowebPersistentStore implements INowebStore {
   }
 
   private async syncMessagesHistory(messages) {
-    const realMessages = messages.filter(esm.b.isRealMessage);
     messages = messages.filter((msg) => this.jids.include(msg.key.remoteJid));
     for (const message of messages) {
       message.status = StatusStringToStatus(message.status);
     }
+    const realMessages = messages.filter(esm.b.isRealMessage);
     await this.messagesRepo.upsert(realMessages);
     this.logger.info(
       `history sync - '${messages.length}' got messages, '${realMessages.length}' real messages`,
@@ -729,6 +730,7 @@ export class NowebPersistentStore implements INowebStore {
     broadcast: boolean,
     filter?: OverviewFilter,
     merge: boolean = true,
+    addressing: ChatAddressing = ChatAddressing.PN,
   ): Promise<Chat[]> {
     pagination.sortBy ||= 'conversationTimestamp';
     pagination.sortOrder ||= SortOrder.DESC;
@@ -737,6 +739,7 @@ export class NowebPersistentStore implements INowebStore {
       broadcast,
       filter,
       merge,
+      addressing,
     );
   }
 

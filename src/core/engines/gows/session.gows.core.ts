@@ -64,6 +64,7 @@ import {
   isJidGroup,
   isJidNewsletter,
   isJidStatusBroadcast,
+  isLidUser,
   isPnUser,
   toCusFormat,
   toJID,
@@ -84,6 +85,7 @@ import {
   PreviewChannelMessages,
 } from '@waha/structures/channels.dto';
 import {
+  ChatAddressing,
   ChatSortField,
   ChatSummary,
   GetChatMessageQuery,
@@ -120,6 +122,10 @@ import {
   WANumberExistResult,
 } from '@waha/structures/chatting.dto';
 import { SendListRequest } from '@waha/structures/chatting.list.dto';
+import {
+  PixChargeRequest,
+  PixKeyRequest,
+} from '@waha/structures/chatting.pix.dto';
 import { ContactQuery, ContactUpdateBody } from '@waha/structures/contacts.dto';
 import {
   ACK_UNKNOWN,
@@ -172,6 +178,7 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
   TextStatus,
   VideoStatus,
   VoiceStatus,
@@ -204,7 +211,7 @@ import { promisify } from 'util';
 import * as gows from './types';
 import { MessageStatus } from './types';
 import { isFromFullSync } from '@waha/core/engines/gows/appstate';
-import { parseVCardV3, toVcardV3 } from '@waha/core/vcard';
+import { parseVCardV3, toVcardV3 } from '@waha/core/vcard.wa';
 import { AckToStatus } from '@waha/core/utils/acks';
 import { ParseEventResponseType } from '@waha/core/utils/events';
 import { DistinctAck, DistinctMessages } from '@waha/core/utils/reactive';
@@ -368,6 +375,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
           groups: this.jids.ignore.groups,
           newsletters: this.jids.ignore.channels,
           broadcast: this.jids.ignore.broadcast,
+          bots: this.jids.ignore.bots,
         }),
       }),
     });
@@ -436,6 +444,10 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     });
 
     events.on(WhatsMeowEvent.DISCONNECTED, () => {
+      if (this.status === WAHASessionStatus.FAILED) {
+        // Can arrive after the QR timeout
+        return;
+      }
       if (this.status != WAHASessionStatus.STARTING) {
         this.presence = null;
         this.status = WAHASessionStatus.STARTING;
@@ -1180,6 +1192,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       linkPreviewHighQuality: request.linkPreviewHighQuality,
       replyTo: getMessageIdFromSerialized(request.reply_to),
       mentions: mentions,
+      mentionAll: request.mentionAll,
     });
     const response = await promisify(this.client.SendMessage)(message);
     const data = response.toObject();
@@ -1302,6 +1315,88 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
   }
 
   @Activity()
+  async sendPixKey(request: PixKeyRequest): Promise<any> {
+    const jid = await this.hooks.wid.chat.promise(request.chatId, 'sendPixKey');
+    if (!isLidUser(jid) && !isPnUser(jid)) {
+      throw new UnprocessableEntityException(
+        `PIX message can only be sent to a direct message chat.`,
+      );
+    }
+    const pixKey = new messages.PixKeyMessage({
+      merchantName: request.merchantName,
+      key: request.key,
+      keyType: request.keyType,
+      referenceId: request.referenceId,
+    });
+    const message = new messages.MessageRequest({
+      jid: jid,
+      session: this.session,
+      replyTo: getMessageIdFromSerialized(request.reply_to),
+      pixKey: pixKey,
+    });
+    let response: messages.MessageResponse;
+    try {
+      response = await promisify(this.client.SendMessage)(message);
+    } catch (error) {
+      // The engine validates the PIX fields - a refusal is the caller's mistake
+      if (error?.code === grpc.status.INVALID_ARGUMENT) {
+        throw new UnprocessableEntityException(error.details ?? error.message);
+      }
+      throw error;
+    }
+    const data = response.toObject();
+    return this.messageResponse(jid, data);
+  }
+
+  @Activity()
+  async sendPixCharge(request: PixChargeRequest): Promise<any> {
+    const jid = await this.hooks.wid.chat.promise(
+      request.chatId,
+      'sendPixCharge',
+    );
+    if (!isLidUser(jid) && !isPnUser(jid)) {
+      throw new UnprocessableEntityException(
+        `PIX message can only be sent to a direct message chat.`,
+      );
+    }
+    const pixCharge = new messages.PixChargeMessage({
+      merchantName: request.merchantName,
+      key: request.key,
+      keyType: request.keyType,
+      referenceId: request.referenceId,
+      amount: request.amount,
+      code: request.code,
+      description: request.description,
+      items: request.items?.map(
+        (item) =>
+          new messages.PixChargeItem({
+            name: item.name,
+            amount: item.amount,
+            quantity: item.quantity,
+          }),
+      ),
+    });
+    const message = new messages.MessageRequest({
+      jid: jid,
+      session: this.session,
+      replyTo: getMessageIdFromSerialized(request.reply_to),
+      pixCharge: pixCharge,
+    });
+    let response: messages.MessageResponse;
+    try {
+      response = await promisify(this.client.SendMessage)(message);
+    } catch (error) {
+      // The engine validates the PIX fields - a refusal is the caller's mistake
+      if (error?.code === grpc.status.INVALID_ARGUMENT) {
+        throw new UnprocessableEntityException(error.details ?? error.message);
+      }
+      throw error;
+    }
+    const data = response.toObject();
+    return this.messageResponse(jid, data);
+  }
+
+  @Activity()
   public async deleteMessage(chatId: string, messageId: string) {
     const jid = await this.hooks.wid.chat.promise(chatId, 'deleteMessage');
     const key = parseMessageIdSerialized(messageId);
@@ -1351,6 +1446,20 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     const response = await promisify(this.client.SendMessage)(message);
     const data = response.toObject();
     return this.messageResponse(Jid.BROADCAST, data);
+  }
+
+  @Activity()
+  public async getStatusPrivacy(): Promise<StatusPrivacy> {
+    const response = await promisify(this.client.GetStatusPrivacy)(
+      this.session,
+    );
+    const privacy = parseJson(response);
+    // 'List' is null when there are no contacts
+    const contacts: string[] = privacy.List ?? [];
+    return {
+      type: privacy.Type,
+      contacts: contacts.map(toCusFormat),
+    };
   }
 
   @Activity()
@@ -1542,6 +1651,7 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
       media: media,
       backgroundColor: backgroundColor,
       mentions: mentions,
+      mentionAll: request.mentionAll,
       participants: participants,
       canBeReshared: new messages.OptionalBool({
         value: request.canBeReshared ?? true,
@@ -2812,8 +2922,9 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     pagination: PaginationParams,
     filter: OverviewFilter | null = null,
   ) {
-    const merge =
-      (pagination as GetChatsParams | GetChatsOverviewParams).merge ?? true;
+    const { merge = true, addressing } = pagination as
+      | GetChatsParams
+      | GetChatsOverviewParams;
     if (pagination.sortBy === ChatSortField.CONVERSATION_TIMESTAMP) {
       pagination.sortBy = 'timestamp';
     }
@@ -2840,6 +2951,10 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
         jids: jids,
       }),
       merge: optional(merge, messages.OptionalBool),
+      addressing:
+        addressing === ChatAddressing.LID
+          ? messages.GetChatsRequest.Addressing.LID
+          : messages.GetChatsRequest.Addressing.PN,
     });
     const response = await promisify(this.client.GetChats)(request);
     const data = parseJsonList(response);
@@ -3032,6 +3147,29 @@ export class WhatsappSessionGoWSCore extends WhatsappSession {
     const response = await promisify(this.client.GetLabelsByJid)(request);
     const labels = parseJsonList(response);
     return labels.map(this.toLabel);
+  }
+
+  @Activity()
+  protected async chatsPutArchive(
+    chatId: string,
+    archive: boolean,
+  ): Promise<any> {
+    const jid = await this.hooks.wid.chat.promise(chatId, 'chatsPutArchive');
+    const request = new messages.ChatArchiveRequest({
+      session: this.session,
+      jid: jid,
+      archive: archive,
+    });
+    await promisify(this.client.ArchiveChat)(request);
+    return { success: true };
+  }
+
+  public chatsArchiveChat(chatId: string): Promise<any> {
+    return this.chatsPutArchive(chatId, true);
+  }
+
+  public chatsUnarchiveChat(chatId: string): Promise<any> {
+    return this.chatsPutArchive(chatId, false);
   }
 
   @Activity()

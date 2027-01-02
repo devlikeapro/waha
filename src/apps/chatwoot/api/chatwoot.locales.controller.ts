@@ -18,7 +18,17 @@ export class ChatwootLocalesController {
   })
   getLanguages(): LanguageResponse[] {
     const locales = i18n.available();
-    const priority = ['en-US', 'pt-BR', 'es-ES'];
+    const priority = [
+      'en-US',
+      'pt-BR',
+      'es-ES',
+      'id-ID',
+      'hi-IN',
+      'ur-PK',
+      'pa-PK',
+      'ms-MY',
+      'de-DE',
+    ];
     return sortBy(locales, [
       (x) => {
         const idx = priority.indexOf(x.locale);

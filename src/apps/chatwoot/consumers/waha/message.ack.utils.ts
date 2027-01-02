@@ -1,7 +1,7 @@
 import type { WAHAWebhookMessageAck } from '@waha/structures/webhooks.dto';
 import { isJidCusFormat } from '@waha/utils/wa';
 import { WAMessageAck } from '@waha/structures/enums.dto';
-import { isLidUser } from '@waha/core/utils/jids';
+import { isJidBot, isLidUser } from '@waha/core/utils/jids';
 import { EngineHelper } from '@waha/apps/chatwoot/waha';
 
 const ACKS_TO_PROCESS = new Set([
@@ -18,7 +18,7 @@ export function ShouldProcessAckInChatWoot(
 ): boolean {
   // Ignore groups and other multiple participants chats
   const chatId = EngineHelper.ChatID(event.payload);
-  if (!isJidCusFormat(chatId) && !isLidUser(chatId)) {
+  if (!isJidCusFormat(chatId) && !isLidUser(chatId) && !isJidBot(chatId)) {
     return false;
   }
 

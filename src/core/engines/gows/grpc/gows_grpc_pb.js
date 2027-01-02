@@ -26,6 +26,17 @@ function deserialize_messages_CancelEventMessageRequest(buffer_arg) {
   return gows_pb.CancelEventMessageRequest.deserializeBinary(new Uint8Array(buffer_arg));
 }
 
+function serialize_messages_ChatArchiveRequest(arg) {
+  if (!(arg instanceof gows_pb.ChatArchiveRequest)) {
+    throw new Error('Expected argument of type messages.ChatArchiveRequest');
+  }
+  return Buffer.from(arg.serializeBinary());
+}
+
+function deserialize_messages_ChatArchiveRequest(buffer_arg) {
+  return gows_pb.ChatArchiveRequest.deserializeBinary(new Uint8Array(buffer_arg));
+}
+
 function serialize_messages_ChatLabelRequest(arg) {
   if (!(arg instanceof gows_pb.ChatLabelRequest)) {
     throw new Error('Expected argument of type messages.ChatLabelRequest');
@@ -1245,6 +1256,17 @@ getProfilePicture: {
     responseSerialize: serialize_messages_Empty,
     responseDeserialize: deserialize_messages_Empty,
   },
+  archiveChat: {
+    path: '/messages.MessageService/ArchiveChat',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.ChatArchiveRequest,
+    responseType: gows_pb.Empty,
+    requestSerialize: serialize_messages_ChatArchiveRequest,
+    requestDeserialize: deserialize_messages_ChatArchiveRequest,
+    responseSerialize: serialize_messages_Empty,
+    responseDeserialize: deserialize_messages_Empty,
+  },
   //
 // Account
 //
@@ -1263,6 +1285,18 @@ fetchReachoutTimelock: {
   // Fetch the account's current new-chat message capping (per-cycle quota).
 fetchMessageCapping: {
     path: '/messages.MessageService/FetchMessageCapping',
+    requestStream: false,
+    responseStream: false,
+    requestType: gows_pb.Session,
+    responseType: gows_pb.Json,
+    requestSerialize: serialize_messages_Session,
+    requestDeserialize: deserialize_messages_Session,
+    responseSerialize: serialize_messages_Json,
+    responseDeserialize: deserialize_messages_Json,
+  },
+  // Get who receives the account's statuses by default.
+getStatusPrivacy: {
+    path: '/messages.MessageService/GetStatusPrivacy',
     requestStream: false,
     responseStream: false,
     requestType: gows_pb.Session,

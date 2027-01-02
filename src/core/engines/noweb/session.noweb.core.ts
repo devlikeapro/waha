@@ -24,6 +24,7 @@ import makeWASocket, {
   WAMessageKey,
   WAMessageUpdate,
   WAVersion,
+  type BinaryNode,
 } from '@adiwajshing/baileys';
 import { WACallEvent } from '@adiwajshing/baileys/lib/Types/Call';
 import { BaileysEventMap } from '@adiwajshing/baileys/lib/Types/Events';
@@ -72,7 +73,7 @@ import { NowebAuthFactoryCore } from '@waha/core/engines/noweb/NowebAuthFactoryC
 import { NowebInMemoryStore } from '@waha/core/engines/noweb/store/NowebInMemoryStore';
 import { NoLastMessageInChatException } from '@waha/core/engines/noweb/noweb.exceptions';
 import { NotImplementedByEngineError } from '@waha/core/exceptions';
-import { toVcardV3 } from '@waha/core/vcard';
+import { toVcardV3 } from '@waha/core/vcard.wa';
 import { createAgentProxy } from '@waha/core/proxy/proxy.helpers';
 import type { Agent } from 'https';
 import {
@@ -213,6 +214,8 @@ import {
   BROADCAST_ID,
   DeleteStatusRequest,
   ImageStatus,
+  StatusPrivacy,
+  StatusPrivacyType,
   StatusRequest,
   TextStatus,
   VideoStatus,
@@ -1154,6 +1157,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     const message = {
       text: request.text,
       mentions: mentions,
+      mentionAll: request.mentionAll,
       linkPreview: this.getLinkPreview(request),
     };
     const options: any = await this.getMessageOptions(request);
@@ -1328,6 +1332,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         ),
       );
     }
+    message.mentionAll = request.mentionAll;
     const options = await this.getMessageOptions(request);
     return this.sock.sendMessage(chatId, message, options);
   }
@@ -1349,6 +1354,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         ),
       );
     }
+    message.mentionAll = request.mentionAll;
     const chatId = await this.hooks.wid.chat.promise(
       request.chatId,
       'sendFile',
@@ -1392,6 +1398,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
         ),
       );
     }
+    message.mentionAll = request.mentionAll;
     const duration = await esm.b
       .getAudioDuration(message['video'])
       .catch((err) => {
@@ -1790,7 +1797,9 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
           key: key,
         },
       };
-      return this.sock.sendMessage(key.remoteJid, reactionMessage);
+      return this.sock.sendMessage(key.remoteJid, reactionMessage, {
+        messageId: this.generateMessageID(),
+      });
     }
   }
 
@@ -1814,8 +1823,14 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
    */
 
   async getChats(pagination: PaginationParams) {
-    const merge = (pagination as GetChatsParams).merge ?? true;
-    const chats = await this.store.getChats(pagination, true, undefined, merge);
+    const { merge = true, addressing } = pagination as GetChatsParams;
+    const chats = await this.store.getChats(
+      pagination,
+      true,
+      undefined,
+      merge,
+      addressing,
+    );
     // Remove unreadCount, it's not ready yet
     chats.forEach((chat) => delete chat.unreadCount);
     return chats;
@@ -1825,7 +1840,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     pagination: PaginationParams,
     filter?: OverviewFilter,
   ): Promise<ChatSummary[]> {
-    const merge = (pagination as GetChatsOverviewParams).merge ?? true;
+    const { merge = true, addressing } = pagination as GetChatsOverviewParams;
     // Convert customer format IDs to JID format if filter is provided
     let jidFilter;
     if (filter?.ids && filter.ids.length > 0) {
@@ -1844,6 +1859,7 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       false,
       jidFilter,
       merge,
+      addressing,
     );
     // Remove unreadCount, it's not ready yet
     chats.forEach((chat) => delete chat.unreadCount);
@@ -1867,6 +1883,12 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
       const jid = toJID(chat.id);
       const contact = await this.store.getContactById(jid);
       name = contact?.name || contact?.notify;
+      if (!name && isLidUser(jid)) {
+        // The contact can be saved under the phone number
+        const pn = await this.store.findPNByLid(jid);
+        const pnContact = pn ? await this.store.getContactById(pn) : null;
+        name = pnContact?.name || pnContact?.notify;
+      }
     }
     const picture = await this.getContactProfilePicture(chat.id, false);
     const lastMessageQuery: GetChatMessagesQuery = {
@@ -2704,6 +2726,36 @@ export class WhatsappSessionNoWebCore extends WhatsappSession {
     const contacts = await this.store.getContacts({});
     const jids = contacts.map((contact) => contact.id);
     return jids.filter((jid) => jid.endsWith('@s.whatsapp.net'));
+  }
+
+  @Activity()
+  public async getStatusPrivacy(): Promise<StatusPrivacy> {
+    let response: BinaryNode;
+    try {
+      response = await this.sock.query({
+        tag: 'iq',
+        attrs: { xmlns: 'status', to: esm.b.S_WHATSAPP_NET, type: 'get' },
+        content: [{ tag: 'privacy', attrs: {} }],
+      });
+    } catch (error) {
+      // Never configured in the app
+      if (error?.data === 404) {
+        return { type: StatusPrivacyType.CONTACTS, contacts: [] };
+      }
+      throw error;
+    }
+    const privacy = esm.b.getBinaryNodeChild(response, 'privacy');
+    const lists = esm.b.getBinaryNodeChildren(privacy, 'list');
+    const list =
+      lists.find((node) => node.attrs.default === 'true') ?? lists[0];
+    if (!list) {
+      return { type: StatusPrivacyType.CONTACTS, contacts: [] };
+    }
+    const users = esm.b.getBinaryNodeChildren(list, 'user');
+    return {
+      type: list.attrs.type as StatusPrivacyType,
+      contacts: users.map((node) => toCusFormat(node.attrs.jid)),
+    };
   }
 
   @Activity()

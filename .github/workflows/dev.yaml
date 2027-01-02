@@ -63,7 +63,7 @@ jobs:
             platform: 'amd64'
             browser: 'chromium'
             engine: 'WEBJS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # Chrome - x86
           - runner: 'ubuntu-latest'
@@ -71,7 +71,7 @@ jobs:
             platform: 'amd64'
             browser: 'chrome'
             engine: 'WEBJS'
-            goss: 'goss-linux-amd64'
+            goss: 'goss_0.4.10_linux_x86_64.tar.gz'
 
           # Chromium - ARM
           - runner: 'ubuntu-24.04-arm'
@@ -79,7 +79,7 @@ jobs:
             platform: 'linux/arm64'
             browser: 'chromium'
             engine: 'WEBJS'
-            goss: 'goss-linux-arm'
+            goss: 'goss_0.4.10_linux_arm64.tar.gz'
 
     steps:
       - name: Checkout
@@ -208,9 +208,9 @@ jobs:
         if: ${{ steps.recent.outputs.has_recent == 'true' }}
         env:
           GOSS_DOWNLOAD: 'https://github.com/goss-org/goss/releases/download'
-          GOSS_VERSION: 'v0.4.8'
+          GOSS_VERSION: 'v0.4.10'
         run: |
-          curl -L https://github.com/goss-org/goss/releases/download/${{ env.GOSS_VERSION }}/${{ matrix.goss }} -o /usr/local/bin/goss
+          curl -sL "https://github.com/goss-org/goss/releases/download/${{ env.GOSS_VERSION }}/${{ matrix.goss }}" | tar xz -C /usr/local/bin goss
           chmod +rx /usr/local/bin/goss
 
       - name: Run smoke tests

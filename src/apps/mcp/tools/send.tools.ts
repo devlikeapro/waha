@@ -14,6 +14,8 @@ import {
   SendLinkCustomPreviewInput,
   SendListInput,
   SendLocationInput,
+  SendPixChargeInput,
+  SendPixKeyInput,
   SendPollInput,
   SendPollVoteInput,
   SendSeenInput,
@@ -200,6 +202,46 @@ export class SendTools extends McpController {
     return this.textRequest({
       method: 'POST',
       url: '/api/sendList',
+      data: data,
+    });
+  }
+
+  @Tool('send-pix-key', {
+    title: 'Send a PIX key',
+    description:
+      'Send a PIX key card (Brazil payments) to a direct chat. ' +
+      'The recipient copies the key and pays any amount in their bank app',
+    inputSchema: SendPixKeyInput,
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+    },
+  })
+  async sendPixKey(data: z.infer<typeof SendPixKeyInput>) {
+    return this.textRequest({
+      method: 'POST',
+      url: '/api/send/pix/key',
+      data: data,
+    });
+  }
+
+  @Tool('send-pix-charge', {
+    title: 'Send a PIX charge',
+    description:
+      'Send a PIX charge card (Brazil payments) to a direct chat: an amount in cents with optional items, ' +
+      'and a button that copies a ready-to-pay PIX code',
+    inputSchema: SendPixChargeInput,
+    annotations: {
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+    },
+  })
+  async sendPixCharge(data: z.infer<typeof SendPixChargeInput>) {
+    return this.textRequest({
+      method: 'POST',
+      url: '/api/send/pix/charge',
       data: data,
     });
   }

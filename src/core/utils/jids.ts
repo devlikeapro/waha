@@ -25,6 +25,10 @@ export function isJidMetaAI(jid: string) {
   return typeof jid === 'string' && jid.endsWith('@meta.ai');
 }
 
+export function isJidBot(jid: string) {
+  return typeof jid === 'string' && jid.endsWith('@bot');
+}
+
 export function isLidUser(jid: string) {
   return typeof jid === 'string' && jid.endsWith('@lid');
 }
@@ -73,6 +77,9 @@ export function toJID(chatId) {
   if (isJidMetaAI(chatId)) {
     return chatId;
   }
+  if (isJidBot(chatId)) {
+    return chatId;
+  }
   const number = chatId.split('@')[0];
   return number + '@s.whatsapp.net';
 }
@@ -83,6 +90,7 @@ export interface IgnoreJidConfig {
   groups: boolean;
   channels: boolean;
   broadcast: boolean;
+  bots: boolean;
 }
 
 export class JidFilter {
@@ -100,6 +108,8 @@ export class JidFilter {
     } else if (this.ignore.groups && isJidGroup(jid)) {
       return false;
     } else if (this.ignore.channels && isJidNewsletter(jid)) {
+      return false;
+    } else if (this.ignore.bots && isJidBot(jid)) {
       return false;
     } else if (this.ignore.dm && isLidUser(jid)) {
       return false;
@@ -161,6 +171,9 @@ export function toCusFormat(remoteJid) {
   }
   if (isJidNewsletter(remoteJid)) {
     return remoteJid;
+  }
+  if (isJidBot(remoteJid)) {
+    return normalizeJid(remoteJid);
   }
   if (remoteJid == 'me') {
     return remoteJid;

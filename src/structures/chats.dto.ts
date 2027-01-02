@@ -230,6 +230,11 @@ export class ChatsPaginationParams extends PaginationParams {
   sortBy?: string;
 }
 
+export enum ChatAddressing {
+  PN = 'pn',
+  LID = 'lid',
+}
+
 export class GetChatsParams extends ChatsPaginationParams {
   @ApiProperty({
     example: true,
@@ -241,6 +246,16 @@ export class GetChatsParams extends ChatsPaginationParams {
   @IsBoolean()
   @IsOptional()
   merge?: boolean = true;
+
+  @ApiProperty({
+    enum: ChatAddressing,
+    required: false,
+    description:
+      'Which id to return for merged direct chats - phone number (@c.us) or LID (@lid). Keeps the original id if the mapping is unknown. GOWS and NOWEB only, requires merge=true',
+  })
+  @IsEnum(ChatAddressing)
+  @IsOptional()
+  addressing?: ChatAddressing = ChatAddressing.PN;
 }
 
 export enum PinDuration {
@@ -278,6 +293,16 @@ export class GetChatsOverviewParams extends OverviewPaginationParams {
   @IsBoolean()
   @IsOptional()
   merge?: boolean = true;
+
+  @ApiProperty({
+    enum: ChatAddressing,
+    required: false,
+    description:
+      'Which id to return for merged direct chats - phone number (@c.us) or LID (@lid). Keeps the original id if the mapping is unknown. GOWS and NOWEB only, requires merge=true',
+  })
+  @IsEnum(ChatAddressing)
+  @IsOptional()
+  addressing?: ChatAddressing = ChatAddressing.PN;
 }
 
 export class OverviewFilter {

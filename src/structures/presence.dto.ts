@@ -9,7 +9,12 @@ export class WAHAPresenceData {
   })
   participant: string;
 
+  @ApiProperty({
+    enum: WAHAPresenceStatus,
+    enumName: 'WAHAPresenceStatus',
+  })
   lastKnownPresence: WAHAPresenceStatus;
+
   @ApiProperty({
     example: 1686568773,
   })
@@ -26,6 +31,10 @@ export class WAHAChatPresences {
 }
 
 export class WAHASessionPresence {
+  @ApiProperty({
+    enum: WAHAPresenceStatus,
+    enumName: 'WAHAPresenceStatus',
+  })
   presence: WAHAPresenceStatus;
 
   @ApiPropertyOptional({

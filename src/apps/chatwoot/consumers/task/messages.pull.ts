@@ -297,6 +297,8 @@ class MessagesPullHandler {
       container.OutgoingMode(),
     );
     handler.force = options.force;
+    handler.highDefinitionMediaMode =
+      container.ChatWootConfig().conversations.highDefinitionMediaMode;
 
     // Messages
     const lte = job.timestamp - options.period.end;

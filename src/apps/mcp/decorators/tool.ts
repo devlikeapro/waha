@@ -1,8 +1,14 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import type { ToolAnnotations } from '@modelcontextprotocol/server';
 import { McpController } from '@waha/apps/mcp/decorators/controller';
+import type { ZodObject } from 'zod';
 
 export const TOOLS_KEY = Symbol('waha:mcp:tools');
-export type ToolConfig = Parameters<McpServer['registerTool']>[1];
+export interface ToolConfig {
+  title?: string;
+  description?: string;
+  inputSchema?: ZodObject;
+  annotations?: ToolAnnotations;
+}
 
 export interface ToolDef {
   name: string;

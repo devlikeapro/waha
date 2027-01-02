@@ -1,6 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { toNodeHandler } from '@modelcontextprotocol/node';
+import {
+  createMcpHandler,
+  McpRequestContext,
+  McpServer,
+} from '@modelcontextprotocol/server';
 import type { Request, Response } from 'express';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 import { WMcpServer } from './mcp.server';
 import { SendTools } from './tools/send.tools';
 import { AuthTools } from '@waha/apps/mcp/tools/auth.tools';
@@ -24,9 +30,32 @@ import { ProxyTools } from '@waha/apps/mcp/tools/proxy.tools';
 import { KeysTools } from '@waha/apps/mcp/tools/keys.tools';
 
 @Injectable()
-export class McpService {
+export class McpService implements OnModuleDestroy {
+  private readonly handler = createMcpHandler(
+    (context) => this.createServer(context),
+    { onerror: (error) => this.onError(error) },
+  );
+
+  private readonly nodeHandler = toNodeHandler(this.handler, {
+    onerror: (error) => this.onError(error),
+  });
+
+  constructor(
+    @InjectPinoLogger('McpService')
+    private readonly logger: PinoLogger,
+  ) {}
+
   async handlePost(req: Request, res: Response) {
-    const apiKey = req.headers['x-api-key'] as string | undefined;
+    await this.nodeHandler(req, res, req.body);
+  }
+
+  async onModuleDestroy() {
+    await this.handler.close();
+  }
+
+  /** Called for every request, so tools use the API key of the caller */
+  private createServer(context: McpRequestContext): McpServer {
+    const apiKey = context.requestInfo?.headers.get('x-api-key') ?? undefined;
     const api = new WAHASelf(apiKey);
     const server = new WMcpServer([
       new PingTools(api),
@@ -49,16 +78,10 @@ export class McpService {
       new KeysTools(api),
       new AppsTools(api),
     ]);
-    const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined, // stateless
-    });
+    return server.mcp;
+  }
 
-    res.on('close', () => {
-      transport.close();
-      server.close();
-    });
-
-    await server.connect(transport);
-    await transport.handleRequest(req, res, req.body);
+  private onError(error: Error) {
+    this.logger.warn({ err: error }, 'MCP request error');
   }
 }
