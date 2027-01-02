@@ -11,6 +11,7 @@ import {
 import { WAHASessionAPI } from '@waha/apps/app_sdk/waha/WAHASelf';
 import { SessionManager } from '@waha/core/abc/manager.abc';
 import { parseMessageIdSerialized } from '@waha/core/utils/ids';
+import { toCusFormat } from '@waha/core/utils/jids';
 import { RMutexService } from '@waha/modules/rmutex/rmutex.service';
 import { WAHAEvents } from '@waha/structures/enums.dto';
 import { WAMessage } from '@waha/structures/responses.dto';
@@ -40,6 +41,7 @@ import { ShouldMarkAsReadOnPhoneReply } from '@waha/apps/chatwoot/consumers/waha
 import {
   DualUploadParentId,
   IsDualUploadCopy,
+  IsHDPhoto,
 } from '@waha/apps/chatwoot/consumers/waha/message.any.hd.utils';
 import { ChatWootHighDefinitionMediaMode } from '@waha/apps/chatwoot/dto/config.dto';
 import { TKey } from '@waha/apps/chatwoot/i18n/templates';
@@ -93,13 +95,34 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   async handle(payload: WAMessage) {
     const skip =
       this.highDefinitionMediaMode === ChatWootHighDefinitionMediaMode.SKIP;
-    if (skip && IsDualUploadCopy(payload)) {
+    if (
+      skip &&
+      IsDualUploadCopy(payload) &&
+      (await this.shouldSkipCopy(payload))
+    ) {
       this.logger.debug(
         `Skipping HD copy '${payload.id}' of an already sent media message`,
       );
       return null;
     }
     return super.handle(payload);
+  }
+
+  private async shouldSkipCopy(payload: WAMessage): Promise<boolean> {
+    if (!IsHDPhoto(payload)) {
+      return true;
+    }
+    // If the standard photo never reached this chat, the HD upload is the only copy.
+    const parentId = DualUploadParentId(payload);
+    if (typeof parentId !== 'string' || !parentId) {
+      return false;
+    }
+    const key = parseMessageIdSerialized(payload.id);
+    const parent = await this.mappingService.getChatWootMessage(
+      { chat_id: toCusFormat(key.remoteJid), message_id: parentId },
+      { matchChatId: true },
+    );
+    return !!parent;
   }
 
   protected async afterMessageCreated(
@@ -122,6 +145,9 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
     payload: WAMessage,
   ): Promise<ChatWootMessagePartial> {
     const msg = await this.convertMessage(payload);
+    if (this.highDefinitionMediaMode === ChatWootHighDefinitionMediaMode.SKIP) {
+      return msg;
+    }
     if (IsDualUploadCopy(payload)) {
       // HD copy of a photo or video - mark it with a title
       msg.content = this.l
@@ -237,6 +263,12 @@ export class MessageAnyHandler extends MessageBaseHandler<WAMessage> {
   getReplyToWhatsAppID(payload: WAMessage): string {
     // HD copy - reply to the standard quality message
     if (IsDualUploadCopy(payload)) {
+      // A photo kept in skip mode has no original in this chat.
+      if (
+        this.highDefinitionMediaMode === ChatWootHighDefinitionMediaMode.SKIP
+      ) {
+        return undefined;
+      }
       return DualUploadParentId(payload);
     }
     const replyTo = payload.replyTo;

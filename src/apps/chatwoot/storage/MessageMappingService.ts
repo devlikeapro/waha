@@ -95,11 +95,15 @@ export class MessageMappingService {
 
   async getChatWootMessage(
     whatsapp: Pick<WhatsAppMessage, 'chat_id' | 'message_id'>,
+    options: { matchChatId?: boolean } = {},
   ): Promise<ChatwootMessage | null> {
     const message = await this.whatsAppMessageRepository.getByMessageId(
       whatsapp.message_id,
     );
-    if (!message) {
+    if (
+      !message ||
+      (options.matchChatId && message.chat_id !== whatsapp.chat_id)
+    ) {
       return null;
     }
     const mapping = await this.messageMappingRepository.getByWhatsAppMessageId(

@@ -32,6 +32,15 @@ export function IsDualUploadCopy(payload: Pick<WAMessage, '_data'>): boolean {
   return DualUploadAssociationTypes.has(type);
 }
 
+export function IsHDPhoto(payload: Pick<WAMessage, '_data'>): boolean {
+  const message = resolveProtoMessage(payload._data);
+  const type = message?.messageContextInfo?.messageAssociation?.associationType;
+  return (
+    DualUploadAssociationTypes.get(type) === 'HD_IMAGE_DUAL_UPLOAD' &&
+    !!message?.associatedChildMessage?.message?.imageMessage
+  );
+}
+
 /**
  * Id of the standard quality message the HD copy belongs to
  */
